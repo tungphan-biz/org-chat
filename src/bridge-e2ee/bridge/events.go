@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"net/url"
 	"reflect"
@@ -14,6 +15,7 @@ import (
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waConsumerApplication"
 	"go.mau.fi/whatsmeow/proto/waMediaTransport"
+	waTypes "go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 
 	"go.mau.fi/mautrix-meta/pkg/messagix"
@@ -191,6 +193,28 @@ type TypingEvent struct {
 type ErrorEvent struct {
 	Message string `json:"message"`
 	Code    int    `json:"code,omitempty"`
+	// E2EE metadata only: never include ciphertext, session material or body.
+	// Allow the application to distinguish fresh inbound failures from old
+	// history, own-device echoes and intentionally unavailable view-once media.
+	MessageID       string `json:"messageId,omitempty"`
+	ThreadID        string `json:"threadId,omitempty"`
+	TimestampMs     int64  `json:"timestampMs,omitempty"`
+	IsFromMe        bool   `json:"isFromMe"`
+	IsUnavailable   bool   `json:"isUnavailable,omitempty"`
+	UnavailableType string `json:"unavailableType,omitempty"`
+	DecryptFailMode string `json:"decryptFailMode,omitempty"`
+	CiphertextType  string `json:"ciphertextType,omitempty"`
+	// One-way fingerprint and existence bits for the exact sender device
+	// Signal address, never the identifier or session contents themselves.
+	SignalAddressFingerprint string `json:"signalAddressFingerprint,omitempty"`
+	SignalSessionChecked     bool   `json:"signalSessionChecked,omitempty"`
+	SignalSessionExists      bool   `json:"signalSessionExists,omitempty"`
+	SignalIdentityExists     bool   `json:"signalIdentityExists,omitempty"`
+	SignalAddressUsedAlt     bool   `json:"signalAddressUsedAlt,omitempty"`
+	// Safe enums/booleans only: never include customer IDs or Signal keys.
+	SignalSenderKind      string `json:"signalSenderKind,omitempty"`
+	SignalDecryptionKind  string `json:"signalDecryptionKind,omitempty"`
+	SignalLIDMappingKnown bool   `json:"signalLIDMappingKnown,omitempty"`
 }
 
 // RawEventSource represents the source of a raw event
@@ -345,15 +369,27 @@ func (c *Client) handleTable(tbl *table.LSTable) {
 		})
 	}
 
-	// Meta normally pairs LSUpsertMessage with LSInsertNewMessageRange for
-	// history/backfill. Recent standalone upserts are also used for live traffic
-	// by newer payloads, so emit only validated candidates inside the live
-	// connection window. This avoids both message loss and replaying old bot
-	// commands after startup.
+	// Messenger can deliver a fresh message as LSUpsertMessage, with or
+	// without LSInsertNewMessageRange. The old path discarded every upsert
+	// attached to a range, even when it arrived AFTER the live socket opened.
+	// Never replay an explicitly requested history page into CSKH/workflows.
+	// The shared claim guard also requires a valid ID, sender, thread and a
+	// recent timestamp within the live connection window.
 	rangeThreads := make(map[int64]struct{}, len(upsert))
-	for threadID := range upsert {
+	for threadID, batch := range upsert {
 		rangeThreads[threadID] = struct{}{}
+		if batch == nil || c.historyCollector(threadID) != nil {
+			continue
+		}
+		for _, msg := range batch.Messages {
+			if msg == nil || handledMsgIds[msg.MessageId] || !c.claimStandaloneUpsert(msg) {
+				continue
+			}
+			handledMsgIds[msg.MessageId] = true
+			c.emitEvent(EventTypeMessage, c.convertWrappedMessage(msg, extras))
+		}
 	}
+	// Orphan upserts without a range are equally valid live candidates.
 	for _, msg := range wrapStandaloneUpsertMessages(tbl, rangeThreads) {
 		if handledMsgIds[msg.MessageId] || !c.claimStandaloneUpsert(msg) {
 			continue
@@ -987,9 +1023,69 @@ func (c *Client) handleE2EEEvent(evt interface{}) {
 		})
 
 	case *events.UndecryptableMessage:
+		// Whatsmeow may decrypt using SenderAlt (LID) instead of Sender (PN).
+		// The status must inspect the SAME Signal address chosen by decryptMessages,
+		// not mistakenly report a migrated PN address as a missing ratchet.
+		signalSender := e.Info.Sender
+		usedAlt := signalSender.Server == waTypes.DefaultUserServer && !signalSender.IsBot() &&
+			e.Info.SenderAlt.Server == waTypes.HiddenUserServer && e.Info.SenderAlt.User != ""
+		if usedAlt {
+			signalSender = e.Info.SenderAlt
+		}
+		serverKind := func(server string) string {
+			switch server {
+			case waTypes.DefaultUserServer:
+				return "pn"
+			case waTypes.HiddenUserServer:
+				return "lid"
+			case waTypes.MessengerServer:
+				return "messenger"
+			default:
+				return "other"
+			}
+		}
+		senderKind := serverKind(e.Info.Sender.Server)
+		decryptionKind := serverKind(signalSender.Server)
+		mappingKnown := false
+		if senderKind == "pn" && c.DeviceStore != nil {
+			mappedLID, mappingErr := c.DeviceStore.GetLIDForPN(context.Background(), e.Info.Sender)
+			mappingKnown = mappingErr == nil && !mappedLID.IsEmpty()
+		}
+		var addressFingerprint string
+		var checked, sessionExists, identityExists bool
+		if c.DeviceStore != nil && signalSender.User != "" {
+			// Diagnostic reads only: never reset or modify a Signal session when
+			// a decryption attempt fails. It may still be a valid peer's device.
+			address := signalSender.SignalAddress().String()
+			if address != "" {
+				digest := sha256.Sum256([]byte(address))
+				addressFingerprint = fmt.Sprintf("%x", digest[:6])
+				sessionExists, identityExists = c.DeviceStore.SessionPresence(address)
+				checked = true
+			}
+		}
+		// whatsmeow already requests a retry from the sender. Retrying a
+		// different session or resetting identity here would destroy the
+		// chance to decrypt the response. Pass only safe routing metadata.
 		c.emitEvent(EventTypeError, &ErrorEvent{
-			Message: "E2EE message could not be decrypted or was unavailable",
-			Code:    2,
+			Message:                  "E2EE message could not be decrypted or was unavailable",
+			Code:                     2,
+			MessageID:                string(e.Info.ID),
+			ThreadID:                 e.Info.Chat.User,
+			TimestampMs:              e.Info.Timestamp.UnixMilli(),
+			IsFromMe:                 e.Info.IsFromMe,
+			IsUnavailable:            e.IsUnavailable,
+			UnavailableType:          string(e.UnavailableType),
+			DecryptFailMode:          string(e.DecryptFailMode),
+			CiphertextType:           e.CiphertextType,
+			SignalAddressFingerprint: addressFingerprint,
+			SignalSessionChecked:     checked,
+			SignalSessionExists:      sessionExists,
+			SignalIdentityExists:     identityExists,
+			SignalAddressUsedAlt:     usedAlt,
+			SignalSenderKind:         senderKind,
+			SignalDecryptionKind:     decryptionKind,
+			SignalLIDMappingKnown:    mappingKnown,
 		})
 	}
 }

@@ -23,6 +23,7 @@ import { blockUser, unblockUser } from './actions/FacebookBlock';
 import { changeThreadTheme } from './actions/FacebookChangeTheme';
 import { createNote } from './actions/FacebookCreateNotes';
 import { FacebookMQTTListener } from './FacebookMQTTListener';
+import { routeFacebookInbound } from './inbound/routeFacebookInbound';
 import { FacebookE2EEBridge, BridgeInitialData, type BridgeHistoryPage } from './e2ee/FacebookE2EEBridge';
 import {
   activityMs, isLightSpeedMessageId, messageInRange, nextHistoryAnchor, type FbHistorySyncRange,
@@ -47,6 +48,7 @@ import FileStorageService from '../file/FileStorageService';
 import { createProxyAgent } from '../../utils/connection/ProxyHelper';
 import { secureGet } from '../secure/SecureSettingsService';
 import path from 'path';
+import { createHash } from 'crypto';
 import Logger from '../../utils/Logger';
 
 // ─── Cookie key helper ─────────────────────────────────────────────────
@@ -109,6 +111,10 @@ export class FacebookService {
   private e2eeBridge: FacebookE2EEBridge | null = null;
   private e2eeSender: FacebookE2EESender | null = null;
   private e2eeStatus: FBE2EEStatus = 'disconnected';
+  /** Recent verified inbound E2EE decrypt failures, keyed by message ID.
+   *  No plaintext or secret key material is recorded. A successful retry
+   *  with the same message ID removes the warning without a restart. */
+  private e2eeUndecryptable = new Map<string, number>();
   /** Serialize on-demand restarts so repeated sends cannot race bridge generations. */
   private e2eeRetryPromise: Promise<void> | null = null;
   private e2eeEnabled: boolean = true; // Có thể disable nếu không tìm thấy binary
@@ -242,16 +248,25 @@ export class FacebookService {
     return task;
   }
 
-  public static async removeInstance(accountId: string): Promise<void> {
+  public static async removeInstance(
+    accountId: string,
+    options: { clearE2EEState?: boolean } = {},
+  ): Promise<void> {
     const instanceKey = FacebookService.resolveInstanceKey(accountId);
     const instance = FacebookService.instances.get(instanceKey);
     if (instance) {
       await instance.disconnect().catch(() => {});
       FacebookService.instances.delete(instanceKey);
     }
-    // Clear after disconnect, whose shutdown flushes the final pending snapshot.
-    // This also covers disconnected accounts with no in-memory service.
-    await FacebookE2EEStateStore.clearForAccount(instanceKey).catch(() => {});
+    // Disconnect, reconnect, app shutdown and re-login must preserve the
+    // Signal device identity and ratchets. Only an explicit account sign-out
+    // may discard the encrypted device state (after its final flush).
+    if (options.clearE2EEState === true) {
+      // Resolve Facebook ID while the fb_accounts row still exists; explicit
+      // sign-out must clear both canonical and UUID-scoped encrypted state.
+      const facebookId = DatabaseService.getInstance().getFBAccount(instanceKey)?.facebook_id;
+      await FacebookE2EEStateStore.clearForAccount(instanceKey, facebookId).catch(() => {});
+    }
   }
 
   public static getAllInstances(): FacebookService[] {
@@ -535,19 +550,47 @@ export class FacebookService {
   }
 
   /**
-   * Health check: kiểm tra cookie + listener
+   * Health check: MQTT readiness and E2EE readiness are independent.
    */
-  public async checkHealth(): Promise<{ alive: boolean; listenerConnected: boolean; reason?: string }> {
+  public async checkHealth(): Promise<{
+    alive: boolean;
+    listenerConnected: boolean;
+    reason?: string;
+    e2ee: { status: FBE2EEStatus; connected: boolean; available: boolean;
+      recentUndecryptable: number; lastDecryptFailureAtMs: number | null };
+    mqtt: ReturnType<FacebookMQTTListener['getRealtimeStatus']>;
+  }> {
+    const mqtt = this.listener?.getRealtimeStatus() ?? {
+      socketConnected: false, syncReady: false, lastSyncAtMs: null, lastMessageAtMs: null,
+    };
+    const now = Date.now();
+    if (!this.e2eeUndecryptable) this.e2eeUndecryptable = new Map();
+    for (const [id, at] of this.e2eeUndecryptable) {
+      if (now - at > 10 * 60_000) this.e2eeUndecryptable.delete(id);
+    }
+    const failures = Array.from(this.e2eeUndecryptable.values());
+    const e2ee = {
+      status: this.getE2EEStatus(),
+      connected: this.isE2EEConnected(),
+      available: this.isE2EEAvailable(),
+      recentUndecryptable: failures.length,
+      lastDecryptFailureAtMs: failures.length ? Math.max(...failures) : null,
+    };
     try {
       const cookieAlive = await this.checkCookieHealth();
-      const listenerConnected = this.listener?.isConnected() || false;
+      const listenerConnected = mqtt.socketConnected;
 
       if (!cookieAlive) {
-        return { alive: false, listenerConnected, reason: 'cookie_expired' };
+        return { alive: false, listenerConnected, reason: 'cookie_expired', e2ee, mqtt };
       }
-      return { alive: true, listenerConnected, ...(listenerConnected ? {} : { reason: 'transport_disconnected' }) };
+      return {
+        alive: true, listenerConnected,
+        ...(!listenerConnected ? { reason: 'transport_disconnected' } :
+          !mqtt.syncReady && !e2ee.connected ? { reason: 'message_sync_not_ready' } : {}),
+        e2ee, mqtt,
+      };
     } catch (err: any) {
-      return { alive: false, listenerConnected: false, reason: err.message };
+      return { alive: false, listenerConnected: mqtt.socketConnected, reason: err.message, e2ee, mqtt };
     }
   }
 
@@ -589,8 +632,7 @@ export class FacebookService {
     await this.connect();
   }
 
-  private async handleIncomingMessage(msg: FBMQTTMessage): Promise<void> {
-    const threadId = msg.replyToID && msg.replyToID !== '0' ? msg.replyToID : null;
+  private async handleIncomingMessage(msg: FBMQTTMessage): Promise<boolean> {
     const ts = parseInt(msg.timestamp) || Date.now();
     // The MQTT actor is the source of truth for the sender.  Do not use the
     // active account as a fallback here: doing so turns an incoming message
@@ -602,11 +644,21 @@ export class FacebookService {
     // getFacebookId() is the persisted account identity.  Only use the
     // session identity while the persisted value has not been initialized.
     const ownId = /^\d+$/.test(persistedAccountId) ? persistedAccountId : sessionAccountId;
-    const isSelf = senderId !== '' && ownId !== '' && senderId === ownId ? 1 : 0;
-
-    if (senderId) {
-      msg.userID = senderId;
+    const route = routeFacebookInbound(msg, ownId);
+    if (route.accepted === false) {
+      Logger.warn(`[FacebookService:${this.accountId}] Inbound event not persisted: reason=${route.reason}`);
+      return false;
     }
+    const threadId = route.threadId;
+    const isSelf = route.isSelf ? 1 : 0;
+    // A valid direct sender may arrive before Facebook provides a thread key.
+    // Do not infer groups or self echoes. Both paths now store/broadcast the
+    // exact same normalized thread ID.
+    msg.replyToID = threadId;
+    if (route.recoveredDirectThread) {
+      Logger.warn(`[FacebookService:${this.accountId}] Restored missing one-to-one thread routing from verified sender identity`);
+    }
+    if (senderId) msg.userID = senderId;
 
     // ── Self-echo dedup: skip messages we already saved+broadcast locally ──
     // Khi gửi tin qua bridge (E2EE hoặc MQTT), bridge echo ngược lại message
@@ -615,11 +667,11 @@ export class FacebookService {
     // message từ thiết bị khác (phone gửi → không có trong set → process).
     if (isSelf && msg.messageID && this._recentlySentMessageIds.has(msg.messageID)) {
       this._recentlySentMessageIds.delete(msg.messageID);
-      Logger.log(`[FacebookService:${this.accountId}] Self-echo dedup: skipped msgId=${msg.messageID} (already saved+broadcast locally)`);
-      return;
+      Logger.log(`[FacebookService:${this.accountId}] Self-echo dedup: previously persisted send echo`);
+      return true;
     }
 
-    Logger.log(`[FacebookService:${this.accountId}] handleIncomingMessage: msgId=${msg.messageID} threadId=${threadId} userID=${msg.userID} isSelf=${isSelf} body="${(msg.body || '').slice(0,50)}" hasAttachment=${!!msg.attachments?.attachmentType} isE2EE=${msg.isE2EE} fbId=${this.dataFB?.FacebookID}`);
+    Logger.log(`[FacebookService:${this.accountId}] handleIncomingMessage: isSelf=${isSelf} hasBody=${!!msg.body} hasAttachment=${!!msg.attachments?.attachmentType} isE2EE=${!!msg.isE2EE}`);
 
     // ── Self-echo media guard: skip E2EE media echoes with incomplete data ──
     // When user sends media via E2EE, the IPC handler (fb:sendAttachment/fb:sendAttachments)
@@ -646,8 +698,8 @@ export class FacebookService {
       (/^[🎵🎬🎨📎🖼]/.test(msg.body || ''))
     );
     if (isSelfEchoMedia) {
-      Logger.log(`[FacebookService:${this.accountId}] SELF-ECHO E2EE media with incomplete data - skipping DB save (was already saved by IPC handler)`);
-      return;
+      Logger.log(`[FacebookService:${this.accountId}] SELF-ECHO E2EE media with incomplete data - previously saved by IPC handler`);
+      return true;
     }
 
     // ── Fallback body for link-type attachments ──────────────────────────────
@@ -668,24 +720,6 @@ export class FacebookService {
       msg.body = fbUnsupportedText(msg.unsupported);
     }
     // ──────────────────────────────────────────────────────────────────────────
-
-    // ── Pre-fetch contact info for unknown users ──────────────────────────────
-    // Trước khi save message, đảm bảo sender đã có display_name trong DB.
-    // Tránh hiển thị UID thay vì tên người dùng trên client.
-    if (msg.userID && /^\d+$/.test(String(msg.userID)) && !isSelf) {
-      try {
-        const db = DatabaseService.getInstance();
-        const existingSender = db.queryOne?.(
-          `SELECT display_name FROM contacts WHERE owner_zalo_id = ? AND contact_id = ? AND channel = 'facebook' AND display_name != '' LIMIT 1`,
-          [this.getFacebookId(), String(msg.userID)]
-        ) as { display_name?: string } | undefined;
-        if (!existingSender?.display_name) {
-          // Chưa có tên → fetch trước khi save để broadcast có thông tin đầy đủ
-          await this.checkAndFetchUserInfo(String(msg.userID));
-        }
-      } catch {}
-    }
-    // ────────────────────────────────────────────────────────────────────────────
 
     // Persist to DB
     // MQTT và bridge (LightSpeed) cùng nhận mỗi tin thường, cách nhau vài chục ms. Bản tới sau không đổi gì trong DB → bỏ
@@ -764,7 +798,9 @@ export class FacebookService {
           reply_to_id: msg.replyToMessageId,
           is_self: isSelf,
           is_unsent: 0,
-        }) || 'new';
+          thread_type: msg.type === 'group' ? 'group' : 'user',
+          is_e2ee: !!msg.isE2EE,
+        });
 
         // Note: fb_threads preview is updated inside saveFBMessage
 
@@ -772,12 +808,13 @@ export class FacebookService {
         // update here caused every received realtime message to increment the
         // unread counter twice.
       } catch (err: any) {
-        Logger.warn(`[FacebookService:${this.accountId}] DB persist error: ${err.message}`);
+        Logger.warn(`[FacebookService:${this.accountId}] DB persist error; suppressing realtime notification until persistence succeeds: ${err.message}`);
+        return false;
       }
 
       if (saveOutcome === 'duplicate') {
-        Logger.log(`[FacebookService:${this.accountId}] Duplicate delivery skipped: msgId=${msg.messageID} (already received from the other source)`);
-        return;
+        Logger.log(`[FacebookService:${this.accountId}] Duplicate delivery skipped: message already persisted`);
+        return true;
       }
 
       // For a direct Page/person thread, resolve the conversation identity,
@@ -898,7 +935,26 @@ export class FacebookService {
       ...(broadcastContactName ? { contactName: broadcastContactName } : {}),
       ...(broadcastContactAvatar ? { contactAvatar: broadcastContactAvatar } : {}),
     });
-    Logger.log(`[FacebookService:${this.accountId}] ${isSelf ? '[ECHO]' : 'Incoming'} message from ${msg.userID}: ${msg.body?.slice(0, 50) || (msg.attachments?.attachmentType ? `[${msg.attachments.attachmentType}${msg.attachments.name ? ': ' + msg.attachments.name : ''}]` : '[attachment]')}`);
+    // Deliver the message before resolving an unknown sender's profile.
+    // Facebook identity/E2EE network lookups may stall; their contact update
+    // is independent of message persistence, UI and API event delivery.
+    if (msg.userID && /^\d+$/.test(String(msg.userID)) && !isSelf) {
+      try {
+        const existingSender = DatabaseService.getInstance().queryOne?.(
+          `SELECT display_name FROM contacts WHERE owner_zalo_id = ? AND contact_id = ? AND channel = 'facebook' AND display_name != '' LIMIT 1`,
+          [this.getFacebookId(), String(msg.userID)]
+        ) as { display_name?: string } | undefined;
+        if (!existingSender?.display_name) {
+          void this.checkAndFetchUserInfo(String(msg.userID));
+        }
+      } catch (err: any) {
+        Logger.warn(`[FacebookService:${this.accountId}] Deferred sender lookup failed: ${err?.message || err}`);
+      }
+    }
+    const fbTrace = msg.isE2EE && msg.messageID
+      ? ` trace=${createHash('sha256').update(String(msg.messageID)).digest('hex').slice(0, 12)}` : '';
+    Logger.log(`[FacebookService:${this.accountId}] ${isSelf ? '[ECHO]' : 'Incoming'} message persisted and broadcast; hasBody=${!!msg.body} type=${msg.attachments?.attachmentType || 'text'}${fbTrace}`);
+    return true;
   }
 
   // ─── MQTT Delta Event Handlers (I4) ──────────────────────────────────────
@@ -1080,7 +1136,9 @@ export class FacebookService {
       }
 
       // 4. Load E2EE device state from secure storage (Phase 3)
-      this.e2eeStateStore = new FacebookE2EEStateStore(this.accountId);
+      // Use the stable authenticated Facebook UID rather than the internal
+      // Org-Chat UUID so re-adding the same account doesn't reset Signal.
+      this.e2eeStateStore = new FacebookE2EEStateStore(this.accountId, this.dataFB?.FacebookID);
       let deviceData: string | undefined;
       // First boot must publish a snapshot too; memory-only mode would lose
       // the new identity before it ever reaches secure storage.
@@ -1093,7 +1151,14 @@ export class FacebookService {
           Logger.log(`[FacebookService:${this.accountId}] No saved E2EE state - will bootstrap new device`);
         }
       } catch (err: any) {
-        Logger.warn(`[FacebookService:${this.accountId}] Failed to load E2EE state: ${err.message}`);
+        // Fail closed instead of silently bootstrapping a new Signal identity.
+        // The existing encrypted state may still be recoverable; replacing it
+        // would make historical ciphertext impossible to decrypt.
+        Logger.error(`[FacebookService:${this.accountId}] E2EE state unavailable; preserving identity and stopping encrypted connection: ${err.message}`);
+        await this.e2eeBridge?.close().catch(() => {});
+        this.e2eeBridge = null;
+        this.setE2EEStatus('error');
+        return;
       }
 
       // 5. newClient + connect + connectE2EE
@@ -1104,7 +1169,10 @@ export class FacebookService {
       Logger.log(`[FacebookService:${this.accountId}] E2EE startup: newClient`);
       const newClientResult = await this.e2eeBridge.newClient({
         cookies,
-        logLevel: 'error',
+        // Whatsmeow logs the exact Signal decrypt failure at WARN level.
+        // The Go bridge redacts IDs, cookies, keys and payloads before stderr;
+        // ERROR only hides the cause and leaves inbound diagnosis impossible.
+        logLevel: 'warn',
         e2eeMemoryOnly,
         ...(deviceData ? { deviceData } : {}),
       }, 25_000);
@@ -1211,9 +1279,25 @@ export class FacebookService {
   private async stopE2EEBridge(): Promise<void> {
     this._clearE2EEReconnect();
     this._clearE2EEHeartbeat();
-    // Phase 5: Stop event pipeline
+    // Phase 5: Stop workflow/event dispatch before tearing down transport.
     await this.eventPipeline.stop(true).catch(() => {});
-    // Phase 3: Flush pending state before closing bridge
+    // A deviceDataChanged callback may still be queued inside the Go bridge
+    // when we stop it. Its event dispatcher is canceled during disconnect,
+    // so simply flushing the LAST delivered event can lose ratchet updates
+    // required to decrypt the next incoming ciphertext after restart.
+    // Request the latest state directly while the bridge is still alive.
+    if (this.e2eeBridge && this.e2eeStateStore && this.e2eeBridge.isAlive()) {
+      try {
+        const snapshot = await this.e2eeBridge.call('snapshotDeviceState', {}, 5_000) as { deviceData?: string };
+        if (typeof snapshot?.deviceData === 'string' && snapshot.deviceData) {
+          this.e2eeStateStore.save(snapshot.deviceData);
+        }
+      } catch (err: any) {
+        // Older / already closing bridge: preserve the last event snapshot.
+        // Never log key material or raw RPC data.
+        Logger.warn(`[FacebookService:${this.accountId}] Could not obtain final E2EE snapshot: ${err?.name || 'Error'}`);
+      }
+    }
     if (this.e2eeStateStore) {
       await this.e2eeStateStore.flushPending();
     }
@@ -1587,14 +1671,58 @@ export class FacebookService {
           // reconnects internally, so it is neither an expired login nor an
           // application failure. Keep permanent/decryption failures prominent.
           const transientSocketSync = code === 0 && /(?:timeout waiting for response|failed to ensure db \d+ is synced|failed to handle connect ack|lightspeed socket request)/i.test(message);
-          if (transientSocketSync) {
-            // DEPLAO_ADAPTER: Transient socket sync errors are handled internally
-            // by Meta's LightSpeed reconnect loop. The Facebook account itself
-            // remains connected, but this E2EE socket cannot send until it has
-            // re-established its state. Keep that distinction visible to the
-            // send path without marking the account/cookie as failed.
-            this.setE2EEStatus('connecting');
-            Logger.warn(`[FacebookService:${this.accountId}] E2EE bridge socket sync timed out (transient, Meta reconnect in progress)`);
+          if (code === 2) {
+            // whatsmeow already requests a retry from the sender. Count only
+            // recent, incoming messages with real ciphertext/unavailability:
+            // old history, our own sent echoes and view-once items aren't
+            // evidence that a customer message is currently missing.
+            const sentAt = Number(data?.timestampMs);
+            const id = String(data?.messageId || '');
+            const recent = Number.isFinite(sentAt) &&
+              sentAt > Date.now() - 5 * 60_000 && sentAt <= Date.now() + 60_000;
+            const incoming = data?.isFromMe === false;
+            const intentional = data?.unavailableType === 'view_once';
+            if (id && recent && incoming && !intentional) {
+              if (!this.e2eeUndecryptable) this.e2eeUndecryptable = new Map();
+              this.e2eeUndecryptable.set(id, Date.now());
+              const failMode = data?.decryptFailMode === 'hide' ? 'hide' : 'show';
+              // Compare the one-way thread fingerprint with a local contact
+              // without leaking Facebook IDs, message bodies or Signal keys.
+              const threadFingerprint = createHash('sha256').update(String(data?.threadId || '')).digest('hex').slice(0, 12);
+              const trace = createHash('sha256').update(id).digest('hex').slice(0, 12);
+              const cipherType = ['msg', 'pkmsg', 'skmsg', 'msmsg'].includes(String(data?.ciphertextType))
+                ? String(data.ciphertextType) : 'unknown';
+              // Hash/booleans only: diagnose whether the exact sender-device
+              // Signal address was found in the local session store.
+              const sessionFingerprint = String(data?.signalAddressFingerprint || '')
+                .replace(/[^0-9a-f]/g, '').slice(0, 12);
+              const allowlistedKind = (value: unknown): string => {
+                const kind = String(value || '');
+                return ['pn', 'lid', 'messenger', 'other'].includes(kind) ? kind : 'unknown';
+              };
+              const route = ` senderKind=${allowlistedKind(data?.signalSenderKind)} decryptKind=${allowlistedKind(data?.signalDecryptionKind)} lidMappingKnown=${data?.signalLIDMappingKnown === true}`;
+              const safeStoreState = data?.signalSessionChecked === true
+                ? ` signalFingerprint=${sessionFingerprint || 'unknown'} sessionExists=${data.signalSessionExists === true} identityExists=${data.signalIdentityExists === true} usedAltSignalAddress=${data.signalAddressUsedAlt === true}${route}`
+                : ` sessionState=unavailable${route}`;
+              Logger.warn(`[FacebookService:${this.accountId}] Fresh incoming E2EE message could not be decrypted; retry attempted (trace=${trace}, cipherType=${cipherType}, threadFingerprint=${threadFingerprint}, unavailable=${data?.isUnavailable === true}, mode=${failMode})${safeStoreState}`);
+              // Do not emit fb:onMessage: the body is unknown and OrgVN must
+              // never reply to guessed text or replay an encrypted placeholder.
+              EventBroadcaster.emit('fb:onE2EEDecryptFailure', {
+                fbAccountId: this.getFacebookId(),
+                threadId: String(data?.threadId || ''),
+                messageId: id,
+                timestampMs: sentAt,
+                isUnavailable: data?.isUnavailable === true,
+              });
+            } else {
+              Logger.warn(`[FacebookService:${this.accountId}] E2EE undecryptable event ignored for CSKH (recent=${recent}, incoming=${incoming}, intentional=${intentional})`);
+            }
+          } else if (transientSocketSync) {
+            // A LightSpeed (non-E2EE) sync timeout cannot invalidate the
+            // independent whatsmeow E2EE socket. Only E2EE signals/health
+            // may change its readiness; otherwise live encrypted replies
+            // are incorrectly blocked after an unrelated reconnect.
+            Logger.warn(`[FacebookService:${this.accountId}] LightSpeed socket sync timed out (transient, Meta reconnect in progress)`);
           } else {
             Logger.error(`[FacebookService:${this.accountId}] E2EE bridge event error${code ? ` (code=${code})` : ''}: ${message}`);
           }
@@ -1778,9 +1906,11 @@ export class FacebookService {
       Logger.log(`[FacebookService:${this.accountId}] handleE2EEMessage: data is null/undefined`);
       return;
     }
+    // The retry may arrive under the original ID after the sender resends.
+    // Clear the warning only after the real plaintext is durably saved.
 
     // Phase 8: Log metadata only — never log full message body/content
-    Logger.log(`[FacebookService:${this.accountId}] [E2EE_RECV] msgId=${data?.id} sender=${data?.senderId} thread=${data?.threadId} hasText=${!!data?.text} hasAttach=${!!data?.attachments?.length}`);
+    Logger.log(`[FacebookService:${this.accountId}] [E2EE_RECV] trace=${createHash('sha256').update(String(data?.id || '')).digest('hex').slice(0, 12)} hasText=${!!data?.text} hasAttach=${!!data?.attachments?.length}`);
     if (data.attachments?.length) {
       // Phase 8: Log attachment metadata only — no URLs, no content
       for (let i = 0; i < data.attachments.length; i++) {
@@ -1856,7 +1986,9 @@ export class FacebookService {
     // để fb:onMessage broadcast đến UI trước event:localPath.
     // Nếu không → race: event:localPath fired trước khi message có trong store
     // → local_paths bị mất → video không bao giờ play được.
-    await this.handleIncomingMessage(msg);
+    const persisted = await this.handleIncomingMessage(msg);
+    if (!persisted) return;
+    if (data.id) this.e2eeUndecryptable?.delete(String(data.id));
 
     // Auto-download E2EE media (image/video/audio/file) sau khi save message
     const e2eeAttachments = data.attachments as any[] | undefined;
@@ -2977,6 +3109,22 @@ export class FacebookService {
     const session = this.requireSession();
     const result = await getThreadList(session, undefined, this.httpsAgent);
     return parseThreadNodes(result.dataGet, this.accountId, session.FacebookID);
+  }
+
+  /**
+   * Latest Messenger message requests. A read-only PENDING thread-list query:
+   * no message reply, mark-read, accept-request or Signal re-registration.
+   * Fetch one bounded page, and retain folder metadata for subsequent UI.
+   */
+  public async getLatestPendingThreads(): Promise<FBThread[]> {
+    const session = this.requireSession();
+    const page = await getThreadListPage(session, this.accountId, null, 50, this.httpsAgent, ['PENDING']);
+    if (page.error) throw new Error(page.error);
+    return page.threads.map(({ lastActivityMs, ...thread }) => ({
+      ...thread,
+      last_message_at: lastActivityMs || thread.last_message_at,
+      metadata: { ...thread.metadata, mailbox_folder: 'PENDING' },
+    }));
   }
 
   /**

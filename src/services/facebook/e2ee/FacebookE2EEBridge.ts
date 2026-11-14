@@ -38,6 +38,7 @@
 
 import { ChildProcess, spawn } from 'child_process';
 import { EventEmitter } from 'events';
+import { createHash } from 'crypto';
 import { FBJsonRpcEvent } from '../FacebookTypes';
 import { metricInc } from '../FacebookMetrics';
 import Logger from '../../../utils/Logger';
@@ -271,6 +272,45 @@ function findBridgeCrashLine(lines: string[]): string | null {
   return null;
 }
 
+/**
+ * Safe category of a Whatsmeow Signal decrypt failure. This inspects only
+ * diagnostic lines already redacted by the Go bridge. Never emit the raw
+ * error: it can include customer IDs, Signal addresses or cryptographic data.
+ */
+/** Public-only diagnostic: distinguish absent sessions from unusable ratchets. */
+export function classifyE2EESessionFailureSubtype(line: string): string | null {
+  if (!/error decrypting message\b/i.test(line)) return null;
+  if (/no valid sessions|uninitialized session/i.test(line)) return 'unusable_ratchet';
+  if (/no session found for user|no session for address|session not found|missing session/i.test(line)) return 'absent_session';
+  return null;
+}
+
+export function classifyE2EEDecryptWarning(line: string): string | null {
+  if (!/error decrypting message\b/i.test(line)) return null;
+  if (/untrusted identity|identity key changed|identity not trusted/i.test(line)) return 'untrusted_identity';
+  if (/no session|session not found|missing session|invalid session|no valid session/i.test(line)) return 'missing_or_invalid_session';
+  if (/no prekey|prekey not found|pre-key not found|missing prekey/i.test(line)) return 'missing_prekey';
+  if (/no sender key|sender key not found|missing sender key/i.test(line)) return 'missing_sender_key';
+  if (/invalid mac|bad mac|mac mismatch|invalid tag|authentication failed/i.test(line)) return 'authentication_failure';
+  if (/old counter|duplicate message|stale message/i.test(line)) return 'stale_or_replayed_ciphertext';
+  if (/protobuf|unmarshal|invalid message/i.test(line)) return 'invalid_ciphertext_format';
+  return 'other_signal_error';
+}
+
+/** Strict whitelist: socket write success is NOT peer delivery or decrypt success. */
+export function classifyE2EERetryWarning(line: string): { result: string; keys: string; trace?: string } | null {
+  const match = line.match(/ORGCHAT_E2EE_RETRY result=(limit_reached|prekey_error|device_identity_error|socket_write_failed|socket_write_ok)(?: keys=(true|false))?/);
+  if (!match) return null;
+  const trace = line.match(/\btrace=([a-f0-9]{12})(?![a-f0-9])/);
+  return { result: match[1], keys: match[2] || 'unknown', ...(trace ? { trace: trace[1] } : {}) };
+}
+
+/** Hash only the upstream message identifier; never forward raw Signal warnings. */
+export function fingerprintE2EEDecryptWarning(line: string): string | null {
+  const match = line.match(/\bError decrypting message ([^\s]{1,256}) from /i);
+  return match ? createHash('sha256').update(match[1]).digest('hex').slice(0, 12) : null;
+}
+
 // ─── Main Class ───────────────────────────────────────────────────────────────
 
 export interface BridgeEvents {
@@ -497,7 +537,18 @@ export class FacebookE2EEBridge extends EventEmitter {
       // để chẩn đoán lỗi đăng nhập thay vì chỉ ghi số byte.
       const cleaned = text.replace(/[ -]/g, ' ').replace(/\s+/g, ' ').trim();
       if (cleaned) {
-        Logger.log(`[FBE2EEBridge:stderr] ${cleaned.slice(0, 500)}`);
+        const cause = classifyE2EEDecryptWarning(cleaned);
+        if (cause) {
+          // Do not expose identifiers or untrusted crypto messages in logs.
+          const subtype = classifyE2EESessionFailureSubtype(cleaned);
+          const trace = fingerprintE2EEDecryptWarning(cleaned);
+          Logger.warn(`[FBE2EEBridge] Inbound Signal decrypt failure category=${cause}${subtype ? ` subtype=${subtype}` : ''}${trace ? ` trace=${trace}` : ''}`);
+        }
+        const retry = classifyE2EERetryWarning(cleaned);
+        if (retry) Logger.warn(`[FBE2EEBridge] Signal retry diagnostic result=${retry.result} keys=${retry.keys}${retry.trace ? ` trace=${retry.trace}` : ''}`);
+        // Do not forward any other Go stderr text: upstream LightSpeed
+        // warnings sometimes embed unredacted thread metadata and payloads.
+        // Only the allowlisted crypto failure category above is safe to keep.
       }
     });
 

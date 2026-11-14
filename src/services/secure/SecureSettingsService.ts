@@ -44,6 +44,25 @@ export function secureGet(key: string): string | null {
 }
 
 /**
+ * Strict read for persisted E2EE identity. Missing key is the only case where
+ * a new device may be bootstrapped; any existing but unreadable key must fail
+ * closed so Signal identity and encrypted history are never overwritten.
+ */
+export function secureGetStrict(key: string): string | null {
+    const raw = DatabaseService.getInstance().getSetting(key);
+    if (!raw) return null;
+    if (!raw.startsWith(ENC_PREFIX)) {
+        throw new Error('[SecureSettings] Existing secure setting has unsupported format; preserved');
+    }
+    try {
+        requireOsEncryption(safeStorage);
+        return safeStorage.decryptString(Buffer.from(raw.slice(ENC_PREFIX.length), 'base64'));
+    } catch {
+        throw new Error('[SecureSettings] Existing encrypted setting cannot be decrypted; preserved');
+    }
+}
+
+/**
  * Xóa secure setting.
  */
 export function secureDelete(key: string): void {

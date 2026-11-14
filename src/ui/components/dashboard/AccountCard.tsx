@@ -31,6 +31,10 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
   const [menuOpen, setMenuOpen] = useState(false);
   const [updatingInfo, setUpdatingInfo] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [facebookRealtime, setFacebookRealtime] = useState<{
+    socketConnected: boolean; syncReady: boolean; e2eeConnected: boolean;
+    recentUndecryptable: number;
+  } | null>(null);
   const avatarRetryDone = useRef(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const accountChannel = resolveAccountChannel(acc);
@@ -46,6 +50,35 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [menuOpen]);
+
+  // The ordinary Online badge only reflects transport connectivity. Check
+  // whether the Facebook sync queue has acknowledged this socket, without
+  // changing account credentials or triggering a reconnect.
+  useEffect(() => {
+    if (!isFacebookAcc || employeeChatOnly || !acc.isConnected) {
+      setFacebookRealtime(null);
+      return;
+    }
+    let active = true;
+    const inspect = async () => {
+      try {
+        const health = await ipc.fb?.checkHealth({ accountId: acc.zalo_id });
+        if (active) {
+          setFacebookRealtime(health?.success && health.mqtt ? {
+            socketConnected: health.mqtt.socketConnected,
+            syncReady: health.mqtt.syncReady,
+            e2eeConnected: health.e2ee?.connected === true,
+            recentUndecryptable: health.e2ee?.recentUndecryptable ?? 0,
+          } : null);
+        }
+      } catch {
+        if (active) setFacebookRealtime(null);
+      }
+    };
+    void inspect();
+    const timer = setInterval(() => { void inspect(); }, 90_000);
+    return () => { active = false; clearInterval(timer); };
+  }, [acc.zalo_id, acc.isConnected, employeeChatOnly, isFacebookAcc]);
 
   // listenerActive: undefined = chưa biết, true = OK, false = chết
   const listenerDead = acc.listenerActive === false;
@@ -230,6 +263,19 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
   const statusBadge = (() => {
     if (listenerDead) {
       return { label: '⚠ Listener chết', cls: 'bg-red-900/40 text-red-400 border border-red-700/50', dot: 'bg-red-400 animate-pulse' };
+    }
+    if (isFacebookAcc && acc.isConnected && facebookRealtime && !facebookRealtime.syncReady) {
+      const label = !facebookRealtime.socketConnected ? '⚠ MQTT mất kết nối'
+        : facebookRealtime.e2eeConnected ? '⚠ MQTT chưa đồng bộ'
+        : '⚠ Chưa sẵn sàng nhận tin';
+      return { label, cls: 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50',
+        dot: 'bg-yellow-400 animate-pulse' };
+    }
+    if (isFacebookAcc && acc.isConnected && facebookRealtime &&
+        facebookRealtime.recentUndecryptable > 0) {
+      return { label: `⚠ E2EE thiếu ${facebookRealtime.recentUndecryptable} tin`,
+        cls: 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50',
+        dot: 'bg-yellow-400 animate-pulse' };
     }
     if (acc.isOnline) {
       return { label: 'Online', cls: 'bg-green-900/40 text-green-400 border border-green-700/50', dot: 'bg-green-400' };

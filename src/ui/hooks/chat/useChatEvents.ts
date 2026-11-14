@@ -19,6 +19,7 @@ import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
 import { useEmployeeStore } from '@/store/employee/employeeStore';
 import { reloadAccountContacts } from '@/lib/chat/conversations/accountContacts';
+import { isFacebook } from '@/lib/channels/channelHelper';
 import { playNotificationSound, showDesktopNotification } from '../../lib/notifications/NotificationService';
 import { inAppToastAllowed, useInAppNotifyStore } from '@/store/chat/inAppNotifyStore';
 import { isChatPaneVisible } from '@/lib/chat/read/liveReadSync';
@@ -152,11 +153,33 @@ function trackAppWindowFocus(): void {
  * Gọi hook này ở App level (cùng chỗ với useZaloEvents).
  */
 export function useChatEvents(): void {
-  const activeThreadId = useChatStore((s) => s.activeThreadId);
-
   useEffect(() => {
     const unsubscribers: Array<() => void> = [];
     trackAppWindowFocus();
+
+    // A cryptographic failure is NOT a customer message: never pass it to
+    // chatStore, notifications for plaintext, workflow or OrgVN auto-reply.
+    // The bridge requests a sender retry, but operators need to see the
+    // failure instead of an apparently healthy "Online" account.
+    const notifiedE2EEFailures = new Set<string>();
+    const unsubDecryptFailure = ipc.on?.('fb:onE2EEDecryptFailure', (data: {
+      fbAccountId: string;
+      threadId: string;
+      messageId: string;
+      timestampMs: number;
+      isUnavailable: boolean;
+    }) => {
+      if (!data?.fbAccountId || !data?.messageId || !data?.threadId) return;
+      const key = `${data.fbAccountId}:${data.messageId}`;
+      if (notifiedE2EEFailures.has(key)) return;
+      if (notifiedE2EEFailures.size >= 100) notifiedE2EEFailures.clear();
+      notifiedE2EEFailures.add(key);
+      useAppStore.getState().showNotification(
+        `Facebook (${getAccountDisplayName(data.fbAccountId)}) đã nhận tin nhắn E2EE nhưng chưa thể giải mã. Messenger đang thử yêu cầu gửi lại; nếu tin không xuất hiện, hãy nhờ khách gửi một tin mới. Không có phản hồi tự động.`,
+        'error',
+      );
+    });
+    if (unsubDecryptFailure) unsubscribers.push(unsubDecryptFailure);
 
     // ─── fb:onMessage → chatStore.addMessage ──────────────────────────────
     const unsubMsg = ipc.on?.('fb:onMessage', (data: {
@@ -634,8 +657,57 @@ export function useChatEvents(): void {
     });
     if (unsubLocalPath) unsubscribers.push(unsubLocalPath);
 
+    // Safety-net for new Messenger conversations missed while the transport
+    // was reconnecting. Reconcile the newest INBOX + PENDING pages without
+    // accepting requests or triggering a heavy E2EE history/avatar scan.
+    // MQTT/E2EE events still provide instant updates for connected sessions.
+    let mailboxRefreshInFlight = false;
+    let lastMailboxRefreshAt = 0;
+    let mailboxRefreshDisposed = false;
+    const refreshFacebookMailboxes = async () => {
+      if (mailboxRefreshDisposed || mailboxRefreshInFlight || isEmployeeMode() ||
+          document.visibilityState === 'hidden' || !navigator.onLine ||
+          Date.now() - lastMailboxRefreshAt < 2 * 60_000) return;
+      const accountIds = useAccountStore.getState().accounts
+        .filter(account => isFacebook(account.channel))
+        .map(account => account.zalo_id)
+        .filter(Boolean);
+      if (accountIds.length === 0) return;
+      lastMailboxRefreshAt = Date.now();
+      mailboxRefreshInFlight = true;
+      try {
+        for (const accountId of accountIds) {
+          if (mailboxRefreshDisposed) break;
+          try {
+            const response = await ipc.fb?.getThreads({
+              accountId, forceRefresh: true, mailboxOnly: true,
+            });
+            if (response?.success && !mailboxRefreshDisposed) {
+              await reloadAccountContacts(accountId);
+            }
+          } catch {
+            // Next bounded poll can retry; do not interrupt live events.
+          }
+        }
+      } finally {
+        mailboxRefreshInFlight = false;
+      }
+    };
+    const initialMailboxTimer = window.setTimeout(() => { void refreshFacebookMailboxes(); }, 60_000);
+    const mailboxInterval = window.setInterval(() => { void refreshFacebookMailboxes(); }, 5 * 60_000);
+    const onMailboxVisible = () => {
+      if (document.visibilityState === 'visible') void refreshFacebookMailboxes();
+    };
+    document.addEventListener('visibilitychange', onMailboxVisible);
+
     return () => {
+      mailboxRefreshDisposed = true;
+      window.clearTimeout(initialMailboxTimer);
+      window.clearInterval(mailboxInterval);
+      document.removeEventListener('visibilitychange', onMailboxVisible);
       unsubscribers.forEach((fn) => fn());
     };
-  }, [activeThreadId]);
+  // All callbacks read the current active thread from useChatStore.getState().
+  // Re-subscribing on each chat switch creates a lost-event window.
+  }, []);
 }

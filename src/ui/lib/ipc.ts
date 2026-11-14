@@ -1001,13 +1001,18 @@ declare global {
         getAccounts:          () => Promise<{ success: boolean; accounts: any[]; error?: string }>;
         connect:              (params: { accountId: string }) => Promise<{ success: boolean; error?: string }>;
         disconnect:           (params: { accountId: string }) => Promise<{ success: boolean; error?: string }>;
-        checkHealth:          (params: { accountId: string }) => Promise<{ success: boolean; alive: boolean; listenerConnected: boolean; reason?: string }>;
+        checkHealth:          (params: { accountId: string }) => Promise<{
+          success: boolean; alive: boolean; listenerConnected: boolean; reason?: string;
+          mqtt?: { socketConnected: boolean; syncReady: boolean; lastSyncAtMs: number | null; lastMessageAtMs: number | null };
+          e2ee?: { status: string; connected: boolean; available: boolean;
+            recentUndecryptable?: number; lastDecryptFailureAtMs?: number | null };
+        }>;
         sendMessage:          (params: { accountId: string; threadId: string; body: string; options?: any }) => Promise<{ success: boolean; messageId?: string; error?: string }>;
         sendAttachment:       (params: { accountId: string; threadId: string; filePath: string; body?: string; typeChat?: 'user' | null; fileType?: 'image' | 'video' | 'audio' | 'file'; _libraryUuid?: string }) => Promise<{ success: boolean; error?: string }>;
         sendAttachments:      (params: { accountId: string; threadId: string; filePaths: string[]; body?: string; typeChat?: 'user' | null }) => Promise<{ success: boolean; uploadedCount?: number; totalCount?: number; error?: string }>;
         unsendMessage:        (params: { accountId: string; messageId: string }) => Promise<{ success: boolean; error?: string }>;
         addReaction:          (params: { accountId: string; messageId: string; emoji: string; action: 'add' | 'remove' }) => Promise<{ success: boolean; error?: string }>;
-        getThreads:           (params: { accountId: string; forceRefresh?: boolean }) => Promise<{ success: boolean; threads: any[]; error?: string }>;
+        getThreads:           (params: { accountId: string; forceRefresh?: boolean; mailboxOnly?: boolean }) => Promise<{ success: boolean; threads: any[]; error?: string; pendingCount?: number }>;
         getMessages:          (params: { accountId: string; threadId: string; limit?: number; offset?: number }) => Promise<{ success: boolean; messages: any[]; error?: string }>;
         markAsRead:           (params: { accountId: string; threadId: string }) => Promise<{ success: boolean; error?: string }>;
         changeThreadName:     (params: { accountId: string; threadId: string; name: string }) => Promise<{ success: boolean; error?: string }>;

@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -571,15 +572,18 @@ func (c *Client) Events() <-chan *Event {
 
 // DeviceStore manages the E2EE device persistently
 type DeviceStore struct {
-	Device        *store.Device
-	path          string
-	mu            sync.RWMutex
-	saveMu        sync.Mutex
-	identities    map[string][32]byte
-	sessions      map[string][]byte
-	preKeys       map[uint32]*keys.PreKey
-	uploadedKeys  map[uint32]struct{}
-	senderKeys    map[string][]byte
+	Device       *store.Device
+	path         string
+	mu           sync.RWMutex
+	saveMu       sync.Mutex
+	identities   map[string][32]byte
+	sessions     map[string][]byte
+	preKeys      map[uint32]*keys.PreKey
+	uploadedKeys map[uint32]struct{}
+	senderKeys   map[string][]byte
+	// PN/LID aliases are routing metadata, never interchangeable Signal sessions.
+	pnToLID       map[string]string
+	lidToPN       map[string]string
 	privacyTokens map[string]store.PrivacyToken
 	nctSalt       []byte
 	nextPreKeyID  uint32
@@ -716,6 +720,7 @@ type DeviceJSON struct {
 	PreKeys          map[string]string           `json:"pre_keys,omitempty"`
 	UploadedPreKeys  []uint32                    `json:"uploaded_pre_keys"`
 	SenderKeys       map[string]string           `json:"sender_keys,omitempty"`
+	PNToLID          map[string]string           `json:"pn_to_lid,omitempty"`
 	PrivacyTokens    map[string]PrivacyTokenJSON `json:"privacy_tokens,omitempty"`
 	NCTSalt          string                      `json:"nct_salt,omitempty"`
 	NextPreKeyID     uint32                      `json:"next_pre_key_id"`
@@ -737,6 +742,8 @@ func newEmptyDeviceStore(path string) *DeviceStore {
 		preKeys:       make(map[uint32]*keys.PreKey),
 		uploadedKeys:  make(map[uint32]struct{}),
 		senderKeys:    make(map[string][]byte),
+		pnToLID:       make(map[string]string),
+		lidToPN:       make(map[string]string),
 		privacyTokens: make(map[string]store.PrivacyToken),
 		nextPreKeyID:  1,
 	}
@@ -903,6 +910,18 @@ func (ds *DeviceStore) loadDeviceJSON(deviceJSON *DeviceJSON) error {
 		}
 		ds.senderKeys[storageKey] = decoded
 	}
+	// Older E2EE snapshots do not contain pn_to_lid. Ambiguous mappings
+	// are rejected rather than pairing ciphertext with the wrong identity.
+	for pnUser, lidUser := range deviceJSON.PNToLID {
+		if pnUser == "" || lidUser == "" || strings.TrimSpace(pnUser) != pnUser || strings.TrimSpace(lidUser) != lidUser {
+			return errors.New("invalid PN/LID mapping in saved device")
+		}
+		if oldPN, exists := ds.lidToPN[lidUser]; exists && oldPN != pnUser {
+			return errors.New("ambiguous PN/LID mapping in saved device")
+		}
+		ds.pnToLID[pnUser] = lidUser
+		ds.lidToPN[lidUser] = pnUser
+	}
 	for userString, encoded := range deviceJSON.PrivacyTokens {
 		user, parseErr := waTypes.ParseJID(userString)
 		if parseErr != nil {
@@ -1047,6 +1066,7 @@ func (ds *DeviceStore) marshalDeviceDataLocked() ([]byte, error) {
 		PreKeys:          make(map[string]string),
 		UploadedPreKeys:  make([]uint32, 0, len(ds.uploadedKeys)),
 		SenderKeys:       make(map[string]string),
+		PNToLID:          make(map[string]string, len(ds.pnToLID)),
 		PrivacyTokens:    make(map[string]PrivacyTokenJSON),
 	}
 	if len(ds.nctSalt) > 0 {
@@ -1084,9 +1104,12 @@ func (ds *DeviceStore) marshalDeviceDataLocked() ([]byte, error) {
 		return deviceJSON.UploadedPreKeys[i] < deviceJSON.UploadedPreKeys[j]
 	})
 
-	// Save sender keys
+	// Save sender keys and PN/LID routing aliases in the same secure snapshot.
 	for k, v := range ds.senderKeys {
 		deviceJSON.SenderKeys[k] = base64.StdEncoding.EncodeToString(v)
+	}
+	for pn, lid := range ds.pnToLID {
+		deviceJSON.PNToLID[pn] = lid
 	}
 	for user, token := range ds.privacyTokens {
 		encoded := PrivacyTokenJSON{
@@ -1112,6 +1135,8 @@ type mutableDeviceStoreState struct {
 	preKeys       map[uint32]*keys.PreKey
 	uploadedKeys  map[uint32]struct{}
 	senderKeys    map[string][]byte
+	pnToLID       map[string]string
+	lidToPN       map[string]string
 	privacyTokens map[string]store.PrivacyToken
 	nctSalt       []byte
 	nextPreKeyID  uint32
@@ -1124,6 +1149,8 @@ func (ds *DeviceStore) captureMutableStateLocked() mutableDeviceStoreState {
 		preKeys:       make(map[uint32]*keys.PreKey, len(ds.preKeys)),
 		uploadedKeys:  make(map[uint32]struct{}, len(ds.uploadedKeys)),
 		senderKeys:    make(map[string][]byte, len(ds.senderKeys)),
+		pnToLID:       make(map[string]string, len(ds.pnToLID)),
+		lidToPN:       make(map[string]string, len(ds.lidToPN)),
 		privacyTokens: make(map[string]store.PrivacyToken, len(ds.privacyTokens)),
 		nctSalt:       cloneBytes(ds.nctSalt),
 		nextPreKeyID:  ds.nextPreKeyID,
@@ -1143,6 +1170,12 @@ func (ds *DeviceStore) captureMutableStateLocked() mutableDeviceStoreState {
 	for key, senderKey := range ds.senderKeys {
 		state.senderKeys[key] = senderKey
 	}
+	for pn, lid := range ds.pnToLID {
+		state.pnToLID[pn] = lid
+	}
+	for lid, pn := range ds.lidToPN {
+		state.lidToPN[lid] = pn
+	}
 	for user, token := range ds.privacyTokens {
 		token.Token = cloneBytes(token.Token)
 		state.privacyTokens[user] = token
@@ -1156,6 +1189,8 @@ func (ds *DeviceStore) restoreMutableStateLocked(state mutableDeviceStoreState) 
 	ds.preKeys = state.preKeys
 	ds.uploadedKeys = state.uploadedKeys
 	ds.senderKeys = state.senderKeys
+	ds.pnToLID = state.pnToLID
+	ds.lidToPN = state.lidToPN
 	ds.privacyTokens = state.privacyTokens
 	ds.nctSalt = state.nctSalt
 	ds.nextPreKeyID = state.nextPreKeyID
@@ -1370,6 +1405,8 @@ func (ds *DeviceStore) deletePersistedDevice(ctx context.Context, device *store.
 	clear(ds.preKeys)
 	clear(ds.uploadedKeys)
 	clear(ds.senderKeys)
+	clear(ds.pnToLID)
+	clear(ds.lidToPN)
 	ds.nextPreKeyID = 1
 	ds.mu.Unlock()
 	return nil

@@ -202,6 +202,120 @@ func TestDeviceStoreMigratePNToLID(t *testing.T) {
 	}
 }
 
+func TestDeviceStoreMigratePNToLIDPreservesExistingRatchet(t *testing.T) {
+	// A peer may already have a valid LID ratchet while an older PN ratchet
+	// is still stored. Repeated inbound mapping must never replace that LID.
+	ds, err := NewDeviceStoreMemoryOnly()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	pn := waTypes.JID{User: "15550001", Device: 4, Server: waTypes.DefaultUserServer}
+	lid := waTypes.JID{User: "90001234", Device: 4, Server: waTypes.HiddenUserServer}
+	pnAddr := pn.SignalAddress().String()
+	lidAddr := lid.SignalAddress().String()
+	var pnIdentity, lidIdentity [32]byte
+	pnIdentity[0], lidIdentity[0] = 11, 42
+	if err := ds.PutSession(ctx, pnAddr, []byte("old-pn-ratchet")); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutSession(ctx, lidAddr, []byte("current-lid-ratchet")); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutIdentity(ctx, pnAddr, pnIdentity); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutIdentity(ctx, lidAddr, lidIdentity); err != nil {
+		t.Fatal(err)
+	}
+	group := "somegroup:90000:0"
+	if err := ds.PutSenderKey(ctx, group, pnAddr, []byte("old-pn-key")); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutSenderKey(ctx, group, lidAddr, []byte("current-lid-key")); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := ds.MigratePNToLID(ctx, pn, lid); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for label, address := range map[string]string{"pn": pnAddr, "lid": lidAddr} {
+		wantSession, wantIdentity, wantSender := "old-pn-ratchet", pnIdentity, "old-pn-key"
+		if label == "lid" {
+			wantSession, wantIdentity, wantSender = "current-lid-ratchet", lidIdentity, "current-lid-key"
+		}
+		session, err := ds.GetSession(ctx, address)
+		if err != nil || !bytes.Equal(session, []byte(wantSession)) {
+			t.Errorf("%s session must be preserved, found %q, err %v", label, session, err)
+		}
+		ds.mu.RLock()
+		identity, present := ds.identities[address]
+		ds.mu.RUnlock()
+		if !present || identity != wantIdentity {
+			t.Errorf("%s identity must be preserved", label)
+		}
+		senderKey, err := ds.GetSenderKey(ctx, group, address)
+		if err != nil || !bytes.Equal(senderKey, []byte(wantSender)) {
+			t.Errorf("%s sender key must be preserved, found %q, err %v", label, senderKey, err)
+		}
+	}
+}
+
+func TestDeviceStoreMigratePNToLIDDoesNotMixDifferentPeerIdentities(t *testing.T) {
+	// An LID identity may already be known even before an LID session exists.
+	// Moving an unrelated PN session under that identity creates an unusable
+	// ratchet and destroys the original PN session.
+	ds, err := NewDeviceStoreMemoryOnly()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	pn := waTypes.JID{User: "15550999", Device: 5, Server: waTypes.DefaultUserServer}
+	lid := waTypes.JID{User: "94440001", Device: 5, Server: waTypes.HiddenUserServer}
+	pnAddr, lidAddr := pn.SignalAddress().String(), lid.SignalAddress().String()
+	pnSession := []byte("old-pn-session")
+	var pnIdentity, lidIdentity [32]byte
+	pnIdentity[0], lidIdentity[0] = 7, 8
+	if err := ds.PutIdentity(ctx, pnAddr, pnIdentity); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutIdentity(ctx, lidAddr, lidIdentity); err != nil {
+		t.Fatal(err)
+	}
+	if err := ds.PutSession(ctx, pnAddr, pnSession); err != nil {
+		t.Fatal(err)
+	}
+	group := "example-group"
+	if err := ds.PutSenderKey(ctx, group, pnAddr, []byte("old-pn-sender-key")); err != nil {
+		t.Fatal(err)
+	}
+
+	for i := 0; i < 2; i++ {
+		if err := ds.MigratePNToLID(ctx, pn, lid); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	ds.mu.RLock()
+	defer ds.mu.RUnlock()
+	if got := ds.sessions[pnAddr]; !bytes.Equal(got, pnSession) {
+		t.Errorf("PN session must be retained while LID identity differs")
+	}
+	if got := ds.sessions[lidAddr]; len(got) != 0 {
+		t.Errorf("unrelated PN ratchet must not be imported into LID")
+	}
+	if ds.identities[pnAddr] != pnIdentity || ds.identities[lidAddr] != lidIdentity {
+		t.Error("PN and LID identities must both remain unchanged")
+	}
+	if got := ds.senderKeys[group+":"+pnAddr]; !bytes.Equal(got, []byte("old-pn-sender-key")) {
+		t.Error("PN sender key must not be moved under a conflicting LID identity")
+	}
+	if got := ds.senderKeys[group+":"+lidAddr]; len(got) != 0 {
+		t.Error("LID must not inherit sender key of a different identity")
+	}
+}
+
 func TestPreKeyUploadLifecyclePersists(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "device.json")
 	ds, err := NewDeviceStore(path)
@@ -917,5 +1031,3 @@ func readFileWithWindowsRetry(path string) ([]byte, error) {
 	}
 	return nil, err
 }
-
-

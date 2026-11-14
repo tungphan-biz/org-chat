@@ -29,6 +29,7 @@ interface SyncThread {
   name: string;
   lastActivityMs: number;
   isE2EE: boolean;
+  isPending: boolean;
 }
 
 interface Job {
@@ -219,6 +220,13 @@ export default class FacebookHistorySyncService {
         this.finish(job, 'failed', problem);
         return;
       }
+      // The pending inbox is discoverable, but automatically fetching its
+      // message history can alter a request's state on Meta. Keep only the
+      // real thread metadata and preview until the user handles the request.
+      if (thread.isPending) {
+        status.threadsDone += 1;
+        continue;
+      }
       if (thread.isE2EE || service.isE2EEThread(thread.id)) {
         status.skippedE2EE += 1;
         status.threadsDone += 1;
@@ -273,16 +281,19 @@ export default class FacebookHistorySyncService {
     const status = job.status;
     const range = status.range;
     const byId = new Map<string, SyncThread>();
-    const add = (id: unknown, name: unknown, lastActivity: unknown, isE2EE = false) => {
+    const inboxIds = new Set<string>();
+    const add = (id: unknown, name: unknown, lastActivity: unknown, isE2EE = false, folder: 'INBOX' | 'PENDING' | 'LOCAL' = 'LOCAL') => {
       const key = String(id ?? '').replace(/@.*$/, '');
       if (!/^\d+$/.test(key)) return;
       const ms = activityMs(lastActivity);
       const prev = byId.get(key);
+      if (folder === 'INBOX') inboxIds.add(key);
       byId.set(key, {
         id: key,
         name: String(name || prev?.name || ''),
         lastActivityMs: Math.max(ms, prev?.lastActivityMs || 0),
         isE2EE: isE2EE || !!prev?.isE2EE,
+        isPending: !inboxIds.has(key) && (folder === 'PENDING' || !!prev?.isPending),
       });
     };
 
@@ -319,12 +330,14 @@ export default class FacebookHistorySyncService {
       pacer.recordResult(true, Date.now() - startedAt);
       if (result.threads.length) {
         try {
-          db.saveFBThreads(service.getAccountId(), result.threads.map(({ lastActivityMs: _ms, ...thread }) => thread), { preserveUnread: true });
+          db.saveFBThreads(service.getAccountId(), result.threads.map(({ lastActivityMs: _ms, ...thread }) => ({
+            ...thread, metadata: { ...thread.metadata, mailbox_folder: 'INBOX' },
+          })), { preserveUnread: true });
         } catch (err: any) {
           Logger.warn(`[FBHistorySync:${status.accountId}] saveFBThreads: ${err.message}`);
         }
       }
-      for (const thread of result.threads) add(thread.id, thread.name, thread.lastActivityMs);
+      for (const thread of result.threads) add(thread.id, thread.name, thread.lastActivityMs, false, 'INBOX');
       status.message = `Đang lấy danh sách hội thoại… (${byId.size.toLocaleString('vi-VN')})`;
       this.emit(job);
       const oldest = result.threads.length ? Math.min(...result.threads.map(t => t.lastActivityMs || Infinity)) : 0;
@@ -332,11 +345,35 @@ export default class FacebookHistorySyncService {
       before = result.nextBefore;
     }
 
+    // One bounded page of latest message requests: discover only. Do not
+    // automatically read/reply/accept those threads during history sync.
+    if (!job.cancelled && !job.riskError) {
+      pacer.recordRequest(false);
+      const startedAt = Date.now();
+      try {
+        const pending = (await service.getLatestPendingThreads())
+          .filter(thread => !inboxIds.has(String(thread.id)));
+        pacer.recordResult(true, Date.now() - startedAt);
+        if (pending.length) {
+          db.saveFBThreads(service.getAccountId(), pending, { preserveUnread: true });
+          for (const thread of pending) add(thread.id, thread.name, thread.last_message_at, false, 'PENDING');
+        }
+      } catch (err: any) {
+        const reason = String(err?.message || err);
+        if (pacer.recordResult(false, Date.now() - startedAt, reason) === 'risk' || isFacebookRiskError(reason)) job.riskError = reason;
+        Logger.warn(`[FBHistorySync:${status.accountId}] PENDING inbox metadata fetch failed: ${err?.name || 'Error'}`);
+      }
+    }
+
     // Hội thoại đã biết trong máy (bridge, realtime) — gồm mã hoá đầu cuối
     try {
       const internalId = service.getAccountId();
-      const rows = db.query<any>(`SELECT id, name, last_message_at, is_e2ee FROM fb_threads WHERE account_id = ?`, [internalId]);
-      for (const row of rows) add(row.id, row.name, row.last_message_at, Number(row.is_e2ee) === 1);
+      const rows = db.query<any>(`SELECT id, name, last_message_at, is_e2ee, metadata FROM fb_threads WHERE account_id = ?`, [internalId]);
+      for (const row of rows) {
+        let folder: 'PENDING' | 'LOCAL' = 'LOCAL';
+        try { if (JSON.parse(row.metadata || '{}').mailbox_folder === 'PENDING') folder = 'PENDING'; } catch {}
+        add(row.id, row.name, row.last_message_at, Number(row.is_e2ee) === 1, folder);
+      }
       const owner = status.accountId;
       const contacts = db.query<any>(
         `SELECT contact_id, display_name, last_message_time FROM contacts WHERE owner_zalo_id = ? AND channel = 'facebook'`,

@@ -33,6 +33,13 @@ function graphQLBlobType(typename: unknown): string {
 }
 const GRAPHQL_URL = 'https://www.facebook.com/webgraphql/mutation/';
 
+/** Facebook timestamps can be in seconds or milliseconds depending on GraphQL surface. */
+export function facebookActivityMs(raw: unknown): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return n < 100_000_000_000 ? Math.floor(n * 1000) : Math.floor(n);
+}
+
 // Doc IDs t Facebook (tm t Python source)
 const THREAD_LIST_DOC_ID = '3336396659757871';
 const CHANGE_THREAD_NAME_DOC_ID = '1768656823415255';
@@ -147,11 +154,11 @@ export async function getThreadListPage(
   const activityById = new Map<string, number>();
   for (const node of nodes) {
     const id = String(node?.thread_key?.thread_fbid || node?.thread_key?.other_user_id || '');
-    if (id) activityById.set(id, Number(node?.updated_time_precise) || 0);
+    if (id) activityById.set(id, facebookActivityMs(node?.updated_time_precise));
   }
   const threads = parseThreadNodes(dataGet, accountId, dataFB.FacebookID)
     .map(thread => ({ ...thread, lastActivityMs: activityById.get(String(thread.id)) || 0 }));
-  const oldest = nodes.length ? Number(nodes[nodes.length - 1]?.updated_time_precise) || 0 : 0;
+  const oldest = nodes.length ? facebookActivityMs(nodes[nodes.length - 1]?.updated_time_precise) : 0;
   return { threads, nextBefore: nodes.length >= limit && oldest > 0 ? oldest - 1 : null };
 }
 
@@ -241,9 +248,7 @@ export function parseThreadNodes(dataGet: string, accountId: string, fbUserId?: 
         emoji: node?.customization_info?.emoji || undefined,
         participant_count: participants.length,
         last_message_preview: node?.last_message?.nodes?.[0]?.snippet || undefined,
-        last_message_at: node?.updated_time_precise
-          ? Math.floor(parseInt(node.updated_time_precise) / 1000)
-          : undefined,
+        last_message_at: facebookActivityMs(node?.updated_time_precise) || undefined,
         unread_count: unreadCount,
         is_muted: false,
         metadata: avatarUrl ? { avatar_url: avatarUrl } : undefined,

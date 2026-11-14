@@ -1,12 +1,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"fbchat-bridge-e2ee/bridge"
 )
 
 func TestReadAndValidateLocalPath_ValidFile(t *testing.T) {
@@ -87,6 +90,50 @@ func TestReadAndValidateLocalPath_ExactlyAtLimit(t *testing.T) {
 	}
 	if len(got) != maxDecodedMediaBytes {
 		t.Fatalf("expected %d bytes, got %d", maxDecodedMediaBytes, len(got))
+	}
+}
+
+// A clean shutdown must persist the most recent E2EE ratchet/session, even
+// if a deviceDataChanged event is still queued in the bridge's dispatcher.
+func TestSnapshotDeviceStateReturnsMostRecentSession(t *testing.T) {
+	original := client
+	t.Cleanup(func() { client = original })
+	store, err := bridge.NewDeviceStoreMemoryOnly()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client = &bridge.Client{DeviceStore: store}
+
+	if err := store.PutSession(context.Background(), "contact:1", []byte("session-before")); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.PutSession(context.Background(), "contact:1", []byte("session-after")); err != nil {
+		t.Fatal(err)
+	}
+	out := captureStdout(t, func() {
+		handle(&request{ID: 11, Method: "snapshotDeviceState"})
+	})
+	var resp struct {
+		ID   uint64 `json:"id"`
+		OK   bool   `json:"ok"`
+		Data struct {
+			DeviceData string `json:"deviceData"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if !resp.OK || resp.ID != 11 {
+		t.Fatalf("unexpected snapshot response: id=%d ok=%t", resp.ID, resp.OK)
+	}
+	var state struct {
+		Sessions map[string]string `json:"sessions"`
+	}
+	if err := json.Unmarshal([]byte(resp.Data.DeviceData), &state); err != nil {
+		t.Fatal(err)
+	}
+	if got := state.Sessions["contact:1"]; got != "c2Vzc2lvbi1hZnRlcg==" {
+		t.Fatalf("snapshot returned old or missing ratchet state (present=%t)", got != "")
 	}
 }
 

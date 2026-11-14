@@ -8,7 +8,7 @@ require (
 	go.mau.fi/mautrix-meta v0.0.0
 	go.mau.fi/util v0.10.2-0.20260918225449-a4c0d5b86aa8
 	go.mau.fi/whatsmeow v0.0.0-20260919103545-0057a822e79a
-	golang.org/x/sys v0.48.0
+	golang.org/x/sys v0.49.0
 	google.golang.org/protobuf v1.36.12
 )
 
@@ -38,13 +38,13 @@ require (
 	github.com/tidwall/sjson v1.2.5 // indirect
 	github.com/vektah/gqlparser/v2 v2.5.27 // indirect
 	github.com/yuin/goldmark v1.8.6 // indirect
-	go.mau.fi/libsignal v0.2.2 // indirect
+	go.mau.fi/libsignal v0.2.3 // indirect
 	go.mau.fi/zeroconfig v0.2.0 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
+	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sync v0.23.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	maunium.net/go/mautrix v0.31.1-0.20261005141226-f14e6b5fc009 // indirect
@@ -54,6 +54,10 @@ require (
 //     git clone https://github.com/mautrix/meta.git ./meta
 // Or change the path below to point at an existing checkout.
 replace go.mau.fi/mautrix-meta => ./meta
+
+// Local upstream-pinned Whatsmeow with a narrowly scoped first-retry Signal
+// pre-key recovery fix. No Messenger login/session state is replaced.
+replace go.mau.fi/whatsmeow => ./whatsmeow
 
 // Upstream mautrix-meta relies on Beeper's req fork for the current QUIC API.
 // Replace directives are not inherited through dependencies, so the bridge

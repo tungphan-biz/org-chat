@@ -5,6 +5,7 @@ import type { Channel } from '@/../configs/channels/channelConfig';
 import { CHANNEL, isZalo } from '@/lib/channels/channelHelper';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { mergePeerReceipts, type PeerReceipt } from '@/lib/chat/messages/messageStatus';
+import { mergeRealtimeFacebookContacts } from '@/lib/chat/facebook/mergeRealtimeContacts';
 import { replyStateFromMessages } from '../../../shared/chat/replyState';
 import { FB_TEMPLATE_MSG_TYPE, fbTemplateFromAttachments, shouldUpgradeFbTemplate } from '../../../shared/facebook/facebookTemplate';
 
@@ -385,10 +386,15 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   setContacts: (zaloId, contacts) =>
     set((state) => {
       const fixChannel = ownerChannelFix(zaloId);
+      // A DB fetch started before fb:onMessage can finish after that event.
+      // Preserve newer live message metadata rather than reverting the UI.
+      const mergedContacts = (fixChannel === CHANNEL.FACEBOOK || contacts.some(c => c.channel === CHANNEL.FACEBOOK))
+        ? mergeRealtimeFacebookContacts(contacts, state.contacts[zaloId] || [])
+        : contacts;
       return {
         contacts: {
           ...state.contacts,
-          [zaloId]: contacts.map(c => {
+          [zaloId]: mergedContacts.map(c => {
             let contact = c;
             // Normalize legacy avatar URL format: media://local/ → local-media://
             if (contact.avatar_url && contact.avatar_url.startsWith('media://local/')) {

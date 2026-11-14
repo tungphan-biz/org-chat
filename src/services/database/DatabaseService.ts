@@ -10023,8 +10023,11 @@ class DatabaseService {
               name = CASE WHEN excluded.name != '' THEN excluded.name ELSE fb_threads.name END,
               type = excluded.type, emoji = excluded.emoji,
               participant_count = excluded.participant_count,
-              last_message_preview = excluded.last_message_preview,
-              last_message_at = excluded.last_message_at,
+              last_message_preview = CASE
+                WHEN COALESCE(excluded.last_message_at, 0) >= COALESCE(fb_threads.last_message_at, 0)
+                THEN COALESCE(excluded.last_message_preview, fb_threads.last_message_preview)
+                ELSE fb_threads.last_message_preview END,
+              last_message_at = MAX(COALESCE(fb_threads.last_message_at, 0), COALESCE(excluded.last_message_at, 0)),
               unread_count = ${options?.preserveUnread ? 'fb_threads.unread_count' : 'excluded.unread_count'},
               is_muted = ${options?.preserveUnread ? 'fb_threads.is_muted' : 'excluded.is_muted'},
               is_e2ee = CASE WHEN excluded.is_e2ee = 1 THEN 1 ELSE fb_threads.is_e2ee END,
@@ -10119,6 +10122,9 @@ class DatabaseService {
         sender_name?: string; body?: string; timestamp: number; type: string;
         attachments?: string; reply_to_id?: string; is_self: number; is_unsent: number;
         reactions?: string;
+        /** Preserve the actual Facebook conversation kind for first-message threads. */
+        thread_type?: 'user' | 'group';
+        is_e2ee?: boolean;
         /** Historical backfill must never create a new unread notification. */
         is_history?: boolean;
     }): FbSaveOutcome {
@@ -10189,6 +10195,30 @@ class DatabaseService {
             if (fbAcc?.facebook_id) ownerZaloId = fbAcc.facebook_id;
         } catch (e: any) {
             Logger.warn(`[DB:saveFBMessage] Failed to resolve facebook_id: ${e.message}`);
+        }
+        // A brand-new encrypted DM may deliver its first message before the
+        // GraphQL/LightSpeed thread list catches up. UPDATE fb_threads below
+        // silently affects zero rows in that case, so establish a minimal
+        // real thread from this persisted message without overwriting history.
+        if (msg.thread_id && msg.thread_id !== '0') {
+            try {
+                const knownContact = this.queryOne<{ contact_type?: string }>(
+                    `SELECT contact_type FROM contacts WHERE owner_zalo_id = ? AND contact_id = ? AND channel = 'facebook' LIMIT 1`,
+                    [ownerZaloId, msg.thread_id]
+                );
+                const threadType = msg.thread_type || (knownContact?.contact_type === 'group' ? 'group' : 'user');
+                this.run(`INSERT OR IGNORE INTO fb_threads (id, account_id, type, is_e2ee, last_message_at)
+                          VALUES (?, ?, ?, ?, ?)`,
+                    [msg.thread_id, msg.account_id, threadType, msg.is_e2ee ? 1 : 0, msg.timestamp]);
+                // A known thread may predate E2EE. Promote its flag only after
+                // an actual decrypted E2EE message; never clear it on MQTT echo.
+                if (msg.is_e2ee) {
+                    this.run(`UPDATE fb_threads SET is_e2ee = 1 WHERE id = ? AND account_id = ?`,
+                        [msg.thread_id, msg.account_id]);
+                }
+            } catch (err: any) {
+                Logger.warn(`[DB:saveFBMessage] Could not establish first-message thread: ${err?.message || 'Error'}`);
+            }
         }
         Logger.log(`[DB:saveFBMessage] INSERT INTO messages: msg_id=${msg.id} owner_zalo_id=${ownerZaloId} thread_id=${msg.thread_id} is_sent=${msg.is_self} channel=facebook`);
         // Generate display content for unified messages table when body is empty

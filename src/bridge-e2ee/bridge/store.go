@@ -82,6 +82,19 @@ func (ds *DeviceStore) HasSession(ctx context.Context, address string) (bool, er
 	return ok, nil
 }
 
+// SessionPresence returns only boolean existence metadata. It never returns
+// session bytes, private keys or identifiers and does not modify Signal state.
+func (ds *DeviceStore) SessionPresence(address string) (hasSession, hasIdentity bool) {
+	if ds == nil || address == "" {
+		return false, false
+	}
+	ds.mu.RLock()
+	defer ds.mu.RUnlock()
+	bytes, exists := ds.sessions[address]
+	_, hasIdentity = ds.identities[address]
+	return exists && len(bytes) > 0, hasIdentity
+}
+
 func (ds *DeviceStore) GetManySessions(ctx context.Context, addresses []string) (map[string][]byte, error) {
 	ds.mu.RLock()
 	defer ds.mu.RUnlock()
@@ -141,9 +154,38 @@ func (ds *DeviceStore) MigratePNToLID(ctx context.Context, pn, lid waTypes.JID) 
 	}
 
 	return ds.mutateAndSave(ctx, func() {
+		// Existing LID identities can outlive their sessions. Importing an
+		// unrelated PN ratchet under a different (or unknown) identity creates
+		// a broken session and loses the original PN ratchet. Compare against
+		// the identities at migration entry, before moving PN identities.
+		originalIdentities := make(map[string][32]byte, len(ds.identities))
+		for address, identity := range ds.identities {
+			originalIdentities[address] = identity
+		}
+		identityConflicts := func(pnAddress, lidAddress string) bool {
+			lidIdentity, hasLIDIdentity := originalIdentities[lidAddress]
+			if !hasLIDIdentity {
+				return false
+			}
+			pnIdentity, hasPNIdentity := originalIdentities[pnAddress]
+			return !hasPNIdentity || pnIdentity != lidIdentity
+		}
+		// A PN and a LID may already have DIFFERENT live Signal ratchets.
+		// Migrating on every incoming message must not replace an existing
+		// LID session/identity with an older PN record: that strands peers
+		// using the current LID session (ErrNoValidSessions).
 		for address, session := range ds.sessions {
 			if signalAddressHasPhone(address, pnSignal) {
 				newAddress := lidSignal + strings.TrimPrefix(address, pnSignal)
+				if identityConflicts(address, newAddress) {
+					// Preserve both identities and the original PN ratchet.
+					continue
+				}
+				if _, exists := ds.sessions[newAddress]; exists {
+					// Keep the PN record as well: it may still be needed by
+					// another addressing mode or during peer rekey.
+					continue
+				}
 				ds.sessions[newAddress] = session
 				delete(ds.sessions, address)
 			}
@@ -151,6 +193,14 @@ func (ds *DeviceStore) MigratePNToLID(ctx context.Context, pn, lid waTypes.JID) 
 		for address, identity := range ds.identities {
 			if signalAddressHasPhone(address, pnSignal) {
 				newAddress := lidSignal + strings.TrimPrefix(address, pnSignal)
+				if _, exists := ds.identities[newAddress]; exists {
+					continue
+				}
+				if _, retainedPN := ds.sessions[address]; retainedPN {
+					// If PN and LID sessions coexist, importing the PN
+					// identity for the LID record may break trust checks.
+					continue
+				}
 				ds.identities[newAddress] = identity
 				delete(ds.identities, address)
 			}
@@ -166,7 +216,12 @@ func (ds *DeviceStore) MigratePNToLID(ctx context.Context, pn, lid waTypes.JID) 
 		for storageKey, senderKey := range ds.senderKeys {
 			if fragmentIndex := strings.LastIndex(storageKey, oldSenderFragment); fragmentIndex >= 0 &&
 				!strings.Contains(storageKey[fragmentIndex+len(oldSenderFragment):], ":") {
-				newStorageKey := storageKey[:fragmentIndex] + newSenderFragment + storageKey[fragmentIndex+len(oldSenderFragment):]
+				deviceSuffix := storageKey[fragmentIndex+len(oldSenderFragment):]
+				if identityConflicts(pnSignal+":"+deviceSuffix, lidSignal+":"+deviceSuffix) {
+					// Sender keys belong to the same peer identity as the session.
+					continue
+				}
+				newStorageKey := storageKey[:fragmentIndex] + newSenderFragment + deviceSuffix
 				senderKeyMigrations = append(senderKeyMigrations, senderKeyMigration{
 					oldKey: storageKey,
 					newKey: newStorageKey,
@@ -175,10 +230,12 @@ func (ds *DeviceStore) MigratePNToLID(ctx context.Context, pn, lid waTypes.JID) 
 			}
 		}
 		for _, migration := range senderKeyMigrations {
-			delete(ds.senderKeys, migration.oldKey)
-		}
-		for _, migration := range senderKeyMigrations {
+			if _, exists := ds.senderKeys[migration.newKey]; exists {
+				// Never overwrite an existing LID sender-key ratchet.
+				continue
+			}
 			ds.senderKeys[migration.newKey] = migration.value
+			delete(ds.senderKeys, migration.oldKey)
 		}
 	})
 }
@@ -461,24 +518,111 @@ func (ds *DeviceStore) DeleteNCTSalt(ctx context.Context) error {
 	})
 }
 
+// PN/LID aliases are peer routing metadata: modifying these aliases must
+// never delete, migrate, or synthesize any Signal identity or ratchet.
+// The upstream LID store keeps one-to-one user mappings and preserves the
+// requested device when resolving JIDs.
+func validPNLIDPair(lid, pn waTypes.JID) bool {
+	return lid.Server == waTypes.HiddenUserServer && pn.Server == waTypes.DefaultUserServer &&
+		lid.User != "" && pn.User != "" &&
+		strings.TrimSpace(lid.User) == lid.User && strings.TrimSpace(pn.User) == pn.User
+}
+
+func (ds *DeviceStore) putLIDMappingLocked(lid, pn waTypes.JID) {
+	if previousLID := ds.pnToLID[pn.User]; previousLID != "" && previousLID != lid.User {
+		delete(ds.lidToPN, previousLID)
+	}
+	if previousPN := ds.lidToPN[lid.User]; previousPN != "" && previousPN != pn.User {
+		delete(ds.pnToLID, previousPN)
+	}
+	ds.pnToLID[pn.User] = lid.User
+	ds.lidToPN[lid.User] = pn.User
+}
+
 func (ds *DeviceStore) PutLIDMapping(ctx context.Context, lid, pn waTypes.JID) error {
-	return unsupportedStoreOperation(ctx, "PutLIDMapping")
+	if !validPNLIDPair(lid, pn) {
+		return errors.New("invalid PN/LID mapping")
+	}
+	return ds.mutateAndSave(ctx, func() {
+		ds.putLIDMappingLocked(lid, pn)
+	})
 }
 
 func (ds *DeviceStore) PutManyLIDMappings(ctx context.Context, mappings []store.LIDMapping) error {
-	return unsupportedStoreOperation(ctx, "PutManyLIDMappings")
+	// Fail before applying any of a malformed batch, rather than leaving
+	// an inconsistent inverse map. Never log peer identifiers.
+	for _, mapping := range mappings {
+		if !validPNLIDPair(mapping.LID, mapping.PN) {
+			return errors.New("invalid PN/LID mapping in batch")
+		}
+	}
+	if len(mappings) == 0 {
+		if ctx != nil {
+			return ctx.Err()
+		}
+		return nil
+	}
+	return ds.mutateAndSave(ctx, func() {
+		for _, mapping := range mappings {
+			ds.putLIDMappingLocked(mapping.LID, mapping.PN)
+		}
+	})
 }
 
 func (ds *DeviceStore) GetPNForLID(ctx context.Context, lid waTypes.JID) (waTypes.JID, error) {
-	return waTypes.JID{}, unsupportedStoreOperation(ctx, "GetPNForLID")
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return waTypes.JID{}, err
+		}
+	}
+	if lid.Server != waTypes.HiddenUserServer {
+		return waTypes.JID{}, errors.New("GetPNForLID requires LID")
+	}
+	ds.mu.RLock()
+	pnUser := ds.lidToPN[lid.User]
+	ds.mu.RUnlock()
+	if pnUser == "" {
+		return waTypes.JID{}, nil
+	}
+	return waTypes.JID{User: pnUser, Device: lid.Device, Server: waTypes.DefaultUserServer}, nil
 }
 
 func (ds *DeviceStore) GetLIDForPN(ctx context.Context, pn waTypes.JID) (waTypes.JID, error) {
-	return waTypes.JID{}, unsupportedStoreOperation(ctx, "GetLIDForPN")
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return waTypes.JID{}, err
+		}
+	}
+	if pn.Server != waTypes.DefaultUserServer {
+		return waTypes.JID{}, errors.New("GetLIDForPN requires PN")
+	}
+	ds.mu.RLock()
+	lidUser := ds.pnToLID[pn.User]
+	ds.mu.RUnlock()
+	if lidUser == "" {
+		return waTypes.JID{}, nil
+	}
+	return waTypes.JID{User: lidUser, Device: pn.Device, Server: waTypes.HiddenUserServer}, nil
 }
 
 func (ds *DeviceStore) GetManyLIDsForPNs(ctx context.Context, pns []waTypes.JID) (map[waTypes.JID]waTypes.JID, error) {
-	return nil, unsupportedStoreOperation(ctx, "GetManyLIDsForPNs")
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
+	result := make(map[waTypes.JID]waTypes.JID)
+	ds.mu.RLock()
+	defer ds.mu.RUnlock()
+	for _, pn := range pns {
+		if pn.Server != waTypes.DefaultUserServer {
+			continue
+		}
+		if lidUser := ds.pnToLID[pn.User]; lidUser != "" {
+			result[pn] = waTypes.JID{User: lidUser, Device: pn.Device, Server: waTypes.HiddenUserServer}
+		}
+	}
+	return result, nil
 }
 
 // The event buffer is intentionally stateless. These methods mirror

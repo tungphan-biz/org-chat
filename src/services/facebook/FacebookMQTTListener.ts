@@ -83,6 +83,10 @@ export class FacebookMQTTListener extends EventEmitter {
   private accountId: string;
   private client: MqttClient | null = null;
   private syncToken: string | null = null;
+  /** Socket connectivity alone does not prove Messenger has accepted the sync queue. */
+  private syncReady: boolean = false;
+  private lastSyncAtMs: number = 0;
+  private lastMessageAtMs: number = 0;
   private lastSeqId: string = '0';
   private retryCount: number = 0;
   /** Số lần reconnect tối đa trước khi đánh dấu chết (giống Zalo MAX_RECONNECT_ATTEMPTS=5, FB dùng 8) */
@@ -246,6 +250,7 @@ export class FacebookMQTTListener extends EventEmitter {
       Logger.log(`[FBMqtt:${this.accountId}] MQTT connected! connack=${JSON.stringify(connack)}`);
       this.isConnecting = false;
       this.clearConnectTimeout();
+      this.syncReady = false; // Require a fresh queue acknowledgement after reconnect.
       this.retryCount = 0;
       this.reconnectDelay = 3000;
       // KHÔNG reset overflowRetryCount ở đây - nó chỉ reset khi queue tạo thành công
@@ -271,26 +276,31 @@ export class FacebookMQTTListener extends EventEmitter {
     });
 
     this.client.on('message', (topic: string, payload: Buffer) => {
+      // Do not hide handler exceptions as "non-JSON payload". One malformed
+      // delta previously aborted the whole batch without any diagnostic,
+      // silently losing later customer messages in that packet.
       try {
-        // ─── Orca presence (I7) ──────────────────────────────────────
         if (topic === '/orca_presence') {
           this.handlePresence(payload);
           return;
         }
-
-        // ─── Thread typing indicator ─────────────────────────────────
         if (topic === '/thread_typing') {
           this.handleThreadTyping(payload);
           return;
         }
-
         const text = payload.toString('utf8');
-        // Phase 8: Log topic only — payload may contain message content
         Logger.log(`[FBMqtt:${this.accountId}] msg on ${topic} (${text.length} bytes)`);
-        const j = JSON.parse(text);
-        this.handleMQTTMessage(j);
-      } catch {
-        // Binary/non-JSON payload - ignore
+        let parsed: any;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          // Only topic and byte size, never payload, cookie or sync token.
+          Logger.warn(`[FBMqtt:${this.accountId}] Non-JSON packet on ${topic} (${payload.length} bytes)`);
+          return;
+        }
+        this.handleMQTTMessage(parsed);
+      } catch (error: any) {
+        Logger.warn(`[FBMqtt:${this.accountId}] Packet handling failed on ${topic}: ${error?.name || 'Error'}`);
       }
     });
 
@@ -396,18 +406,27 @@ export class FacebookMQTTListener extends EventEmitter {
   }
 
   private handleMQTTMessage(j: any): void {
+    if (!j || typeof j !== 'object' || Array.isArray(j)) {
+      Logger.warn(`[FBMqtt:${this.accountId}] Invalid MQTT response envelope`);
+      return;
+    }
     // Sync token + first delta seq
     if (j.syncToken && j.firstDeltaSeqId) {
       this.syncToken = j.syncToken;
+      this.syncReady = true;
+      this.lastSyncAtMs = Date.now();
       this.lastSeqId = String(j.firstDeltaSeqId);
       this.overflowRetryCount = 0; // Queue created successfully
       Logger.log(`[FBMqtt:${this.accountId}] Got syncToken, seqId=${this.lastSeqId} - listening for deltas`);
       this.emit('seqId', this.lastSeqId); // Cache fallback in FacebookService
-      return;
+      // Some server responses include the first delta batch alongside the
+      // queue acknowledgement. Do not discard those messages.
     }
 
     // Update last seq ID
     if (j.lastIssuedSeqId) {
+      this.syncReady = true;
+      this.lastSyncAtMs = Date.now();
       this.lastSeqId = String(j.lastIssuedSeqId);
       this.emit('seqId', this.lastSeqId); // Cache fallback in FacebookService
     }
@@ -423,6 +442,7 @@ export class FacebookMQTTListener extends EventEmitter {
         Logger.warn(`[FBMqtt:${this.accountId}] ERROR_QUEUE_OVERFLOW - fetching latest seqId then reconnect`);
         this.emit('overflow', this.lastSeqId); // Notify FacebookService để ngăn create listener mới
         this.syncToken = null;
+        this.syncReady = false;
         // Force-close current connection but allow reconnect
         this.shouldReconnect = true;
         if (this.client) {
@@ -431,30 +451,31 @@ export class FacebookMQTTListener extends EventEmitter {
         }
         this.isConnecting = false;
         this.overflowRetryCount = (this.overflowRetryCount || 0) + 1;
-        if (this.overflowRetryCount > 3) {
-          Logger.error(`[FBMqtt:${this.accountId}] ERROR_QUEUE_OVERFLOW persists after ${this.overflowRetryCount} full reconnects - giving up permanently. Bridge will handle MQTT traffic.`);
-          this.shouldReconnect = false; // Dừng hẳn, không reconnect nữa
-          this._reconnectPending = false;
-          this.overflowRetryCount = 0;
-          this.emit('connectionStatus', 'error' as FBConnectionStatus);
-          return;
+        // Never permanently disable inbound after repeated queue overflows:
+        // outbound REST may continue to work and falsely imply a healthy
+        // account. Back off to 5 minutes instead of hammering Meta.
+        const slowRetry = this.overflowRetryCount > 3;
+        const delay = slowRetry ? 5 * 60_000
+          : Math.min(10000 * Math.pow(3, this.overflowRetryCount - 1), 60000);
+        if (slowRetry) {
+          Logger.warn(`[FBMqtt:${this.accountId}] Queue overflows repeated; deferring MQTT recovery for 5min (not stopping inbound permanently)`);
+          this.emit('connectionStatus', 'disconnected' as FBConnectionStatus);
         }
-        // Fetch latest seqId before reconnecting - this is the key fix!
-        // Without correct seqId, Facebook tries to sync all messages → overflow again.
-        const delay = Math.min(10000 * Math.pow(3, this.overflowRetryCount - 1), 60000);
-        Logger.log(`[FBMqtt:${this.accountId}] Will fetch seqId + reconnect in ${Math.round(delay / 1000)}s (overflow attempt ${this.overflowRetryCount}/3)`);
+        Logger.log(`[FBMqtt:${this.accountId}] Will refetch seqId and reconnect after ${Math.round(delay / 1000)}s`);
+        this._reconnectPending = true;
         this.reconnectTimer = setTimeout(async () => {
+          this._reconnectPending = false;
           if (!this.shouldReconnect) return;
+          if (slowRetry) this.overflowRetryCount = 0;
           try {
             const { getLastSeqId } = await import('./FacebookThreadManager');
-            const freshSeqId = await getLastSeqId(this.dataFB);
-            Logger.log(`[FBMqtt:${this.accountId}] Fetched freshSeqId=${freshSeqId} for overflow recovery`);
-            this.lastSeqId = freshSeqId || '0';
+            const freshSeqId = await getLastSeqId(this.dataFB, this.httpsAgent);
+            // A failed GraphQL lookup must never overwrite a valid seq ID.
+            if (freshSeqId && freshSeqId !== '0') this.lastSeqId = freshSeqId;
           } catch (e: any) {
-            Logger.warn(`[FBMqtt:${this.accountId}] Failed to fetch seqId: ${e.message}, using last known`);
-            // Keep whatever lastSeqId we had before, don't reset to 0
+            Logger.warn(`[FBMqtt:${this.accountId}] Failed to refresh seqId for overflow: ${e?.name || 'Error'}`);
           }
-          this.connect();
+          if (this.shouldReconnect) this.connect();
         }, delay);
         return;
       }
@@ -463,6 +484,7 @@ export class FacebookMQTTListener extends EventEmitter {
         // Queue not found - reset sync token and re-create on same connection
         Logger.log(`[FBMqtt:${this.accountId}] Queue error (${code}), resetting syncToken and re-creating queue...`);
         this.syncToken = null;
+        this.syncReady = false;
         // Don't reset lastSeqId to '0' - keep current value to avoid overflow
         this.queueErrorCount += 1;
         if (this.queueErrorCount < 5) {
@@ -471,22 +493,50 @@ export class FacebookMQTTListener extends EventEmitter {
           Logger.warn(`[FBMqtt:${this.accountId}] Too many queue errors, full reconnect...`);
           this.queueErrorCount = 0;
           this.disconnect();
-          this.retryCount = 0;
+          // disconnect() intentionally disables retries for a USER stop.
+          // A server queue reset is not a user stop: re-arm the listener
+          // before scheduling, otherwise scheduleReconnect() returns early
+          // and inbound Facebook messaging stops until an app restart.
+          this.resetRetryCount();
+          this.emit('connectionStatus', 'disconnected' as FBConnectionStatus);
           this.scheduleReconnect(true);
         }
       }
       return;
     }
 
-    // Delta messages
-    if (j.deltas) {
+    // Delta messages: isolate each item so an unsupported or malformed
+    // control delta cannot drop later messages from the same MQTT batch.
+    if (Array.isArray(j.deltas)) {
+      this.syncReady = true;
+      this.lastSyncAtMs = Date.now();
       for (const delta of j.deltas) {
-        this.processDelta(delta);
+        if (!delta || typeof delta !== 'object' || Array.isArray(delta)) {
+          Logger.warn(`[FBMqtt:${this.accountId}] Skipped malformed MQTT delta`);
+          continue;
+        }
+        try {
+          this.processDelta(delta);
+        } catch (error: any) {
+          // Log only the exception category, never customer text or payload.
+          Logger.warn(`[FBMqtt:${this.accountId}] Delta handler failed: ${error?.name || 'Error'}`);
+        }
       }
     }
   }
 
   private processDelta(delta: any): void {
+    // Messenger may wrap its regular NewMessage payload in deltaNewMessage.
+    // The previous parser checked messageMetadata only at the outer level,
+    // silently dropping an otherwise valid customer message as "unknown".
+    // Accept only a recognized message shape with an ID, actor and thread;
+    // never turn arbitrary control deltas into customer messages.
+    const nested = delta?.deltaNewMessage || delta?.deltaMessage;
+    if (!delta?.messageMetadata && nested && typeof nested === 'object' &&
+        nested.messageMetadata?.messageId && nested.messageMetadata?.actorFbId &&
+        nested.messageMetadata?.threadKey) {
+      delta = nested;
+    }
     // ─── 0. Read receipt: người kia đã đọc tới mốc thời điểm (watermark) ────────
     if (delta.class === 'ReadReceipt' && delta.actorFbId) {
       const threadKey = delta.threadKey || {};
@@ -549,8 +599,12 @@ export class FacebookMQTTListener extends EventEmitter {
 
     // ─── 4. Deltas requiring messageMetadata ─────────────────────────────────
     if (!delta?.messageMetadata) {
-      // Phase 8: Log delta type only — may contain message content
-      Logger.log(`[FBMqtt:${this.accountId}] Unhandled delta: ${delta?.operation || delta?.type || 'unknown'}`);
+      // Log the protocol's delta class, not just operation/type. The previous
+      // "unknown" log hid the actual class and made inbound failures
+      // impossible to triage. Never print message text or arbitrary payloads.
+      const kind = String(delta?.class || delta?.operation || delta?.type || 'unknown')
+        .slice(0, 64).replace(/[^a-zA-Z0-9._-]/g, '_');
+      Logger.log(`[FBMqtt:${this.accountId}] Unhandled delta class=${kind}`);
       return;
     }
 
@@ -738,6 +792,7 @@ export class FacebookMQTTListener extends EventEmitter {
       Logger.log(`[FBMqtt:${this.accountId}] [STICKER] emitting message: msgId=${msg.messageID} threadId=${replyToID} userId=${msg.userID}`);
     }
 
+    this.lastMessageAtMs = Date.now();
     this.emit('message', msg);
   }
 
@@ -904,6 +959,7 @@ export class FacebookMQTTListener extends EventEmitter {
    * Ngắt kết nối MQTT
    */
   public disconnect(): void {
+    this.syncReady = false;
     this.shouldReconnect = false;
     this._reconnectPending = false; // Reset guard (BUG #1 fix)
     this.clearHealthCheck();
@@ -929,6 +985,22 @@ export class FacebookMQTTListener extends EventEmitter {
    */
   public isConnected(): boolean {
     return !!(this.client && this.client.connected);
+  }
+
+  /** Safe, read-only sync diagnostics; never expose the Facebook sync token. */
+  public getRealtimeStatus(): {
+    socketConnected: boolean;
+    syncReady: boolean;
+    lastSyncAtMs: number | null;
+    lastMessageAtMs: number | null;
+  } {
+    const socketConnected = this.isConnected();
+    return {
+      socketConnected,
+      syncReady: socketConnected && this.syncReady,
+      lastSyncAtMs: this.lastSyncAtMs || null,
+      lastMessageAtMs: this.lastMessageAtMs || null,
+    };
   }
 
   /**

@@ -19,6 +19,7 @@
 //	{"event": {"type": "<name>", "data": {...}, "timestamp": <ms>}}
 //
 // Methods: hello, newClient, connect, connectE2EE, isConnected, disconnect,
+// snapshotDeviceState (private shutdown persistence; never log returned keys),
 // sendMessage, sendReaction, sendE2EEMessage, sendE2EEReaction,
 // sendImage, sendFile, sendE2EESticker, sendE2EEAudio, sendE2EEVideo, sendE2EEDocument,
 // getUserInfo.
@@ -201,6 +202,22 @@ func handle(req *request) {
 			}
 		}
 		ok(req.ID, map[string]interface{}{"ready": true, "deviceData": initialDeviceData})
+
+	case "snapshotDeviceState":
+		// Local, private Electron<->bridge shutdown RPC. Snapshot only the
+		// existing device; never generate/rotate identities or send keys to Meta.
+		// The main process persists this via encrypted safeStorage before closing
+		// the process, so a queued deviceDataChanged event cannot be lost at exit.
+		if client == nil || client.DeviceStore == nil {
+			fail(req.ID, fmt.Errorf("device store not initialised"))
+			return
+		}
+		data, err := client.DeviceStore.GetDeviceData()
+		if err != nil {
+			fail(req.ID, fmt.Errorf("snapshot device state: %w", err))
+			return
+		}
+		ok(req.ID, map[string]string{"deviceData": data})
 
 	case "connect":
 		if client == nil {

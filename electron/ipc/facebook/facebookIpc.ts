@@ -313,7 +313,9 @@ export async function signOutFacebookAccount(internalId: string): Promise<void> 
   await FacebookConnectionManager.disconnect(internalId).catch((err: any) => {
     Logger.warn(`[facebookIpc] signOut ${internalId}: disconnect failed: ${err?.message || err}`);
   });
-  await FacebookService.removeInstance(internalId).catch(() => {});
+  // Explicit account removal intentionally clears this device's encrypted
+  // state. Ordinary reconnect/disconnect never does so.
+  await FacebookService.removeInstance(internalId, { clearE2EEState: true }).catch(() => {});
   secureDelete(fbCookieKey(internalId));
   DatabaseService.getInstance().clearFBAccountSession(internalId);
 }
@@ -361,8 +363,8 @@ export function registerFacebookIpc(): void {
     }
 
     // 2. Đăng nhập lại tài khoản đã có (hết phiên → popup đăng nhập ở Dashboard): giữ nguyên ID nội bộ
-    // cùng hội thoại / tin nhắn / CRM, chỉ thay phiên. Kết nối cũ (kể cả trạng thái thiết bị E2EE) bị bỏ
-    // như một lần đăng nhập mới.
+    // cùng hội thoại / tin nhắn / CRM, chỉ thay phiên. Giữ nguyên thiết bị Signal
+    // để tin nhận mã hoá vẫn giải mã được sau khi kết nối lại.
     const existing = DatabaseService.getInstance().getFBAccountByFacebookId(fbId);
     if (existing) {
       Logger.log(`[facebookIpc] _addFBAccountCommon - account ${fbId} đã tồn tại, đăng nhập lại (giữ dữ liệu)`);
@@ -1068,7 +1070,7 @@ export function registerFacebookIpc(): void {
    * Lấy danh sách threads
    */
   ipcMain.handle('fb:getThreads', async (_event, params: {
-    accountId: string; forceRefresh?: boolean;
+    accountId: string; forceRefresh?: boolean; mailboxOnly?: boolean;
   }) => {
     try {
       const internalId = resolveInternalId(params.accountId);
@@ -1083,18 +1085,35 @@ export function registerFacebookIpc(): void {
       // that the legacy web GraphQL inbox does not consistently return.
       const service = await getFBServiceOrReconnect(internalId);
       if (service && service.isConnected()) {
-        const history = await service.syncBridgeHistory();
-        const threads = await service.getThreadList();
+        const history = params.mailboxOnly ? { messages: 0 } : await service.syncBridgeHistory();
+        const inboxThreads = (await service.getThreadList()).map(thread => ({
+          ...thread,
+          metadata: { ...thread.metadata, mailbox_folder: 'INBOX' },
+        }));
+        // Include the newest genuine message requests, without accepting or
+        // marking them read. A PENDING failure must not suppress INBOX updates.
+        let pendingThreads: Awaited<ReturnType<typeof service.getLatestPendingThreads>> = [];
+        try {
+          const newest = await service.getLatestPendingThreads();
+          const inboxIds = new Set(inboxThreads.map(thread => String(thread.id)));
+          pendingThreads = newest.filter(thread => !inboxIds.has(String(thread.id)));
+        } catch (err: any) {
+          Logger.warn(`[facebookIpc] Pending inbox refresh unavailable: ${err?.name || 'Error'}`);
+        }
         const db = DatabaseService.getInstance();
-        db.saveFBThreads(internalId, threads);
+        // Save pending first so any thread already promoted to INBOX wins.
+        // Preserve existing local unread state and message previews when
+        // newer realtime messages have already been saved.
+        if (pendingThreads.length) db.saveFBThreads(internalId, pendingThreads, { preserveUnread: true });
+        db.saveFBThreads(internalId, inboxThreads, { preserveUnread: true });
         // Correct rows that were previously populated with the account avatar.
         // The repair uses Facebook's ID-bound /picture endpoint and only
         // requests avatars that are blank or match the current account.
-        const repairedAvatars = await service.refreshSuspectThreadAvatars(
+        const repairedAvatars = params.mailboxOnly ? 0 : await service.refreshSuspectThreadAvatars(
           db.getFBThreads(internalId).map(thread => thread.id),
         );
         const updated = db.getFBThreads(internalId);
-        return { success: true, threads: updated, syncedMessages: history.messages, repairedAvatars };
+        return { success: true, threads: updated, syncedMessages: history.messages, repairedAvatars, pendingCount: pendingThreads.length };
       }
 
       return { success: true, threads: cached };
