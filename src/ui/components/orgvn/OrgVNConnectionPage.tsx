@@ -7,6 +7,13 @@ import { useEmployeeStore } from '@/store/employee/employeeStore';
 /** Status-only surface; never creates credentials, enables API, or sends messages. */
 export default function OrgVNConnectionPage() {
   const accounts = useAccountStore(state => state.accounts.length);
+  const accountList = useAccountStore(state => state.accounts);
+  const [excludedAccountIds, setExcludedAccountIds] = useState<string[]>([]);
+  const [issuedCode, setIssuedCode] = useState('');
+  const [issuing, setIssuing] = useState(false);
+  const [pairError, setPairError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const selectedAccountIds = Array.from(new Set(accountList.map(a => String(a.zalo_id)).filter(id => id && !excludedAccountIds.includes(id))));
   const isEmployee = useEmployeeStore(state => state.mode === 'employee');
   const [status, setStatus] = useState<ApiStatusResult | null>(null);
   const [connection, setConnection] = useState<{ scopedKeys: number | null; activeWebhooks: number | null }>({
@@ -65,6 +72,58 @@ export default function OrgVNConnectionPage() {
     ipc.shell?.openExternal('http://127.0.0.1:2002/');
   };
 
+  const issueConnectionCode = async () => {
+    if (!ipc.api || isEmployee || issuing) return;
+    setPairError('');
+    setCopied(false);
+    if (!selectedAccountIds.length) { setPairError('Chọn ít nhất một tài khoản để OrgVN được phép đọc.'); return; }
+    setIssuing(true);
+    try {
+      const current = await ipc.api.status();
+      if (!current.success || current.employeeMachine) throw new Error('Máy này không cho phép tạo khóa API.');
+      if (current.settings?.api_bind_localhost_only !== '1') {
+        throw new Error('Hãy bật chế độ API chỉ localhost trước khi tạo mã OrgVN.');
+      }
+      let port = current.server?.port;
+      if (!current.server?.running) {
+        const started = await ipc.api.startServer(9900);
+        if (!started.success) throw new Error(started.error || 'Không bật được API localhost.');
+        port = started.port;
+      }
+      if (!port || port < 1024 || port > 65535) throw new Error('Cổng API Org-Chat không hợp lệ.');
+      if (current.settings?.api_enabled !== '1') {
+        const enabled = await ipc.api.setSetting('api_enabled', '1');
+        if (!enabled.success) throw new Error(enabled.error || 'Không bật được API.');
+      }
+      const autostart = await ipc.api.setSetting('api_server_autostart', '1');
+      if (!autostart.success) throw new Error(autostart.error || 'Không lưu được thiết lập khởi động API.');
+      const result = await ipc.api.createKey({
+        name: 'OrgVN - Kết nối dùng chung (chỉ đọc)',
+        scopes: ['accounts:read', 'chat:read', 'events:subscribe'],
+        accountIds: selectedAccountIds, allowedIps: ['127.0.0.1'],
+        rateLimitPerMin: 60, erpRole: 'guest',
+        note: 'Chỉ OrgVN trên cùng máy, không cho phép gửi tin.',
+      });
+      if (!result.success || !result.key) throw new Error(result.error || 'Không tạo được khóa kết nối.');
+      setIssuedCode(`orgchat:${port}:${result.key}`);
+      await refresh();
+    } catch (e: any) {
+      setPairError(e?.message || 'Không tạo được mã kết nối');
+    } finally {
+      setIssuing(false);
+    }
+  };
+
+  const copyCode = async () => {
+    if (!issuedCode) return;
+    try {
+      await navigator.clipboard.writeText(issuedCode);
+      setCopied(true);
+    } catch {
+      setPairError('Không sao chép tự động được. Hãy chọn mã trong ô rồi sao chép thủ công.');
+    }
+  };
+
   return (
     <div className="h-full overflow-auto bg-background p-6">
       <div className="max-w-3xl mx-auto space-y-5">
@@ -103,7 +162,36 @@ export default function OrgVNConnectionPage() {
           </section>
         </div>
         <section className="rounded-xl border border-border bg-card p-5 space-y-3">
-          <h2 className="font-semibold text-foreground">Kết nối dùng chung OrgVN ↔ Org-Chat</h2>
+          <h2 className="font-semibold text-foreground">Kết nối nhanh OrgVN — một máy tính</h2>
+          <p className="text-sm text-muted-foreground">Chọn tài khoản, tạo mã rồi dán vào <strong>OrgVN → Connect Apps → Org-Chat</strong>. Không cần nhập lệnh Node, cấu hình MCP hay webhook thủ công.</p>
+          {!isEmployee && <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {accountList.map(account => {
+                const id = String(account.zalo_id);
+                return <label key={id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+                  <input type="checkbox" checked={!excludedAccountIds.includes(id)} onChange={event => setExcludedAccountIds(previous => event.target.checked ? previous.filter(x => x !== id) : [...previous, id])} />
+                  <span className="truncate">{account.full_name || 'Tài khoản'} <span className="text-xs text-muted-foreground">({account.channel || 'zalo'})</span></span>
+                </label>;
+              })}
+            </div>
+            {!issuedCode ? <button type="button" disabled={issuing || !selectedAccountIds.length} onClick={() => void issueConnectionCode()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {issuing ? 'Đang tạo mã…' : 'Tạo mã kết nối OrgVN'}
+            </button> : <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">Mã chỉ hiển thị một lần. Giữ bí mật và dán trực tiếp trong OrgVN.</p>
+              <input aria-label="Mã kết nối OrgVN" type="text" value={issuedCode} readOnly onFocus={event => event.target.select()} className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-xs font-mono" />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => void copyCode()} className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white">{copied ? 'Đã sao chép' : 'Sao chép mã'}</button>
+                <button type="button" onClick={() => { setIssuedCode(''); setCopied(false); }} className="rounded-lg border border-border px-3 py-2 text-sm">Ẩn mã</button>
+                <button type="button" onClick={openOrgVN} className="rounded-lg border border-border px-3 py-2 text-sm">Mở OrgVN</button>
+              </div>
+            </div>}
+            {pairError && <p role="alert" className="text-xs text-destructive">{pairError}</p>}
+            <p className="text-xs text-muted-foreground">Khóa chỉ đọc, giới hạn tài khoản và 127.0.0.1. Muốn ngắt hoặc thay khóa, dùng mục API key để thu hồi khóa cũ.</p>
+          </>}
+        </section>
+        <details className="rounded-xl border border-border bg-card p-5">
+          <summary className="cursor-pointer font-semibold text-foreground">Cấu hình MCP nâng cao (tùy chọn)</summary>
+          <div className="mt-3 space-y-3">
           <p className="text-sm text-muted-foreground">Chủ tài khoản thiết lập kết nối Org-Chat một lần trong trình quản lý MCP có sẵn của OrgVN. CEO và các Agent dùng chung kết nối theo quyền được cấp trong OrgVN; không tạo API key hoặc MCP riêng cho từng Agent.</p>
           <ol className="list-decimal list-inside space-y-2 text-sm text-foreground/80">
             <li>Tạo API key giới hạn đúng tài khoản, chỉ chọn <code>accounts:read</code> và <code>chat:read</code>. Nhập trực tiếp khóa vào MCP dùng chung <code>orgchat_shared</code> trong OrgVN; không gửi khóa qua chat.</li>
@@ -118,7 +206,8 @@ export default function OrgVNConnectionPage() {
               <button type="button" onClick={openOrgVN} className="rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-muted">Mở OrgVN</button>
             </div>
           )}
-        </section>
+          </div>
+        </details>
         <section className="rounded-xl border border-border bg-card p-5 space-y-3">
           <h2 className="font-semibold text-foreground">Nguyên tắc phân quyền</h2>
           <p className="text-sm text-muted-foreground">Kết nối MCP dùng chung không mang Bot ID. OrgVN quyết định Agent nào được dùng kết nối trong phần Quyền truy cập; khóa API được giữ một lần trong kết nối và chỉ cấp quyền cho những tài khoản được chọn. Quyền đọc, lưu nháp và gửi tin tách biệt.</p>
