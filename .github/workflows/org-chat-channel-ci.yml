@@ -1,0 +1,75 @@
+# Source verification only. No real accounts, private sessions or publishing.
+# v* release workflows intentionally remain separate and gated.
+name: Org-Chat channel CI
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'orgchat-stable-*'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-and-channels:
+    name: Facebook / Zalo / Telegram contracts and desktop build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source (without retained Git credentials)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked app dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Offline Facebook, Zalo, Telegram and security regressions
+        run: npm run test:security
+
+      - name: Compile desktop Electron TypeScript
+        run: npm run build:electron
+
+      - name: Compile desktop renderer
+        run: npm run build:renderer
+
+  messenger-e2ee-bridge:
+    name: Go Messenger E2EE / libsignal regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: src/bridge-e2ee
+    steps:
+      - name: Checkout pinned mautrix-meta submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Go version pinned by module
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: src/bridge-e2ee/go.mod
+          cache-dependency-path: src/bridge-e2ee/go.sum
+
+      - name: E2EE Go unit and integration-free tests
+        run: go test ./... -count=1
+
+      - name: Build Go E2EE binary without publishing
+        run: go build -o "$RUNNER_TEMP/fbchat-bridge-e2ee" .
+
+      - name: Verify bridge RPC protocol and E2EE capability
+        run: |
+          output=$(printf '{"id":1,"method":"hello","params":{}}\n' | "$RUNNER_TEMP/fbchat-bridge-e2ee")
+          node -e 'const obj=JSON.parse(process.argv[1]); if (!obj.ok || obj.data?.protocolVersion !== 2 || !obj.data.capabilities?.includes("connectE2EE")) process.exit(1);' "$output"
