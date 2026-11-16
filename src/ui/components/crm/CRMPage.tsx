@@ -1,3 +1,4 @@
+import { Activity as LucideActivity, LogOut as LucideLogOut, Plus as LucidePlus } from 'lucide-react';
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { useCRMStore, CRMContact, type CRMTabView } from '@/store/crm/crmStore';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -1072,9 +1073,7 @@ export default function CRMPage() {
                 <button
                   onClick={() => setShowCreateInAddModal(true)}
                   className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition-colors px-2 py-1 rounded-lg hover:bg-blue-500/10">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                  </svg>
+                  <LucidePlus width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Tạo mới
                 </button>
               </div>
@@ -1083,9 +1082,7 @@ export default function CRMPage() {
                 /* ── Empty state ── */
                 <div className="flex flex-col items-center py-4 gap-3">
                   <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                    </svg>
+                    <LucideActivity width="24" height="24" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
                   </div>
                   <p className="text-sm text-foreground/80 text-center font-medium">Chưa có chiến dịch phù hợp</p>
                   <p className="text-xs text-muted-foreground text-center leading-relaxed">
@@ -1094,9 +1091,7 @@ export default function CRMPage() {
                   <button
                     onClick={() => setShowCreateInAddModal(true)}
                     className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors flex items-center justify-center gap-1.5">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
+                    <LucidePlus width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
                     Tạo chiến dịch mới
                   </button>
                   <button onClick={() => setAddToCampaignModal(false)}
@@ -1181,11 +1176,7 @@ export default function CRMPage() {
             onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center flex-shrink-0">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.5">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
+                <LucideLogOut width="16" height="16" fill="none" stroke="#f87171" strokeWidth="2.5" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground text-sm">Rời nhóm đã chọn</h3>

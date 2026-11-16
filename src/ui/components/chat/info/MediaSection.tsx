@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, Download as LucideDownload, ExternalLink as LucideExternalLink, Folder as LucideFolder, Link as LucideLink, Play as LucidePlay } from 'lucide-react';
 /**
  * MediaSection - component dùng chung cho ConversationInfo (user) và GroupInfoPanel (nhóm)
  *
@@ -394,9 +395,7 @@ function ViewAllBtn({ onClick }: { onClick: () => void }) {
     <button onClick={onClick}
       className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-muted hover:bg-accent text-foreground/80 text-xs font-medium transition-colors">
       Xem tất cả
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
+      <LucideChevronRight width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
     </button>
   );
 }
@@ -576,9 +575,7 @@ function MediaDetailPanel({ threadId, activeAccountId, tab, onBack }: {
       <div className="flex items-center gap-2 px-3 py-3 border-b border-border">
         <button onClick={onBack}
           className="p-1 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
+          <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <span className="text-sm font-semibold text-foreground flex-1 text-center pr-6">{TAB_LABELS[activeTab]}</span>
       </div>
@@ -776,9 +773,7 @@ function ImageThumb({ msg, onClickImage }: { msg: any; onClickImage?: () => void
       {isVideo && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="w-8 h-8 bg-black/60 rounded-full flex items-center justify-center">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
+            <LucidePlay width="12" height="12" fill="white" aria-hidden="true" />
           </div>
         </div>
       )}
@@ -789,11 +784,7 @@ function ImageThumb({ msg, onClickImage }: { msg: any; onClickImage?: () => void
           title="Tải về"
           className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity"
         >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
+          <LucideDownload width="10" height="10" fill="none" stroke="white" strokeWidth="2.5" aria-hidden="true" />
         </button>
       )}
       {/* Zalo: folder button for local files */}
@@ -815,9 +806,7 @@ function ImageThumb({ msg, onClickImage }: { msg: any; onClickImage?: () => void
           title="Mở thư mục"
           className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity"
         >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-          </svg>
+          <LucideFolder width="10" height="10" fill="none" stroke="white" strokeWidth="2" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -888,11 +877,7 @@ function FileRow({ msg }: { msg: any }) {
           title="Tải về"
           className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent opacity-0 group-hover/file:opacity-100 transition-all flex-shrink-0"
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
+          <LucideDownload width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       )}
       {/* Zalo: open folder button */}
@@ -912,9 +897,7 @@ function FileRow({ msg }: { msg: any }) {
           title="Mở thư mục"
           className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent opacity-0 group-hover/file:opacity-100 transition-all flex-shrink-0"
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-          </svg>
+          <LucideFolder width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -935,10 +918,7 @@ function LinkRow({ link }: { link: any }) {
           <img src={link.thumb_url} alt="" className="w-full h-full object-cover"
             onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         ) : (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-            <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
-          </svg>
+          <LucideLink width="15" height="15" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
         )}
       </div>
       {/* Text */}
@@ -948,12 +928,7 @@ function LinkRow({ link }: { link: any }) {
         <p className="text-[11px] text-muted-foreground">{dateStr}</p>
       </div>
       {/* External icon */}
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-        className="flex-shrink-0 text-muted-foreground group-hover/link:text-muted-foreground transition-colors">
-        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-        <polyline points="15 3 21 3 21 9"/>
-        <line x1="10" y1="14" x2="21" y2="3"/>
-      </svg>
+      <LucideExternalLink width="12" height="12" fill="none" strokeWidth="2" className="flex-shrink-0 text-muted-foreground group-hover/link:text-muted-foreground transition-colors" aria-hidden="true" />
     </div>
   );
 }

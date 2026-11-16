@@ -1,3 +1,4 @@
+import { ChevronRight as LucideChevronRight, Info as LucideInfo, Search as LucideSearch } from 'lucide-react';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import ipc, { buildZaloAuth } from '@/lib/ipc'
 import DataAccessor, { isReadFailure, readFailureMessage } from '@/lib/data/DataAccessor';
@@ -210,7 +211,7 @@ function ContactResultItem({ contact, query, onClick, groupInfoCache }: {
         {isGroup && <p className="text-xs text-muted-foreground mt-0.5">Nhóm</p>}
         {contact._isFriendOnly && <p className="text-xs text-green-500 mt-0.5">Bạn bè</p>}
       </div>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0 transition-opacity"><polyline points="9 18 15 12 9 6"/></svg>
+      <LucideChevronRight width="14" height="14" fill="none" strokeWidth="2" className="text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0 transition-opacity" aria-hidden="true" />
     </button>
   );
 }
@@ -843,7 +844,7 @@ export default function GlobalSearchPanel({
         {isPhone && !phoneSearching && phonePendingAccounts && !phoneResult && (
           <div className="px-3 py-3">
             <p className="text-xs text-yellow-400 mb-2 flex items-center gap-1">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <LucideInfo width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               Chọn trang để tìm <span className="text-foreground font-medium">{query}</span>:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -887,7 +888,7 @@ export default function GlobalSearchPanel({
         {isUsername && !usernameSearching && usernamePendingAccounts && !usernameResult && (
           <div className="px-3 py-3">
             <p className="text-xs text-yellow-400 mb-2 flex items-center gap-1">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <LucideInfo width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               Chọn tài khoản Telegram để tìm <span className="text-foreground font-medium">{query}</span>:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -1023,9 +1024,7 @@ export default function GlobalSearchPanel({
         {/* Empty state */}
         {isEmpty && (
           <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3 opacity-30">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="40" height="40" fill="none" strokeWidth="1.5" className="mb-3 opacity-30" aria-hidden="true" />
             <p className="text-sm">Không tìm thấy kết quả</p>
             <p className="text-xs mt-1 opacity-60">"{query}"</p>
           </div>
@@ -1034,9 +1033,7 @@ export default function GlobalSearchPanel({
         {/* Initial state */}
         {!query.trim() && !searching && (
           <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="40" height="40" fill="none" strokeWidth="1.5" className="mb-3" aria-hidden="true" />
             <p className="text-sm">Nhập từ khoá để tìm kiếm</p>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -218,9 +219,7 @@ const GroupPicker: React.FC<GroupPickerProps> = ({
                   isLight ? 'hover:bg-gray-200 text-muted-foreground' : 'hover:bg-muted text-muted-foreground'
                 }`}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -255,12 +254,7 @@ const GroupPicker: React.FC<GroupPickerProps> = ({
                   : 'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
+              <LucideUsers width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               Chọn
             </button>
           </>

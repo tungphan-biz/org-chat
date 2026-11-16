@@ -1,3 +1,4 @@
+import { Clock as LucideClock, Plus as LucidePlus, RefreshCw as LucideRefreshCw, Repeat2 as LucideRepeat2, SquarePen as LucideSquarePen, Trash2 as LucideTrash2, X as LucideX } from 'lucide-react';
 import DateInputVN from '@/components/common/inputs/DateInputVN';
 import React, { useEffect, useRef, useState } from 'react';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
@@ -382,24 +383,17 @@ export default function ReminderPanel({ threadId, threadType, onClose, anchorRef
         <button onClick={openCreate}
           className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-blue-600 bg-blue-600/20 text-blue-400 hover:text-white transition-colors"
           title="Tạo nhắc hẹn mới">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
+          <LucidePlus width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
         </button>
         <button onClick={loadReminders} disabled={loading}
           className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
           title="Tải lại">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={loading ? 'animate-spin' : ''}>
-            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-          </svg>
+          <LucideRefreshCw width="13" height="13" fill="none" strokeWidth="2" className={loading ? 'animate-spin' : ''} aria-hidden="true" />
         </button>
         <button onClick={onClose}
           className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
           title="Đóng">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+          <LucideX width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
 
@@ -544,39 +538,26 @@ export default function ReminderPanel({ threadId, threadType, onClose, anchorRef
                       <div className="flex gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => openEdit(r)} title="Chỉnh sửa"
                           className="w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                          </svg>
+                          <LucideSquarePen width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                         </button>
                         <button onClick={() => handleDelete(r)} disabled={deletingId === r.id} title="Xoá"
                           className="w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-accent transition-colors disabled:opacity-40">
                           {deletingId === r.id ? (
                             <Spinner size={3} />
                           ) : (
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <polyline points="3 6 5 6 21 6"/>
-                              <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                              <path d="M10 11v6M14 11v6"/>
-                              <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                            </svg>
+                            <LucideTrash2 width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                           )}
                         </button>
                       </div>
                     </div>
                     <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                       <span className={`inline-flex items-center gap-1 text-[11px] ${isPast ? 'text-muted-foreground' : 'text-blue-400'}`}>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                        </svg>
+                        <LucideClock width="10" height="10" fill="none" strokeWidth="2" aria-hidden="true" />
                         {displayTime ? formatReminderTime(displayTime) : 'Chưa đặt giờ'}
                       </span>
                       {r.repeat !== ReminderRepeatMode.None && (
                         <span className="inline-flex items-center gap-0.5 text-[11px] text-orange-400 bg-orange-900/30 px-1.5 py-0.5 rounded-full">
-                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/>
-                            <path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
-                          </svg>
+                          <LucideRepeat2 width="8" height="8" fill="none" strokeWidth="2.5" aria-hidden="true" />
                           {REPEAT_LABELS[r.repeat]}
                         </span>
                       )}

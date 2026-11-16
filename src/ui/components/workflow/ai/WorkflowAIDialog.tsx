@@ -1,3 +1,4 @@
+import { Square as LucideSquare } from 'lucide-react';
 /**
  * WorkflowAIDialog - "Trợ lý thiết kế workflow": the user and the AI analyse the need together in a
  * chat until the proposal is right, then apply it (add to / replace the current workflow).
@@ -183,7 +184,7 @@ function MarkdownLite({ text }: { text: string }) {
 // ─── Small pieces ─────────────────────────────────────────────────────────────
 
 function StopGlyph() {
-  return <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg>;
+  return <LucideSquare width="11" height="11" aria-hidden="true" />;
 }
 
 /** Collapsible system row (tool result / automatic check), content visible on demand. */

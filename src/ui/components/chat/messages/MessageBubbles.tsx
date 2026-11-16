@@ -1,3 +1,4 @@
+import { Check as LucideCheck, Clock as LucideClock, Copy as LucideCopy, Download as LucideDownload, ExternalLink as LucideExternalLink, Link as LucideLink, MapPin as LucideMapPin, MessageSquare as LucideMessageSquare, Mic as LucideMic, Pause as LucidePause, Phone as LucidePhone, Play as LucidePlay, Repeat2 as LucideRepeat2, Reply as LucideReply, Send as LucideSend, Video as LucideVideo } from 'lucide-react';
 /**
  * MessageBubbles - Component chung render tất cả loại tin nhắn
  * Dùng cho cả ChatWindow và QuickChatModal để tránh duplicate code
@@ -723,15 +724,13 @@ function ZaloVideoBubble({ msg }: { msg: any }) {
         ? <img src={thumbUrl} alt="video" className="w-full h-full object-cover"
             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         : <div className="w-full h-full bg-card flex items-center justify-center">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-            </svg>
+            <LucideVideo width="40" height="40" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
           </div>
       }
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/50"/>
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="w-14 h-14 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center group-hover/video:bg-black/80 transition-colors shadow-lg">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <LucidePlay width="22" height="22" fill="white" aria-hidden="true" />
         </div>
       </div>
       <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
@@ -799,14 +798,12 @@ function FacebookVideoBubble({ msg }: { msg: any }) {
       style={{ width: '17.5rem', height: 160 }} onClick={() => { if (videoUrl) setShowPlayer(true); }}>
       {/* No thumbnail for FB - always show video placeholder */}
       <div className="w-full h-full bg-card flex items-center justify-center">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-          <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-        </svg>
+        <LucideVideo width="40" height="40" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/50"/>
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="w-14 h-14 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center group-hover/video:bg-black/80 transition-colors shadow-lg">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <LucidePlay width="22" height="22" fill="white" aria-hidden="true" />
         </div>
       </div>
       <div className="absolute bottom-2 left-2">
@@ -945,13 +942,9 @@ function VoiceBubble({ msg, isSelf }: { msg: any; isSelf: boolean }) {
       {/* Play/Pause button */}
       <button onClick={togglePlay} className="w-9 h-9 rounded-full bg-foreground/20 hover:bg-foreground/30 flex items-center justify-center flex-shrink-0 transition-colors">
         {isPlaying ? (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-            <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
-          </svg>
+          <LucidePause width="14" height="14" fill="white" aria-hidden="true" />
         ) : (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-            <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
+          <LucidePlay width="14" height="14" fill="white" aria-hidden="true" />
         )}
       </button>
 
@@ -979,10 +972,7 @@ function VoiceBubble({ msg, isSelf }: { msg: any; isSelf: boolean }) {
       </div>
 
       {/* Mic icon */}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-foreground/50 flex-shrink-0">
-        <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-        <path d="M19 10v2a7 7 0 01-14 0v-2"/>
-      </svg>
+      <LucideMic width="14" height="14" fill="none" strokeWidth="2" className="text-foreground/50 flex-shrink-0" aria-hidden="true" />
     </div>
   );
 }
@@ -1017,19 +1007,12 @@ function LocationBubble({ msg, isSelf }: { msg: any; isSelf: boolean }) {
         className="rounded-lg max-w-[260px] text-left text-foreground hover:opacity-85 transition-opacity cursor-pointer"
       >
         <div className="px-3 py-2.5 flex items-center gap-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-400 flex-shrink-0">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
+          <LucideMapPin width="16" height="16" fill="none" strokeWidth="2" className="text-red-400 flex-shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <span className="text-sm font-medium">📍 Vị trí</span>
             {description && <span className="text-xs opacity-80 ml-1">· {description}</span>}
           </div>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-50 flex-shrink-0">
-            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
+          <LucideExternalLink width="12" height="12" fill="none" strokeWidth="2" className="opacity-50 flex-shrink-0" aria-hidden="true" />
         </div>
       </button>
     </div>
@@ -1154,9 +1137,7 @@ function FileBubble({ msg, isSelf }: { msg: any; isSelf: boolean }) {
       </button>
       <button onClick={handleOpen} disabled={opening || !canOpen}
         className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors disabled:opacity-40 flex-shrink-0 text-muted-foreground hover:text-foreground hover:bg-foreground/5`}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
+        <LucideDownload width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
       </button>
     </div>
   );
@@ -1228,17 +1209,12 @@ function EcardBubble({ msg, onManage }: { msg: any; onManage?: () => void }) {
             <div className="flex-1 min-w-0">
               <p className="text-foreground font-semibold text-sm truncate">{emoji} {reminderTitle}</p>
               <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                </svg>
+                <LucideClock width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                 <span>{startTime ? fmt(startTime) : description}</span>
               </div>
               {repeatText && (
                 <div className="flex items-center gap-1 mt-0.5 text-xs text-orange-400">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/>
-                    <path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
-                  </svg>
+                  <LucideRepeat2 width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   <span>{repeatText}</span>
                 </div>
               )}
@@ -1294,10 +1270,7 @@ function LinkBubble({ parsed, isSelf }: { parsed: any; isSelf: boolean }) {
         <div className="w-11 h-11 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center bg-foreground/5">
           {thumb
             ? <img src={thumb} alt="" className="w-full h-full object-cover pointer-events-none" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-            : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
-              </svg>
+            : <LucideLink width="22" height="22" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
           }
         </div>
         <div className="flex-1 min-w-0">
@@ -1314,11 +1287,7 @@ function LinkBubble({ parsed, isSelf }: { parsed: any; isSelf: boolean }) {
           }`}
           title={href}
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
+          <LucideExternalLink width="12" height="12" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
           <span className="truncate">{href}</span>
         </button>
       )}
@@ -1355,12 +1324,8 @@ function CallBubble({ parsed, isSelf }: { parsed: any; isSelf: boolean }) {
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-foreground/5">
           {isVideo
-            ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
-              </svg>
-            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.63 19.79 19.79 0 01.01 1a2 2 0 012-2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
-              </svg>
+            ? <LucideVideo width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true" />
+            : <LucidePhone width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true" />
           }
         </div>
         <div className="flex-1 min-w-0">
@@ -1508,9 +1473,7 @@ function ContactCardBubble({ parsed, isSelf, onOpenProfile }: { parsed: any; isS
             }`}
             title="Gửi tin nhắn"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <LucideMessageSquare width="14" height="14" fill="none" strokeWidth="2.2" aria-hidden="true" />
             Gửi tin nhắn
           </button>
           {/* Nút kết bạn - chỉ hiện nếu chưa là bạn bè */}
@@ -1526,14 +1489,9 @@ function ContactCardBubble({ parsed, isSelf, onOpenProfile }: { parsed: any; isS
               title="Gửi lời mời kết bạn"
             >
               {sendingReq ? (
-                <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="31.4 31.4" strokeLinecap="round" />
-                </svg>
+                <LucideSend className="animate-spin w-4 h-4" fill="none" aria-hidden="true" />
               ) : (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                  <line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
-                </svg>
+                <LucideSend width="15" height="15" fill="none" strokeWidth="2" aria-hidden="true" />
               )}
               {sendingReq ? 'Đang gửi...' : 'Kết bạn'}
             </button>
@@ -1776,8 +1734,8 @@ export function BankCardBubble({ msg }: { msg: any }) {
         <button onClick={(e) => handleCopy(data.numAccBank, e)}
           className="w-full flex items-center justify-center gap-1.5 py-2 text-xs font-medium bg-black/20 text-white/80 hover:bg-black/30 hover:text-white transition-colors">
           {copied
-            ? <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Đã sao chép</>
-            : <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Sao chép STK</>}
+            ? <><LucideCheck width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" /> Đã sao chép</>
+            : <><LucideCopy width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" /> Sao chép STK</>}
         </button>
       </div>
     );
@@ -1847,9 +1805,7 @@ export function MessageBubble({ msg, isSelf, senderName, onManage, onView, onOpe
     return (
       <div className={`flex flex-col ${isSelf ? 'items-end' : 'items-start'} gap-1 mb-0.5`}>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-muted/50 border border-input/50 text-muted-foreground text-xs italic select-none">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 opacity-60">
-            <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/>
-          </svg>
+          <LucideReply width="12" height="12" fill="none" strokeWidth="2" className="flex-shrink-0 opacity-60" aria-hidden="true" />
           {isSelf
             ? 'Bạn đã thu hồi tin nhắn'
             : `${senderName && senderName !== msg.sender_id ? senderName : 'Người dùng'} đã thu hồi tin nhắn`}
@@ -2109,9 +2065,7 @@ export function RecalledBubble({
     >
       {/* Recalled indicator */}
       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/80 border border-border text-muted-foreground text-xs italic select-none">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 opacity-60">
-          <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/>
-        </svg>
+        <LucideReply width="12" height="12" fill="none" strokeWidth="2" className="flex-shrink-0 opacity-60" aria-hidden="true" />
         <span>
           {isSelf
             ? 'Bạn đã thu hồi tin nhắn'

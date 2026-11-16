@@ -1,3 +1,4 @@
+import { Download as LucideDownload } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ipc, { MobileSyncStage, MobileSyncStatus } from '@/lib/ipc';
 import { DataAccessor } from '@/lib/data/DataAccessor';
@@ -193,10 +194,7 @@ export default function MobileSyncButton() {
           {/* Huy hiệu tải xuống góc phải dưới ("tải tin nhắn từ điện thoại về"): nền cùng màu icon, mũi tên + viền màu
               nền nút → trông như khoét vào icon (idle: bg-card, hover / đang mở / đang đồng bộ: bg-muted) */}
           <span className={`absolute -right-[5px] -bottom-[3px] w-2.5 h-2.5 rounded-full bg-current ring-[1.5px] flex items-center justify-center pointer-events-none ${open || runningAccount ? 'ring-muted' : 'ring-card group-hover:ring-muted'}`}>
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
-              className={`w-[7px] h-[7px] ${open || runningAccount ? 'text-muted' : 'text-card group-hover:text-muted'}`}>
-              <path d="M6 2.2v6.1M3.4 5.8 6 8.4l2.6-2.6" />
-            </svg>
+            <LucideDownload fill="none" strokeWidth="2.2" className={`w-[7px] h-[7px] ${open || runningAccount ? 'text-muted' : 'text-card group-hover:text-muted'}`} aria-hidden="true" />
           </span>
         </span>
         {runningAccount

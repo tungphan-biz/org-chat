@@ -1,3 +1,4 @@
+import { Check as LucideCheck } from 'lucide-react';
 /**
  * Một hàng trong khung chat: mốc ngày, rồi theo loại: tin hệ thống (SystemNoticeRow), tin thu hồi (RecalledRow), còn
  * lại là bong bóng tin: ảnh người gửi, tên + chức vụ, chuyển tiếp, trích dẫn (QuotePreview), nội dung theo loại
@@ -246,7 +247,7 @@ export function renderMessageRow(ctx: MessageRowContext, msg: any, idx: number):
           <div className="w-5 h-5 flex-shrink-0 self-center mb-1">
             <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${isMsgSelected ? 'bg-blue-500 border-blue-500' : 'border-border-strong bg-transparent'}`}>
               {isMsgSelected && (
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <LucideCheck width="11" height="11" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />
               )}
             </div>
           </div>

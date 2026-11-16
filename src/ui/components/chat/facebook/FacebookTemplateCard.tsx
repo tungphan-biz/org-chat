@@ -1,3 +1,4 @@
+import { ExternalLink as LucideExternalLink, Phone as LucidePhone, Reply as LucideReply } from 'lucide-react';
 /**
  * Tin mẫu của Page Facebook (msg_type `fb.template`): thẻ ảnh + tiêu đề + mô tả + nút, carousel nhiều thẻ — như
  * Messenger. Dữ liệu thẻ nằm trong cột `attachments` (shared/facebook/facebookTemplate.ts).
@@ -36,12 +37,12 @@ function CardImage({ src, onClick, className }: { src: string; onClick?: () => v
 function ButtonGlyph({ kind }: { kind: FbTemplateButton['kind'] }) {
   const common = { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   if (kind === 'url') {
-    return <svg {...common}><path d="M14 4h6v6" /><path d="M10 14 20 4" /><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" /></svg>;
+    return <LucideExternalLink {...common} aria-hidden="true" />;
   }
   if (kind === 'phone') {
-    return <svg {...common}><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>;
+    return <LucidePhone {...common} aria-hidden="true" />;
   }
-  return <svg {...common}><path d="M9 17 4 12l5-5" /><path d="M20 18v-2a4 4 0 0 0-4-4H4" /></svg>;
+  return <LucideReply {...common} aria-hidden="true" />;
 }
 
 function buttonHint(button: FbTemplateButton, isSent: boolean): string {

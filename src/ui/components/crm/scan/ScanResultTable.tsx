@@ -1,3 +1,4 @@
+import { ArrowDown as LucideArrowDown, ArrowUp as LucideArrowUp, Copy as LucideCopy, Download as LucideDownload, ExternalLink as LucideExternalLink, Search as LucideSearch } from 'lucide-react';
 import React, { useMemo, useState, useCallback } from 'react';
 import { SCAN_EXCEL_COLUMNS, type ScanType, type ExcelColumn } from '../../../../services/facebook/scan/FacebookScanTypes';
 import ipc from '@/lib/ipc';
@@ -98,9 +99,7 @@ export default function ScanResultTable({
             placeholder="🔍 Lọc kết quả..."
             className="w-full bg-muted/60 text-foreground text-xs rounded-lg pl-8 pr-3 py-1.5 border border-input/50 focus:outline-none focus:border-blue-500 placeholder-subtle-foreground"
           />
-          <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+          <LucideSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" fill="none" aria-hidden="true" />
         </div>
         <span className="text-xs text-muted-foreground">
           {totalItems !== undefined && totalItems !== items.length ? (
@@ -116,9 +115,7 @@ export default function ScanResultTable({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-700/40 text-blue-300 hover:bg-blue-700/60 transition-colors"
             title="Copy tất cả UID/ID"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-            </svg>
+            <LucideCopy width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             Copy UID
           </button>
         )}
@@ -127,9 +124,7 @@ export default function ScanResultTable({
           disabled={items.length === 0}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-700/40 text-green-300 hover:bg-green-700/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-          </svg>
+          <LucideDownload width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           Xuất Excel
         </button>
       </div>
@@ -162,12 +157,9 @@ export default function ScanResultTable({
                     <span className="inline-flex items-center gap-1">
                       {col.label}
                       {sortKey === col.key && (
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          {sortDir === 'asc'
-                            ? <path d="M12 5v14M5 12l7-7 7 7"/>
-                            : <path d="M12 19V5M5 12l7 7 7-7"/>
-                          }
-                        </svg>
+                        sortDir === 'asc'
+                          ? <LucideArrowUp className="w-3 h-3" aria-hidden="true" />
+                          : <LucideArrowDown className="w-3 h-3" aria-hidden="true" />
                       )}
                     </span>
                   </th>
@@ -192,9 +184,7 @@ export default function ScanResultTable({
                           className="p-1 rounded hover:bg-blue-700/40 text-muted-foreground hover:text-blue-300 transition-colors"
                           title={`Copy ${uid}`}
                         >
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                          </svg>
+                          <LucideCopy width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                         </button>
                       )}
                     </td>
@@ -214,9 +204,7 @@ export default function ScanResultTable({
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 hover:text-blue-300 transition-colors text-[10px]"
                               title={item[col.key]}
                             >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-                              </svg>
+                              <LucideExternalLink width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                               Mở
                             </button>
                           )

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, Copy as LucideCopy, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Share2 as LucideShare2, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   getSharedGroups,
@@ -9,46 +10,31 @@ import {
 // ─── Icons ──────────────────────────────────────────────────────────────────
 
 const SpinIcon = (
-  <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-  </svg>
+  <LucideLoaderCircle className="animate-spin" width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const CopyIcon = (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-  </svg>
+  <LucideCopy width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const CheckSmallIcon = (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
+  <LucideCheck width="11" height="11" fill="none" strokeWidth="3" aria-hidden="true" />
 );
 
 const SearchIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-  </svg>
+  <LucideSearch width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
 );
 
 const ShareIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-  </svg>
+  <LucideShare2 width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const PrevIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <polyline points="15 18 9 12 15 6"/>
-  </svg>
+  <LucideChevronLeft width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const NextIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <polyline points="9 18 15 12 9 6"/>
-  </svg>
+  <LucideChevronRight width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -166,9 +152,7 @@ export default function SharedGroupsCategoryPopup({ pageId, onClose, onShareGrou
               <p className="text-[11px] text-muted-foreground mt-0.5">{totalGroups} nhóm</p>
             </div>
             <button onClick={onClose} className="text-subtle-foreground hover:text-foreground/80 transition-colors p-1">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           </div>
 

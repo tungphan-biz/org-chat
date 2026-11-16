@@ -1,3 +1,4 @@
+import { LoaderCircle as LucideLoaderCircle } from 'lucide-react';
 /**
  * PageLoading - Skeleton loading component dùng chung cho toàn bộ app.
  *
@@ -62,15 +63,7 @@ export interface PageLoadingProps {
 /** Spinner component dùng chung cho mọi nơi cần loading nhỏ (nút, icon) */
 export function Spinner({ size = 5, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg
-      className={`animate-spin text-blue-400 ${className}`}
-      style={{ width: `${size * 0.25}rem`, height: `${size * 0.25}rem` }}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-    </svg>
+    <LucideLoaderCircle className={`animate-spin text-blue-400 ${className}`} style={{ width: `${size * 0.25}rem`, height: `${size * 0.25}rem` }} fill="none" aria-hidden="true" />
   );
 }
 

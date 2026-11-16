@@ -1,3 +1,4 @@
+import { Check as LucideCheck, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useErpNotificationStore } from '@/store/erp/erpNotificationStore';
 import { useErpReminderAttention } from '@/store/erp/erpReminderAttentionStore';
@@ -243,9 +244,7 @@ function NotificationList({ onClose, onOpenSettings, tab, onTabChange }: Pick<Pr
                           className="w-5 h-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-blue-500/20 text-muted-foreground hover:text-blue-400 transition-all"
                           title="Đánh dấu đã đọc"
                         >
-                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
+                          <LucideCheck width="8" height="8" fill="none" strokeWidth="3" aria-hidden="true" />
                         </button>
                       )}
                       <button
@@ -253,9 +252,7 @@ function NotificationList({ onClose, onOpenSettings, tab, onTabChange }: Pick<Pr
                         className="w-5 h-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-500/20 text-muted-foreground hover:text-red-400 transition-all"
                         title="Xoá thông báo này"
                       >
-                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
+                        <LucideX width="8" height="8" fill="none" strokeWidth="3" aria-hidden="true" />
                       </button>
                     </div>
                   </button>

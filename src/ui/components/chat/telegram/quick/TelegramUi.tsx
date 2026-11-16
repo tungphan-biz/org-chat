@@ -1,3 +1,4 @@
+import { Camera as LucideCamera, Phone as LucidePhone } from 'lucide-react';
 /** Mảnh giao diện dùng chung cho các hộp thoại Telegram (ảnh đại diện chữ cái, chọn ảnh, bước, ô chọn tròn). */
 import React, { useState } from 'react';
 import ipc from '@/lib/ipc';
@@ -32,19 +33,13 @@ export function TelegramAvatar({ id, name, src, size = 36, className }: {
 /** Loa phát tin (biểu tượng "Kênh mới" của Telegram). */
 export function MegaphoneGlyph({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="m3 11 18-5v12L3 14v-3z" />
-      <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
-    </svg>
+    <LucidePhone fill="none" strokeWidth="2" className={className} aria-hidden />
   );
 }
 
 export function CameraIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-      <circle cx="12" cy="13" r="3" />
-    </svg>
+    <LucideCamera fill="none" strokeWidth="2" className={className} aria-hidden />
   );
 }
 

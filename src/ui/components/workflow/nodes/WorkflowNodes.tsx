@@ -1,3 +1,4 @@
+import { X as LucideX } from 'lucide-react';
 import React, { memo } from 'react';
 import { Handle, Position, NodeProps, useReactFlow, BaseEdge, EdgeLabelRenderer, getBezierPath, EdgeProps } from 'reactflow';
 import { LightningIcon } from '@/components/common/icons';
@@ -8,9 +9,7 @@ import { CHANNEL_NAME, NodeIconTile, VarText, accentStyle, getNodeVisual } from 
 // ─── Custom deletable edge ────────────────────────────────────────────────────
 
 const CloseGlyph = ({ size = 8 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-  </svg>
+  <LucideX width={size} height={size} fill="none" strokeWidth="3" aria-hidden="true" />
 );
 
 export const CustomDeletableEdge = memo((props: EdgeProps) => {

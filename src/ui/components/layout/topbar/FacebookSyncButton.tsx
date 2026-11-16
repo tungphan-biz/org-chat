@@ -1,3 +1,4 @@
+import { RefreshCcw as LucideRefreshCcw } from 'lucide-react';
 /**
  * Nút + popup "Đồng bộ tin nhắn Facebook" trên thanh trên (giống "Đồng bộ tin nhắn từ điện thoại" của Zalo): chọn tài
  * khoản Facebook + khoảng thời gian → main tải lịch sử mọi hội thoại có hoạt động trong khoảng (qua bridge, từng trang,
@@ -193,10 +194,7 @@ export default function FacebookSyncButton() {
           : 'Đồng bộ tin nhắn Facebook'}
         aria-label="Đồng bộ tin nhắn Facebook"
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <polyline points="1 4 1 10 7 10" />
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-        </svg>
+        <LucideRefreshCcw width="13" height="13" fill="none" strokeWidth="2" aria-hidden />
         {runningAccount && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-400 animate-pulse" />}
       </button>
 

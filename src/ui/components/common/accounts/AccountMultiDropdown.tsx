@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown, UserRound as LucideUserRound } from 'lucide-react';
 /**
  * AccountMultiDropdown - dropdown chọn nhiều tài khoản với checkbox.
  * Dùng chung cho: header filter (ConversationSettings, Báo cáo) + modal (LabelModal, LocalMsgModal).
@@ -107,9 +108,7 @@ export default function AccountMultiDropdown({
           })}
           {selectedIds.length === 0 && (
             <div className="w-5 h-5 rounded-full border border-dashed border-border-strong bg-muted flex items-center justify-center shrink-0">
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-muted-foreground">
-                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-              </svg>
+              <LucideUserRound width="9" height="9" fill="none" strokeWidth="2.5" className="text-muted-foreground" aria-hidden="true" />
             </div>
           )}
         </div>
@@ -117,10 +116,7 @@ export default function AccountMultiDropdown({
           {labelText}
         </span>
         <span className="flex-1"></span>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-          className={`text-muted-foreground flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="10" height="10" fill="none" strokeWidth="2" className={`text-muted-foreground flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {/* Dropdown panel */}
@@ -141,7 +137,7 @@ export default function AccountMultiDropdown({
                   : 'border-border-strong bg-muted'
             }`}>
               {allChecked && (
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                <LucideCheck width="10" height="10" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />
               )}
               {someChecked && (
                 <span className="w-2 h-0.5 bg-white rounded-full block"/>
@@ -167,7 +163,7 @@ export default function AccountMultiDropdown({
                     {/* Custom checkbox */}
                     <span className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${checked ? 'bg-blue-600 border-blue-600' : 'border-border-strong bg-muted'}`}>
                       {checked && (
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <LucideCheck width="10" height="10" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />
                       )}
                     </span>
                     <AvatarThumb acc={acc} size="md" />

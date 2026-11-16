@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Org-Chat</title>
+  <desc id="desc">Lucide message-circle-more icon in white on a rounded green square.</desc>
+  <!-- Lucide "message-circle-more" icon, ISC License.
+       Copyright (c) 2026 Lucide Icons and Contributors.
+       https://lucide.dev/icons/message-circle-more
+       See resources/icons/LICENSE-LUCIDE.txt for the full license. -->
+  <defs>
+    <linearGradient id="green" x1="0.10" y1="0.04" x2="0.92" y2="1">
+      <stop offset="0" stop-color="#02CC6A"/>
+      <stop offset="0.52" stop-color="#04B357"/>
+      <stop offset="1" stop-color="#00833E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#green)"/>
+  <g transform="translate(128 128) scale(32)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>
+    <path d="M8 12h.01"/>
+    <path d="M12 12h.01"/>
+    <path d="M16 12h.01"/>
+  </g>
+</svg>

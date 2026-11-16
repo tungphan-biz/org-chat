@@ -1,3 +1,4 @@
+import { ChevronUp as LucideChevronUp, Info as LucideInfo } from 'lucide-react';
 /**
  * Nút "Tải tin nhắn cũ hơn" trên tin đầu: đang tải lâu, lỗi (Thử lại), hoặc đã biết chắc còn tin cũ.
  */
@@ -26,18 +27,12 @@ export function LoadOlderButton({ handleLoadMore, loadError, loadingMore }: Load
           </>
         ) : loadError ? (
           <>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
+            <LucideInfo width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             <span>Lỗi - Thử lại</span>
           </>
         ) : (
           <>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="18 15 12 9 6 15"/>
-            </svg>
+            <LucideChevronUp width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             <span>Tải tin nhắn cũ hơn</span>
           </>
         )}

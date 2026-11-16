@@ -1,3 +1,4 @@
+import { Users as LucideUsers } from 'lucide-react';
 import DateInputVN from '@/components/common/inputs/DateInputVN';
 import PageLoading from '@/components/common/PageLoading';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -854,11 +855,7 @@ export default function CRMDashboard() {
       {/* Empty state (không hiện khi số liệu tải lỗi — lỗi ≠ "chưa có dữ liệu") */}
       {totalContacts === 0 && campaigns.length === 0 && zaloLabels.length === 0 && !statsFailed && (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className="mb-3 opacity-30">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
+          <LucideUsers width="48" height="48" fill="none" strokeWidth="1.2" className="mb-3 opacity-30" aria-hidden="true" />
           <p className="text-sm">Chưa có dữ liệu CRM</p>
           <p className="text-xs mt-1 opacity-60">Chuyển sang tab Liên hệ để tải dữ liệu</p>
         </div>

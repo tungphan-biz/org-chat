@@ -1,3 +1,4 @@
+import { Download as LucideDownload, Folder as LucideFolder, Play as LucidePlay, Video as LucideVideo, Volume2 as LucideVolume2, VolumeX as LucideVolumeX } from 'lucide-react';
 import React from 'react';
 import { toLocalMediaUrl } from '@/lib/media/localMedia';
 import ipc from '@/lib/ipc';
@@ -237,10 +238,7 @@ export default function FBVideoThumb({ videoPath, onPlay, width, height, dimsMsg
         <img src={placeholderSrc} alt="" className="w-full h-full object-cover blur-md scale-110" />
       ) : (
         <div className="w-full h-full bg-card flex items-center justify-center">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-            <polygon points="23 7 16 12 23 17 23 7" />
-            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-          </svg>
+          <LucideVideo width="40" height="40" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
         </div>
       )}
 
@@ -279,15 +277,9 @@ export default function FBVideoThumb({ videoPath, onPlay, width, height, dimsMsg
         >
           {(remaining ?? duration ?? 0) > 0 && <span>{formatClock(remaining ?? duration ?? 0)}</span>}
           {soundOn ? (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
-              <path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
-            </svg>
+            <LucideVolume2 width="13" height="13" fill="none" strokeWidth="2.2" aria-hidden />
           ) : (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
-              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-            </svg>
+            <LucideVolumeX width="13" height="13" fill="none" strokeWidth="2.2" aria-hidden />
           )}
         </button>
       ) : transferring && progress ? (
@@ -300,9 +292,7 @@ export default function FBVideoThumb({ videoPath, onPlay, width, height, dimsMsg
           {/* Centered play button */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-14 h-14 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center group-hover/video:bg-black/80 transition-colors shadow-lg">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
+              <LucidePlay width="22" height="22" fill="white" aria-hidden="true" />
             </div>
           </div>
         </>
@@ -312,17 +302,11 @@ export default function FBVideoThumb({ videoPath, onPlay, width, height, dimsMsg
       <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/video:opacity-100 transition-opacity">
         <button onClick={handleOpenFolder} title="Mở thư mục"
           className="w-7 h-7 bg-black/60 hover:bg-black/80 rounded-lg flex items-center justify-center text-white-important transition-colors">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-          </svg>
+          <LucideFolder width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <button onClick={handleSaveAs} title="Lưu về máy"
           className="w-7 h-7 bg-black/60 hover:bg-black/80 rounded-lg flex items-center justify-center text-white-important transition-colors">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
+          <LucideDownload width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
     </div>

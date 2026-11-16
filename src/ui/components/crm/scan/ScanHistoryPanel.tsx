@@ -1,3 +1,4 @@
+import { ArrowLeft as LucideArrowLeft, RefreshCw as LucideRefreshCw } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 import ipc from '@/lib/ipc';
 import { Spinner } from '@/components/common/PageLoading';
@@ -48,17 +49,13 @@ export default function ScanHistoryPanel({ accountId, tabId, tabName, onClose, o
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-card flex-shrink-0">
         <div className="flex items-center gap-2">
           <button onClick={onClose} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
+            <LucideArrowLeft width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           <h3 className="text-sm font-semibold text-foreground"><ClipboardListIcon className="w-4 h-4 inline" /> {tabId ? `Lịch sử: ${tabName || 'Tab'}` : 'Lịch sử quét'}</h3>
           <span className="text-[11px] text-muted-foreground">({total} bản ghi)</span>
         </div>
         <button onClick={loadLogs} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="Làm mới">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 2v6h-6M3 12a9 9 0 0115.36-6.36L21 8M3 22v-6h6M21 12a9 9 0 01-15.36 6.36L3 16"/>
-          </svg>
+          <LucideRefreshCw width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
 

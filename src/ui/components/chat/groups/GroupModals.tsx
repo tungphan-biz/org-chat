@@ -1,3 +1,4 @@
+import { Camera as LucideCamera, Check as LucideCheck, ChevronDown as LucideChevronDown, Circle as LucideCircle, RefreshCw as LucideRefreshCw, Search as LucideSearch, Tag as LucideTag, X as LucideX } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -271,9 +272,7 @@ function LabelTabsFilter({
               tab === 'local' ? 'text-purple-400' : 'text-muted-foreground hover:text-foreground/80'
             }`}
           >
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" className="text-purple-400 flex-shrink-0">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
+            <LucideCircle width="9" height="9" className="text-purple-400 flex-shrink-0" aria-hidden="true" />
             Nhãn Local
             {selectedLocalCount > 0 && (
               <span className="ml-1 bg-purple-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
@@ -290,9 +289,7 @@ function LabelTabsFilter({
               tab === CHANNEL.ZALO ? 'text-blue-400' : 'text-muted-foreground hover:text-foreground/80'
             }`}
           >
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" className="text-blue-400 flex-shrink-0">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
+            <LucideCircle width="9" height="9" className="text-blue-400 flex-shrink-0" aria-hidden="true" />
             Nhãn Zalo
             {selectedZaloCount > 0 && (
               <span className="ml-1 bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
@@ -331,9 +328,7 @@ function LabelTabsFilter({
               ) : null}
               {label}
               {active && (
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
+                <LucideCheck width="10" height="10" fill="none" strokeWidth="3" aria-hidden="true" />
               )}
             </button>
           );
@@ -488,7 +483,7 @@ export function CreateGroupModal({ onClose, onCreated, preSelected, accountId }:
             )}
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -503,9 +498,7 @@ export function CreateGroupModal({ onClose, onCreated, preSelected, accountId }:
             {avatarPreview ? (
               <img src={avatarPreview} alt="" className="w-full h-full object-cover" />
             ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground">
-                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>
-              </svg>
+              <LucideCamera width="18" height="18" fill="none" strokeWidth="2" className="text-muted-foreground" aria-hidden="true" />
             )}
           </button>
           <input ref={groupNameRef} value={groupName} onChange={e => setGroupName(e.target.value)}
@@ -517,7 +510,7 @@ export function CreateGroupModal({ onClose, onCreated, preSelected, accountId }:
         {/* Search */}
         <div className="px-4 py-2.5 border-b border-border flex-shrink-0">
           <div className="relative">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Nhập tên, số điện thoại, hoặc danh sách số điện thoại"
               className="w-full bg-muted border border-input rounded-full pl-9 pr-3 py-1.5 text-sm text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500" />
@@ -549,10 +542,7 @@ export function CreateGroupModal({ onClose, onCreated, preSelected, accountId }:
                 <span className="text-xs text-muted-foreground">{refreshing ? 'Đang cập nhật...' : friendsLoadFailed ? 'Chưa tải được bạn bè' : `${friends.length} bạn bè`}</span>
                 <button onClick={refresh} disabled={refreshing}
                   className="text-xs text-blue-400 hover:text-blue-300 disabled:opacity-40 flex items-center gap-1">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-                    className={refreshing ? 'animate-spin' : ''}>
-                    <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-                  </svg>
+                  <LucideRefreshCw width="11" height="11" fill="none" strokeWidth="2.5" className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
                   Làm mới
                 </button>
               </div>
@@ -668,12 +658,12 @@ export function InviteToGroupModal({ contactId, contactName, onClose }: {
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="text-foreground font-semibold text-base">Mời tham gia nhóm</h2>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         <div className="px-4 py-2.5 border-b border-border">
           <div className="relative">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Tìm nhóm theo tên"
               className="w-full border border-input bg-muted rounded-full pl-9 pr-3 py-1.5 text-sm text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500" />
@@ -819,14 +809,14 @@ export function SendCardModal({ threadId, threadType, onClose }: {
             <p className="text-xs text-muted-foreground mt-0.5">Chọn liên hệ để gửi danh thiếp</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
         {/* Search */}
         <div className="px-4 py-2.5 border-b border-border">
           <div className="relative">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               autoFocus
               placeholder="Tìm danh thiếp theo tên"
@@ -859,10 +849,7 @@ export function SendCardModal({ threadId, threadType, onClose }: {
                 <span className="text-xs text-muted-foreground">{refreshing ? 'Đang cập nhật...' : friendsLoadFailed ? 'Chưa tải được bạn bè' : `${friends.length} liên hệ`}</span>
                 <button onClick={refresh} disabled={refreshing}
                   className="text-xs text-blue-400 hover:text-blue-300 disabled:opacity-40 flex items-center gap-1">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-                    className={refreshing ? 'animate-spin' : ''}>
-                    <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-                  </svg>
+                  <LucideRefreshCw width="11" height="11" fill="none" strokeWidth="2.5" className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
                   Làm mới
                 </button>
               </div>
@@ -1006,19 +993,14 @@ export function AddMemberToGroupModal({ groupId, groupName, existingMemberIds = 
             <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[320px]">{groupName}</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
         {/* Search */}
         <div className="px-4 py-2.5 border-b border-border">
           <div className="relative">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               autoFocus
               placeholder="Tìm bạn bè để thêm vào nhóm..."
@@ -1038,10 +1020,7 @@ export function AddMemberToGroupModal({ groupId, groupName, existingMemberIds = 
                 </span>
                 <button onClick={refresh} disabled={refreshing}
                   className="text-xs text-blue-400 hover:text-blue-300 disabled:opacity-40 flex items-center gap-1">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-                    className={refreshing ? 'animate-spin' : ''}>
-                    <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-                  </svg>
+                  <LucideRefreshCw width="11" height="11" fill="none" strokeWidth="2.5" className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
                   Làm mới
                 </button>
               </div>
@@ -1099,7 +1078,7 @@ function PersonRow({ id, name, avatar, selected, onToggle, isGroup, subtitle }: 
   return (
     <button onClick={onToggle} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-muted transition-colors text-left">
       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${selected ? 'bg-blue-600 border-blue-600' : 'border-border-strong hover:border-border-strong'}`}>
-        {selected && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
+        {selected && <LucideCheck width="10" height="10" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />}
       </div>
       {avatar ? (
         <img src={avatar} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
@@ -1165,15 +1144,10 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
         )}
         {current.emoji && !current.color && <span className="text-sm leading-none">{current.emoji}</span>}
         {!current.color && !current.emoji && (
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-            <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
-          </svg>
+          <LucideTag width="13" height="13" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
         )}
         <span className="flex-1 truncate">{current.label}</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-          className={`flex-shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="12" height="12" fill="none" strokeWidth="2.5" className={`flex-shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {/* Dropdown menu */}
@@ -1184,9 +1158,7 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
             onClick={() => { onChange(null); setOpen(false); }}
             className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-muted transition-colors text-left ${!value ? 'bg-muted/60 text-foreground' : 'text-foreground/80'}`}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
-            </svg>
+            <LucideTag width="13" height="13" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
             Tất cả nhãn
           </button>
 
@@ -1194,7 +1166,7 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
           {zaloLabels.length > 0 && (
             <>
               <div className="px-3 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider border-t border-border/60 mt-0.5 flex items-center gap-1.5">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" className="text-blue-400"><circle cx="12" cy="12" r="10"/></svg>
+                <LucideCircle width="10" height="10" className="text-blue-400" aria-hidden="true" />
                 Nhãn Zalo
               </div>
               {zaloLabels.map(l => {
@@ -1206,7 +1178,7 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
                     <span className="w-3 h-3 rounded-full flex-shrink-0 ring-1 ring-foreground/20" style={{ backgroundColor: l.color || '#6b7280' }} />
                     {l.emoji && <span className="text-sm leading-none">{l.emoji}</span>}
                     <span className="truncate">{l.text}</span>
-                    {active && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="ml-auto text-blue-400 flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>}
+                    {active && <LucideCheck width="11" height="11" fill="none" strokeWidth="3" className="ml-auto text-blue-400 flex-shrink-0" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -1217,7 +1189,7 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
           {localLabels.length > 0 && (
             <>
               <div className="px-3 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider border-t border-border/60 mt-0.5 flex items-center gap-1.5">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" className="text-purple-400"><circle cx="12" cy="12" r="10"/></svg>
+                <LucideCircle width="10" height="10" className="text-purple-400" aria-hidden="true" />
                 Nhãn Local
               </div>
               {localLabels.map(l => {
@@ -1229,7 +1201,7 @@ function LabelSelectFilter({ zaloLabels, localLabels, value, onChange }: {
                     <span className="w-3 h-3 rounded-full flex-shrink-0 ring-1 ring-foreground/20" style={{ backgroundColor: l.color || '#9333ea' }} />
                     {l.emoji && <span className="text-sm leading-none">{l.emoji}</span>}
                     <span className="truncate">{l.name}</span>
-                    {active && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="ml-auto text-blue-400 flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>}
+                    {active && <LucideCheck width="11" height="11" fill="none" strokeWidth="3" className="ml-auto text-blue-400 flex-shrink-0" aria-hidden="true" />}
                   </button>
                 );
               })}

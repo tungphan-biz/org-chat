@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown, ChevronLeft as LucideChevronLeft, ChevronUp as LucideChevronUp, Copy as LucideCopy, Download as LucideDownload, Link as LucideLink, PanelLeft as LucidePanelLeft, PanelsTopLeft as LucidePanelsTopLeft, RefreshCw as LucideRefreshCw, Search as LucideSearch, SquarePen as LucideSquarePen, X as LucideX } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useChatStore } from '@/store/chat/chatStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -777,9 +778,7 @@ export default function ChatHeader() {
             className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Quay lại"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
+            <LucideChevronLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         )}
         {/* Avatar - click to open profile for user chats */}
@@ -808,9 +807,7 @@ export default function ChatHeader() {
               <p className="text-md font-semibold text-foreground truncate group-hover:text-blue-300 transition-colors">{displayName}</p>
               {copied
                 ? <span className="text-xs text-green-400 flex-shrink-0">✓</span>
-                : <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-50 flex-shrink-0 transition-opacity">
-                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                  </svg>
+                : <LucideCopy width="12" height="12" fill="none" strokeWidth="2" className="opacity-50 flex-shrink-0 transition-opacity" aria-hidden="true" />
               }
             </button>
             {/* Tự xoá tin nhắn đang bật trên Zalo (ZL-05) — Org-Chat vẫn giữ tin */}
@@ -827,10 +824,7 @@ export default function ChatHeader() {
                 onClick={(e) => handleOpenGroupNameEdit(e)}
                 className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors ml-1.5"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
+                <LucideSquarePen width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             )}
             {/* Reload user info + alias button - chỉ hiện cho user DM có hỗ trợ alias */}
@@ -841,11 +835,7 @@ export default function ChatHeader() {
                 disabled={aliasRefreshing}
                 className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors ml-1.5"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                  className={aliasRefreshing ? 'animate-spin' : ''}>
-                  <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                  <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-                </svg>
+                <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2" className={aliasRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
               </button>
             )}
             {/* Facebook info reload - chỉ cho FB 1-1 */}
@@ -856,11 +846,7 @@ export default function ChatHeader() {
                     disabled={refreshingFBInfo}
                     className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors ml-1.5"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                       className={refreshingFBInfo ? 'animate-spin' : ''}>
-                    <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-                  </svg>
+                  <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2" className={refreshingFBInfo ? 'animate-spin' : ''} aria-hidden="true" />
                 </button>
             )}
             {/* Edit alias button - sửa tên gợi nhớ (mọi kênh; My Documents của Telegram giữ tên cố định) */}
@@ -870,10 +856,7 @@ export default function ChatHeader() {
                 onClick={handleOpenAliasEdit}
                 className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors ml-1.5"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
+                <LucideSquarePen width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -961,9 +944,7 @@ export default function ChatHeader() {
             onClick={toggleSearch}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${searchOpen ? 'bg-blue-600 text-white' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+            <LucideSearch width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           {/* Tải tin nhắn từ Telegram API */}
           {isTelegramUser(threadChannel) && (
@@ -973,9 +954,7 @@ export default function ChatHeader() {
                 onClick={() => setTgDownloadOpen(true)}
                 className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-muted text-muted-foreground hover:text-foreground"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
+                <LucideDownload width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -986,11 +965,7 @@ export default function ChatHeader() {
               onClick={() => setShowGroupBoard(!showGroupBoard)}
               className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${showGroupBoard ? 'bg-blue-600 text-white' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <line x1="3" y1="9" x2="21" y2="9"/>
-                <line x1="9" y1="21" x2="9" y2="9"/>
-              </svg>
+              <LucidePanelsTopLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           )}
           <button
@@ -1003,10 +978,7 @@ export default function ChatHeader() {
             onClick={toggleIntegrationQuickPanel}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${showIntegrationQuickPanel ? 'bg-blue-600 text-white' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-            </svg>
+            <LucideLink width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
           </button>
           <PluginPanelToggle />
           <button
@@ -1015,10 +987,7 @@ export default function ChatHeader() {
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${showConversationInfo ? 'bg-blue-600 text-white' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}
           >
             {/* Panel/sidebar toggle icon - square with right divider, like Zalo */}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <line x1="15" y1="3" x2="15" y2="21"/>
-            </svg>
+            <LucidePanelLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -1029,9 +998,7 @@ export default function ChatHeader() {
         <div className="px-3 pb-2.5 pt-1 flex items-center gap-2 border-t border-border/50">
           {/* Input */}
           <div className="flex items-center gap-2 flex-1 bg-muted border border-blue-500/60 rounded-full px-3 py-1.5 min-w-0">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="13" height="13" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
             <input
               ref={searchInputRef}
               value={searchQuery}
@@ -1052,9 +1019,7 @@ export default function ChatHeader() {
                 onClick={() => { setSearchQuery(''); setSearchResults([]); setCurrentResultIdx(0); searchInputRef.current?.focus(); }}
                 className="w-4 h-4 rounded-full bg-accent hover:bg-gray-400 flex items-center justify-center flex-shrink-0 transition-colors"
               >
-                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="3">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <LucideX width="8" height="8" fill="none" stroke="#111" strokeWidth="3" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -1070,18 +1035,14 @@ export default function ChatHeader() {
                 title="Kết quả trước (Shift+Enter)"
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="18 15 12 9 6 15"/>
-                </svg>
+                <LucideChevronUp width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
               </button>
               <button
                 onClick={() => navigateResult('next')}
                 title="Kết quả tiếp theo (Enter)"
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
+                <LucideChevronDown width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
               </button>
             </div>
           )}

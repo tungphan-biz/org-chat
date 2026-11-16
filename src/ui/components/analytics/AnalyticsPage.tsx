@@ -1,3 +1,4 @@
+import { CircleHelp as LucideCircleHelp, RefreshCw as LucideRefreshCw, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, Line,
@@ -354,7 +355,7 @@ function GuideModal({ activeTab, onClose }: { activeTab: TabId; onClose: () => v
         <div className="sticky top-0 bg-card border-b border-border px-5 py-4 flex items-center justify-between rounded-t-2xl">
           <h3 className="text-base font-bold text-foreground">{guide.title}</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-muted/50">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         <div className="px-5 py-4 space-y-4">
@@ -616,20 +617,13 @@ export default function AnalyticsPage() {
         {/* Help / Guide */}
         <button onClick={() => setShowGuide(true)} title="Hướng dẫn báo cáo"
           className="text-muted-foreground hover:text-blue-400 transition-colors p-1.5 rounded-lg hover:bg-muted/50">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
+          <LucideCircleHelp width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
 
         {/* Refresh */}
         <button onClick={() => setRangeNonce(n => n + 1)} title="Làm mới"
           className="text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-lg hover:bg-muted/50">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
-            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
-          </svg>
+          <LucideRefreshCw width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
 

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, CircleX as LucideCircleX, LoaderCircle as LucideLoaderCircle, Minus as LucideMinus, X as LucideX } from 'lucide-react';
 /**
  * AccountInitPanel.tsx
  *
@@ -70,25 +71,17 @@ function StatusIcon({ status }: { status: InitTaskStatus }) {
     <span className="w-4 h-4 rounded-full border border-input flex-shrink-0 inline-block" />
   );
   if (status === 'running') return (
-    <svg className="animate-spin w-4 h-4 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none">
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke="currentColor" strokeWidth="2.5" />
-    </svg>
+    <LucideLoaderCircle className="animate-spin w-4 h-4 text-blue-400 flex-shrink-0" fill="none" aria-hidden="true" />
   );
   if (status === 'done') return (
-    <svg className="w-4 h-4 text-green-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
+    <LucideCheck className="w-4 h-4 text-green-400 flex-shrink-0" fill="none" strokeWidth="2.5" aria-hidden="true" />
   );
   if (status === 'error') return (
-    <svg className="w-4 h-4 text-red-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" />
-    </svg>
+    <LucideCircleX className="w-4 h-4 text-red-400 flex-shrink-0" fill="none" strokeWidth="2" aria-hidden="true" />
   );
   // skipped
   return (
-    <svg className="w-4 h-4 text-muted-foreground flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
+    <LucideCheck className="w-4 h-4 text-muted-foreground flex-shrink-0" fill="none" strokeWidth="2" aria-hidden="true" />
   );
 }
 
@@ -191,8 +184,8 @@ export default function AccountInitPanel({ accountId, onClose }: Props) {
         title="Mở lại bảng tiến độ"
       >
         {allDone
-          ? <svg className="w-4 h-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>
-          : <svg className="animate-spin w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke="currentColor" strokeWidth="2.5" /></svg>
+          ? <LucideCheck className="w-4 h-4 text-green-400" fill="none" strokeWidth="2.5" aria-hidden="true" />
+          : <LucideLoaderCircle className="animate-spin w-4 h-4 text-blue-400" fill="none" aria-hidden="true" />
         }
         <span className="text-xs text-foreground font-medium">
           {allDone ? 'Khởi tạo xong' : `Đang khởi tạo... ${overallPct}%`}
@@ -210,8 +203,8 @@ export default function AccountInitPanel({ accountId, onClose }: Props) {
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-card/95">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           {allDone
-            ? <svg className="w-4 h-4 text-green-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>
-            : <svg className="animate-spin w-4 h-4 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke="currentColor" strokeWidth="2.5" /></svg>
+            ? <LucideCheck className="w-4 h-4 text-green-400 flex-shrink-0" fill="none" strokeWidth="2.5" aria-hidden="true" />
+            : <LucideLoaderCircle className="animate-spin w-4 h-4 text-blue-400 flex-shrink-0" fill="none" aria-hidden="true" />
           }
           <span className="text-sm font-semibold text-foreground truncate">
             {allDone ? <><CheckIcon className="w-4 h-4 inline" /> Khởi tạo hoàn tất</> : 'Đang khởi tạo tài khoản'}
@@ -220,16 +213,12 @@ export default function AccountInitPanel({ accountId, onClose }: Props) {
         {/* Minimize */}
         <button onClick={() => setMinimized(true)} title="Thu nhỏ"
           className="p-1 rounded text-muted-foreground hover:text-foreground/80 hover:bg-muted transition-colors flex-shrink-0">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
+          <LucideMinus width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         {/* Stop groups + close */}
         <button onClick={() => { abortRef.current.current = true; onClose(); }} title="Dừng và đóng"
           className="p-1 rounded text-muted-foreground hover:text-foreground/80 hover:bg-muted transition-colors flex-shrink-0">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <LucideX width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
 

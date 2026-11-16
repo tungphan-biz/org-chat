@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, RadarChart, Radar,
@@ -373,9 +374,7 @@ export default function EmployeeAnalyticsTab({ sinceTs, untilTs, periodDays, zal
               ))}
             </div>
             <span className="font-medium text-foreground">{filterLabel}</span>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" className="text-muted-foreground ml-0.5">
-              <path d="M1 3l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
-            </svg>
+            <LucideChevronDown width="10" height="10" className="text-muted-foreground ml-0.5" aria-hidden="true" />
           </button>
 
           {filterOpen && (
@@ -399,9 +398,7 @@ export default function EmployeeAnalyticsTab({ sinceTs, untilTs, periodDays, zal
                       {/* Checkbox */}
                       <div className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border ${selectedIds.has(emp.employee_id) ? 'bg-blue-600 border-blue-600' : 'border-border-strong bg-transparent'}`}>
                         {selectedIds.has(emp.employee_id) && (
-                          <svg width="9" height="9" viewBox="0 0 10 10" fill="white">
-                            <path d="M1.5 5.5l2.5 2.5 5-5" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
+                          <LucideCheck width="9" height="9" fill="white" aria-hidden="true" />
                         )}
                       </div>
                       {/* Avatar */}

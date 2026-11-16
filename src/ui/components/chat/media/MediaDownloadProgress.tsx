@@ -1,3 +1,4 @@
+import { Download as LucideDownload } from 'lucide-react';
 /**
  * Video đang tải về máy (như Telegram): vòng tiến độ ở giữa + "2.1 / 5.0 MB" ở góc trên trái; chưa có số liệu (đang chờ
  * lượt tải) → vòng xoay. Đặt trong khung video `relative` chưa có file (Telegram / Zalo / Facebook) — trong lúc này bấm
@@ -20,10 +21,7 @@ export function DownloadProgressRing({fraction}: { fraction: number | null }) {
                         strokeDasharray={`${arc} ${RING_LENGTH}`} transform="rotate(-90 24 24)"
                         style={{transition: fraction === null ? undefined : 'stroke-dasharray 0.25s linear'}}/>
             </svg>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
-                 strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 5v12"/><polyline points="7 12 12 17 17 12"/>
-            </svg>
+            <LucideDownload width="20" height="20" fill="none" strokeWidth="2.4" aria-hidden />
         </div>
     );
 }

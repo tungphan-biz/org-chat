@@ -1,3 +1,4 @@
+import { Ban as LucideBan, Braces as LucideBraces, Brackets as LucideBrackets, Cpu as LucideCpu, GitBranch as LucideGitBranch, LogOut as LucideLogOut, MessageSquareMore as LucideMessageSquareMore, Mic as LucideMic, MousePointerClick as LucideMousePointerClick, Table2 as LucideTable2, UserRoundMinus as LucideUserRoundMinus, UserRoundX as LucideUserRoundX, Video as LucideVideo, Workflow as LucideWorkflow } from 'lucide-react';
 /**
  * Visual identity of workflow nodes: family (colour + eyebrow label), icon and channel.
  * Shared by the canvas nodes, the node palette and the node settings panel so a node
@@ -27,46 +28,46 @@ const svgProps = {
 };
 
 const BranchIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><circle cx="6" cy="5" r="2.2" /><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="7" r="2.2" /><path d="M6 7.2v9.6" /><path d="M18 9.2c0 4.3-6 3.8-11.2 7.6" /></svg>
+  <LucideGitBranch {...svgProps} className={className} aria-hidden="true" />
 );
 const SplitIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M12 3v6" /><path d="M12 9 5 16v5" /><path d="M12 9v12" /><path d="m12 9 7 7v5" /></svg>
+  <LucideWorkflow {...svgProps} className={className} aria-hidden="true" />
 );
 const StopIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z" /><path d="M9 9h6v6H9z" /></svg>
+  <LucideCpu {...svgProps} className={className} aria-hidden="true" />
 );
 const BracesIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1" /><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1" /></svg>
+  <LucideBraces {...svgProps} className={className} aria-hidden="true" />
 );
 const VariableIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2" /><path d="M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2" /><path d="m9 9 6 6" /><path d="m15 9-6 6" /></svg>
+  <LucideBrackets {...svgProps} className={className} aria-hidden="true" />
 );
 const TableIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /></svg>
+  <LucideTable2 {...svgProps} className={className} aria-hidden="true" />
 );
 const VideoIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3.5v11L16 14" /></svg>
+  <LucideVideo {...svgProps} className={className} aria-hidden="true" />
 );
 const MicIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v4" /></svg>
+  <LucideMic {...svgProps} className={className} aria-hidden="true" />
 );
 const TypingIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 10h.01" /><path d="M12 10h.01" /><path d="M16 10h.01" /></svg>
+  <LucideMessageSquareMore {...svgProps} className={className} aria-hidden="true" />
 );
 const UserMinusIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 11h-6" /></svg>
+  <LucideUserRoundMinus {...svgProps} className={className} aria-hidden="true" />
 );
 const UserXIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m17 8 5 5" /><path d="m22 8-5 5" /></svg>
+  <LucideUserRoundX {...svgProps} className={className} aria-hidden="true" />
 );
 const BanIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></svg>
+  <LucideBan {...svgProps} className={className} aria-hidden="true" />
 );
 const LogOutIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+  <LucideLogOut {...svgProps} className={className} aria-hidden="true" />
 );
 const PointerIcon: IconComponent = ({ className }) => (
-  <svg {...svgProps} className={className}><path d="m9 9 5 12 1.8-5.2L21 14z" /><path d="M7.2 2.2 8 5.1" /><path d="m5.1 8-2.9-.8" /><path d="M14 4.1 12 6" /><path d="m6 12-1.9 2" /></svg>
+  <LucideMousePointerClick {...svgProps} className={className} aria-hidden="true" />
 );
 
 // ─── Families ────────────────────────────────────────────────────────────────

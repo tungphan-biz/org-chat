@@ -1,3 +1,4 @@
+import { LoaderCircle as LucideLoaderCircle, Send as LucideSend } from 'lucide-react';
 import React, { useState } from 'react';
 
 interface AddFriendModalProps {
@@ -74,16 +75,12 @@ export default function AddFriendModal({ displayName, avatar, sending, onConfirm
           >
             {sending ? (
               <>
-                <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                </svg>
+                <LucideLoaderCircle className="animate-spin" width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Đang gửi...
               </>
             ) : (
               <>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
+                <LucideSend width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Gửi lời mời
               </>
             )}

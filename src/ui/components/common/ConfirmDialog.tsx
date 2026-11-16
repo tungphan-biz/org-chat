@@ -1,3 +1,4 @@
+import { Info as LucideInfo, Trash2 as LucideTrash2, TriangleAlert as LucideTriangleAlert } from 'lucide-react';
 /**
  * ConfirmDialog - Beautiful confirm dialog, replacement for window.confirm()
  *
@@ -54,26 +55,17 @@ export function ConfirmDialog({
   const iconMap: Record<ConfirmVariant, React.ReactNode> = {
     danger: (
       <div className="w-12 h-12 rounded-full bg-red-500/15 flex items-center justify-center flex-shrink-0">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-400">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-          <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-        </svg>
+        <LucideTrash2 width="24" height="24" fill="none" strokeWidth="2" className="text-red-400" aria-hidden="true" />
       </div>
     ),
     warning: (
       <div className="w-12 h-12 rounded-full bg-yellow-500/15 flex items-center justify-center flex-shrink-0">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-yellow-400">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
+        <LucideTriangleAlert width="24" height="24" fill="none" strokeWidth="2" className="text-yellow-400" aria-hidden="true" />
       </div>
     ),
     info: (
       <div className="w-12 h-12 rounded-full bg-blue-500/15 flex items-center justify-center flex-shrink-0">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-400">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
+        <LucideInfo width="24" height="24" fill="none" strokeWidth="2" className="text-blue-400" aria-hidden="true" />
       </div>
     ),
   };

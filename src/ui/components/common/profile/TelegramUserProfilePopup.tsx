@@ -1,3 +1,4 @@
+import { X as LucideX } from 'lucide-react';
 import React from 'react';
 import { useChatStore } from '@/store/chat/chatStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -95,9 +96,7 @@ export function TelegramUserProfilePopup({
       >
         <div className="h-16 bg-gradient-to-br from-sky-600 to-blue-800" />
         <button onClick={onClose} className="absolute right-2 top-2 rounded-full bg-black/35 p-1.5 text-white-important hover:bg-black/55" title="Đóng">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <LucideX width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
         </button>
         <div className="relative px-4 pb-4">
           <div className="absolute -top-9 left-4">

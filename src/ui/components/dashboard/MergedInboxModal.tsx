@@ -1,3 +1,4 @@
+import { Info as LucideInfo, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useState } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -44,21 +45,14 @@ export default function MergedInboxModal({ onClose }: Props) {
         <div className="px-6 pt-5 pb-4 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-600/40 flex items-center justify-center">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 00-3-3.87"/>
-                <path d="M16 3.13a4 4 0 010 7.75"/>
-              </svg>
+              <LucideUsers width="20" height="20" fill="none" stroke="#60a5fa" strokeWidth="2" aria-hidden="true" />
             </div>
             <div>
               <h2 className="text-base font-semibold text-foreground">Chế độ Gộp tài khoản</h2>
               <p className="text-xs text-muted-foreground mt-0.5">Xem tất cả hội thoại từ nhiều tài khoản trong 1 nơi</p>
             </div>
             <button onClick={onClose} className="ml-auto text-muted-foreground hover:text-foreground/80 transition-colors">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="18" height="18" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -120,11 +114,7 @@ export default function MergedInboxModal({ onClose }: Props) {
 
           {selected.length < 2 && (
             <p className="text-xs text-yellow-500 mt-2 flex items-center gap-1">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
-                <line x1="12" y1="16" x2="12.01" y2="16"/>
-              </svg>
+              <LucideInfo width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               Chọn ít nhất 2 tài khoản để gộp
             </p>
           )}
@@ -143,12 +133,7 @@ export default function MergedInboxModal({ onClose }: Props) {
             disabled={selected.length < 2}
             className="flex-1 px-4 py-2.5 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-medium flex items-center justify-center gap-2"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 00-3-3.87"/>
-              <path d="M16 3.13a4 4 0 010 7.75"/>
-            </svg>
+            <LucideUsers width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             Vào chế độ gộp ({selected.length})
           </button>
         </div>

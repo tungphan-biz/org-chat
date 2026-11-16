@@ -1,3 +1,4 @@
+import { ExternalLink as LucideExternalLink, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Users as LucideUsers } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   getSharedGroups,
@@ -9,22 +10,15 @@ import {
 // ─── Icons ──────────────────────────────────────────────────────────────────
 
 const SpinIcon = (
-  <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-  </svg>
+  <LucideLoaderCircle className="animate-spin" width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const SearchIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-  </svg>
+  <LucideSearch width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
 );
 
 const ExternalLinkIcon = (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-    <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-  </svg>
+  <LucideExternalLink width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -125,11 +119,7 @@ export default function SharedGroupsSection({ activeAccountId, onJoinGroup }: Sh
         {groups.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-full px-5 py-8 text-center">
             <div className="w-12 h-12 rounded-full bg-card flex items-center justify-center mb-3 opacity-70">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
+              <LucideUsers width="22" height="22" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
             </div>
             <p className="text-sm text-foreground/80 font-medium mb-1">Chưa có nhóm nào</p>
             <p className="text-xs text-muted-foreground">Các nhóm được chia sẻ sẽ hiển thị ở đây</p>

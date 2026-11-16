@@ -1,3 +1,4 @@
+import { RefreshCw as LucideRefreshCw, Search as LucideSearch } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -270,10 +271,7 @@ export default function CRMRequestsTab() {
         {/* Toolbar: search + count + refresh */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="13" height="13" fill="none" strokeWidth="2" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <input type="text" value={requestSearch} onChange={e => setRequestSearch(e.target.value)}
               placeholder="Tên, SĐT, UID..."
               className="w-full bg-muted border border-input rounded-full pl-7 pr-3 py-1.5 text-xs text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500" />
@@ -284,10 +282,7 @@ export default function CRMRequestsTab() {
           <button onClick={refreshRequestsFromApi} disabled={requestsRefreshing}
             title="Cập nhật từ Zalo"
             className="w-7 h-7 rounded-full flex items-center justify-center text-blue-400 hover:text-blue-300 hover:bg-muted disabled:opacity-40 transition-colors flex-shrink-0">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-              className={requestsRefreshing ? 'animate-spin' : ''}>
-              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
+            <LucideRefreshCw width="13" height="13" fill="none" strokeWidth="2.5" className={requestsRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Ban as LucideBan, CircleCheck as LucideCircleCheck, Copy as LucideCopy, LoaderCircle as LucideLoaderCircle, MessageSquare as LucideMessageSquare, X as LucideX } from 'lucide-react';
 /**
  * FBUserProfilePopup - Popup thông tin người dùng Facebook
  * Thiết kế riêng, khác biệt với Zalo UserProfilePopup.
@@ -113,9 +114,7 @@ export function FBUserProfilePopup({ userId, anchorX, anchorY, contacts, activeA
         <div className="relative h-24 bg-gradient-to-r from-[#1877F2] via-[#2565d3] to-[#42b72a] flex-shrink-0">
           <button onClick={onClose}
             className="absolute top-2.5 right-2.5 w-7 h-7 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center text-white transition-colors z-10">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -154,15 +153,13 @@ export function FBUserProfilePopup({ userId, anchorX, anchorY, contacts, activeA
               <button onClick={() => { navigator.clipboard.writeText(userId); showNotification('Đã sao chép ID', 'success'); }}
                 className="text-muted-foreground hover:text-[#1877F2] transition-colors"
                 title="Sao chép ID">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                </svg>
+                <LucideCopy width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             </div>
             {/* Friend status badge */}
             {userInfo?.is_friend === 1 && (
               <div className="inline-flex items-center gap-1 mt-1.5 bg-blue-50 text-[#1877F2] text-[11px] font-medium px-2.5 py-0.5 rounded-full">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <LucideCircleCheck width="10" height="10" aria-hidden="true" />
                 Bạn bè
               </div>
             )}
@@ -176,9 +173,7 @@ export function FBUserProfilePopup({ userId, anchorX, anchorY, contacts, activeA
           <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Hành động</p>
           <button onClick={handleOpenChat}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-sm font-medium transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
+            <LucideMessageSquare width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             Nhắn tin
           </button>
           <button onClick={handleOpenFBProfile}
@@ -193,9 +188,7 @@ export function FBUserProfilePopup({ userId, anchorX, anchorY, contacts, activeA
               <div className="h-px bg-gray-100" />
               <button onClick={() => setConfirmBlock(true)}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-red-50 text-red-500 text-sm font-medium transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-                </svg>
+                <LucideBan width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
                 {isBlocked ? 'Bỏ chặn người dùng' : 'Chặn người dùng'}
               </button>
             </>
@@ -223,7 +216,7 @@ export function FBUserProfilePopup({ userId, anchorX, anchorY, contacts, activeA
               <button onClick={handleToggleBlock} disabled={blocking}
                 className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm py-2 rounded-xl font-medium transition-colors flex items-center justify-center gap-1">
                 {blocking ? (
-                  <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Đang xử lý...</>
+                  <><LucideLoaderCircle className="animate-spin" width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" /> Đang xử lý...</>
                 ) : (isBlocked ? 'Bỏ chặn' : 'Chặn')}
               </button>
             </div>

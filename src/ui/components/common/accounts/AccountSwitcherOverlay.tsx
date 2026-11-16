@@ -1,3 +1,4 @@
+import { Users as LucideUsers } from 'lucide-react';
 import React from 'react';
 import { useAppStore } from '@/store/app/appStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -52,12 +53,7 @@ export default function AccountSwitcherOverlay() {
         >
           {/* All-accounts icon */}
           <div className="w-14 h-14 rounded-full flex items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
+            <LucideUsers width="22" height="22" fill="none" stroke="white" strokeWidth="2" aria-hidden="true" />
           </div>
 
           {/* Title */}

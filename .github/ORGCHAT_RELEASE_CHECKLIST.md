@@ -46,6 +46,22 @@ git submodule update --init --recursive
 - [ ] Kiểm tra ký mã và notarization/đóng gói macOS; **không mở khóa các bước publish bị chặn khi chưa có rà soát bảo mật riêng**.
 - [ ] Lập bản sao lưu database và trạng thái E2EE bảo mật trên chính máy vận hành; diễn tập khôi phục, không đưa vào Git.
 
+## Rà soát đóng gói macOS (QA, chưa phát hành)
+
+- Electron Builder chỉ được đóng **hai** binary Go đúng hệ điều hành: `fbchat-bridge-e2ee` và `fbchat-login-bridge` trên macOS/Linux; hai tên tương ứng `.exe` trên Windows. Không đóng gói các file `before-*`, `*.next`, `*-candidate`, backup hoặc dữ liệu Keychain/SQLite. Có kiểm thử `scripts/org-chat/bridge-packaging.test.mjs` dùng trực tiếp FileMatcher của electron-builder.
+- Khi kiểm tra trên máy Mac, có thể build **bản QA chưa ký chính thức** bằng `electron-builder --mac --arm64 --dir --publish never`, tắt tự tìm chứng chỉ khi không thử signing. Chỉ sử dụng trong thư mục kiểm thử riêng, không chạy song song với bản Org-Chat đang vận hành và không đưa cho khách hàng.
+- Ngày 14/11/2026, bản QA ARM64 đóng gói thành công, có đúng hai Go binary, bản E2EE vẫn dùng `go.mau.fi/libsignal v0.2.3`. Chữ ký ad-hoc vượt qua kiểm tra cấu trúc `codesign --verify`, nhưng Gatekeeper **từ chối** (`spctl --assess`) vì chưa phải bản ký Developer ID và notarized. Đó là kết quả dự kiến của QA unsigned, **không phải bản phát hành**.
+
+### Điều kiện để ký và notarize bản chính thức
+
+- [ ] Rà soát `build.mac.hardenedRuntime` (hiện đang `false`) và bật Hardened Runtime trong cấu hình **release** trước khi ký; kiểm thử hoạt động thực tế của Electron và native modules sau khi bật. Không thêm `allow-unsigned-executable-memory` hoặc `disable-library-validation` nếu không có bằng chứng bắt buộc.
+- [ ] Dùng chứng chỉ **Developer ID Application** hợp lệ, không phải Apple Development/ad-hoc. Máy thử có chứng chỉ thuộc hai nhóm này, nhưng bản QA chưa dùng Developer ID.
+- [ ] Cấu hình xác thực Apple Notary bằng keychain profile hoặc bí mật CI được quản lý an toàn; không ghi vào mã nguồn hay log. Trong môi trường shell kiểm tra ngày 14/11/2026, không có các biến `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` hoặc `APPLE_API_*`.
+- [ ] Xác minh tất cả executable ký hợp lệ, timestamp, Hardened Runtime và entitlement tối thiểu; hoàn thành notarization, staple ticket, và kiểm tra Gatekeeper bằng `spctl` trước khi phát hành.
+- [ ] Chỉ sau khi các bước trên đạt và có nghiệm thu đa tài khoản mới xem xét mở workflow publish đang khóa. Không tạo tag `v*` để kích hoạt build tự động ngoài ý muốn.
+
+Tài liệu tham khảo: [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), [electron-builder v26 macOS signing](https://www.electron.build/v26/docs/mac/).
+
 ## Chiến lược Git và rollback
 
 Chỉ push tới `origin` của Org-Chat; không push remote `upstream` trỏ đến `babyvibe/deplao-builder`.

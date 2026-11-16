@@ -1,3 +1,4 @@
+import { Archive as LucideArchive, CircleAlert as LucideCircleAlert, Clock as LucideClock, Copy as LucideCopy, Ellipsis as LucideEllipsis, LayoutGrid as LucideLayoutGrid, Play as LucidePlay, Plus as LucidePlus, RefreshCw as LucideRefreshCw, Square as LucideSquare, SquarePen as LucideSquarePen, Trash2 as LucideTrash2, TriangleAlert as LucideTriangleAlert, X as LucideX } from 'lucide-react';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import ipc from '@/lib/ipc';
 import { SCAN_CONFIGS, type ScanType } from '../../../../services/facebook/scan/FacebookScanTypes';
@@ -768,10 +769,7 @@ export default function ScanPanel({ accountId }: Props) {
       {/* ⚠️ Warning: tài khoản phụ */}
       {showWarning && (
         <div className="flex-shrink-0 flex items-start gap-2.5 px-4 py-2.5 bg-red-100 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800/30">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-500 flex-shrink-0 mt-0.5">
-            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
+          <LucideTriangleAlert width="15" height="15" fill="none" strokeWidth="2" className="text-red-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="flex-1 text-[12px] text-red-700 dark:text-red-300 leading-relaxed">
             Quét dữ liệu nên dùng <strong className="text-red-800 dark:text-red-200">tài khoản phụ</strong> - chức năng có thể bị phát hiện bởi Facebook. Tài khoản chính sẽ gặp rủi ro: dễ bị đăng xuất, checkpoint, mất ổn định.
           </p>
@@ -783,9 +781,7 @@ export default function ScanPanel({ accountId }: Props) {
             className="flex-shrink-0 p-0.5 rounded hover:bg-red-200 dark:hover:bg-red-800/40 text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors"
             title="Đóng, không hiển thị lại"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -832,9 +828,7 @@ export default function ScanPanel({ accountId }: Props) {
                         className="p-0.5 rounded hover:bg-accent/40 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground/80"
                         title="Tuỳ chọn"
                       >
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                          <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
-                        </svg>
+                        <LucideEllipsis width="11" height="11" aria-hidden="true" />
                       </button>
                       {openMenuTabId === tab.id && (
                         <>
@@ -848,7 +842,7 @@ export default function ScanPanel({ accountId }: Props) {
                               onClick={(e) => { e.stopPropagation(); setOpenMenuTabId(null); startRename(tab.id, tab.label); }}
                               className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted/60 hover:text-foreground transition-colors"
                             >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                              <LucideSquarePen width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                               Đổi tên
                             </button>
                             <div className="border-t border-border/50 my-0.5" />
@@ -856,14 +850,14 @@ export default function ScanPanel({ accountId }: Props) {
                               onClick={(e) => { e.stopPropagation(); setOpenMenuTabId(null); archiveTab(tab.id); }}
                               className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted/60 hover:text-foreground transition-colors"
                             >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 8v13H3V8M1 3h22v5H1z"/></svg>
+                              <LucideArchive width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                               Lưu trữ
                             </button>
                             <button
                               onClick={(e) => { e.stopPropagation(); setOpenMenuTabId(null); permanentlyDeleteTab(tab.id); }}
                               className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
                             >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                              <LucideTrash2 width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                               Xoá tab
                             </button>
                           </div>
@@ -882,9 +876,7 @@ export default function ScanPanel({ accountId }: Props) {
                         onClick={(e) => { e.stopPropagation(); setShowOverflowTabs(v => !v); }}
                         className="flex items-center gap-1 px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground/80 hover:bg-card/40 border-b-2 border-transparent"
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
-                        </svg>
+                        <LucideEllipsis width="14" height="14" aria-hidden="true" />
                         <span className="text-[10px] text-muted-foreground">+{tabs.length - MAX_VISIBLE}</span>
                       </button>
                       {showOverflowTabs && (
@@ -928,13 +920,13 @@ export default function ScanPanel({ accountId }: Props) {
                 <button onClick={() => setShowArchive(v => !v)}
                   className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 8v13H3V8M1 3h22v5H1z"/></svg>
+                  <LucideArchive width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                   {archivedTabs.length > 0 && (<span className="text-[10px] bg-amber-600/30 text-amber-300 rounded-full px-1.5 py-0.5 leading-none">{archivedTabs.length}</span>)}
                 </button>
                 <button onClick={() => setShowHistory(true)}
                   className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-card transition-colors" title="Lịch sử quét"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <LucideClock width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                 </button>
               </div>
               {showArchive && (
@@ -945,9 +937,7 @@ export default function ScanPanel({ accountId }: Props) {
                       <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Đã lưu trữ</span>
                       <span className="text-[10px] text-muted-foreground">({archivedTabs.length})</span>
                       <button onClick={loadArchivedTabs} className="p-0.5 hover:text-foreground ml-auto" title="Làm mới">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M21 2v6h-6M3 12a9 9 0 0115.36-6.36L21 8M3 22v-6h6M21 12a9 9 0 01-15.36 6.36L3 16"/>
-                        </svg>
+                        <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                       </button>
                     </div>
                     <div className="px-3 pb-2 flex-shrink-0">
@@ -992,9 +982,7 @@ export default function ScanPanel({ accountId }: Props) {
                 onClick={() => setShowNewTabMenu(v => !v)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white-important hover:bg-emerald-500 transition-colors shadow-sm"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
+                <LucidePlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Tab mới</span>
               </button>
               {showNewTabMenu && (
@@ -1227,9 +1215,7 @@ function ActiveTabContent({
                   : 'bg-muted/50 text-muted-foreground hover:text-foreground border border-transparent hover:border-input/30'
               }`}
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
-              </svg>
+              <LucideLayoutGrid width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
               {batchMode ? 'Batch' : 'Đơn'}
             </button>
           )}
@@ -1269,22 +1255,20 @@ function ActiveTabContent({
           {tab.scanning ? (
             <button onClick={onStop}
               className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-500 transition-colors shadow-sm">
-              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+              <LucideSquare className="w-3 h-3" aria-hidden="true" />
               Dừng quét
             </button>
           ) : (
             <button onClick={onStart} disabled={!accountId}
               className="flex items-center gap-1.5 px-5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-blue-500 text-white-important hover:from-blue-500 hover:to-blue-400 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <LucidePlay width="13" height="13" aria-hidden="true" />
               Bắt đầu quét
             </button>
           )}
 
           <button onClick={onDuplicate}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground/80 hover:bg-muted/60 transition-colors" title="Nhân bản tab">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-            </svg>
+            <LucideCopy width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -1338,9 +1322,7 @@ function ActiveTabContent({
             {/* Error */}
             {tab.error && (
               <div className="flex items-start gap-1.5 text-xs text-red-400 bg-red-500/5 rounded-lg px-3 py-1.5">
-                <svg className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+                <LucideCircleAlert className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" aria-hidden="true" />
                 <span className="leading-relaxed">{tab.error}</span>
               </div>
             )}

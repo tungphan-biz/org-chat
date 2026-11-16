@@ -1,3 +1,4 @@
+import { ChevronRight as LucideChevronRight, Eye as LucideEye, MessageCircle as LucideMessageCircle } from 'lucide-react';
 /**
  * Các phần của bài đăng kênh Telegram vẽ như Telegram: cảm xúc nằm TRONG khung bài, chân bài (người đăng · 👁 lượt xem ·
  * đã sửa · giờ), thanh bình luận (ảnh người bình luận gần đây + "N bình luận" / "Để lại bình luận" + ›).
@@ -55,10 +56,7 @@ export function TelegramPostFooter({ postAuthor, views, edited, timestamp }: {
       {postAuthor && <span className="min-w-0 truncate">{postAuthor}</span>}
       {views > 0 && (
         <span className="inline-flex shrink-0 items-center gap-0.5" title={`${views.toLocaleString('vi-VN')} lượt xem`}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <LucideEye width="13" height="13" fill="none" strokeWidth="2" aria-hidden />
           {formatTelegramPostCount(views)}
         </span>
       )}
@@ -101,17 +99,13 @@ export function TelegramPostCommentsBar({ count, repliers, peers, isSent, unread
           })}
         </span>
       ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
-          <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" />
-        </svg>
+        <LucideMessageCircle width="18" height="18" fill="none" strokeWidth="2" className="shrink-0" aria-hidden />
       )}
       <span className="min-w-0 flex-1 truncate">
         {count > 0 ? `${formatTelegramPostCount(count)} bình luận` : 'Để lại bình luận'}
       </span>
       {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" title="Có bình luận mới" aria-label="Có bình luận mới" />}
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 opacity-70" aria-hidden>
-        <polyline points="9 6 15 12 9 18" />
-      </svg>
+      <LucideChevronRight width="16" height="16" fill="none" strokeWidth="2.2" className="shrink-0 opacity-70" aria-hidden />
     </button>
   );
 }

@@ -38,6 +38,7 @@
     "jsonwebtoken": "^9.0.3",
     "localtunnel": "^2.0.2",
     "lottie-web": "^5.13.0",
+    "lucide-react": "^1.73.0",
     "mqtt": "^5.15.1",
     "node-cron": "^4.2.1",
     "node-fetch": "^2.7.0",
@@ -108,13 +109,6 @@
     "publish": [],
     "extraResources": [
       {
-        "from": "src/bridge-e2ee/build/",
-        "to": ".",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
         "from": "node_modules/@ngrok/ngrok/",
         "to": "node_modules/@ngrok/ngrok/",
         "filter": [
@@ -146,6 +140,16 @@
     ],
     "afterPack": "./scripts/after-pack.js",
     "win": {
+      "extraResources": [
+        {
+          "from": "src/bridge-e2ee/build/",
+          "to": ".",
+          "filter": [
+            "fbchat-bridge-e2ee.exe",
+            "fbchat-login-bridge.exe"
+          ]
+        }
+      ],
       "target": [
         {
           "target": "nsis",
@@ -178,6 +182,16 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
+      "extraResources": [
+        {
+          "from": "src/bridge-e2ee/build/",
+          "to": ".",
+          "filter": [
+            "fbchat-bridge-e2ee",
+            "fbchat-login-bridge"
+          ]
+        }
+      ],
       "target": [
         {
           "target": "dmg",
@@ -203,6 +217,16 @@
       "title": "Org-Chat"
     },
     "linux": {
+      "extraResources": [
+        {
+          "from": "src/bridge-e2ee/build/",
+          "to": ".",
+          "filter": [
+            "fbchat-bridge-e2ee",
+            "fbchat-login-bridge"
+          ]
+        }
+      ],
       "target": [
         "AppImage",
         "deb"

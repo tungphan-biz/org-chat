@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, Copy as LucideCopy, Download as LucideDownload, ExternalLink as LucideExternalLink, Folder as LucideFolder, Minus as LucideMinus, Plus as LucidePlus, X as LucideX } from 'lucide-react';
 import React, { useEffect, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import ipc from '@/lib/ipc';
@@ -418,7 +419,7 @@ export default function MediaViewer({
             <button onClick={() => transformRef.current?.zoomOut(0.5, 200)}
               title="Thu nhỏ (-)" disabled={zoomLevel <= 0.25}
               className="w-8 h-8 rounded-lg bg-foreground/10 hover:bg-foreground/20 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors disabled:opacity-30">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucideMinus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
             {/* Zoom level */}
             <button onClick={() => transformRef.current?.resetTransform(200)}
@@ -430,31 +431,31 @@ export default function MediaViewer({
             <button onClick={() => transformRef.current?.zoomIn(0.5, 200)}
               title="Phóng to (+)" disabled={zoomLevel >= 6}
               className="w-8 h-8 rounded-lg bg-foreground/10 hover:bg-foreground/20 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors disabled:opacity-30">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
             <div className="w-px h-5 bg-foreground/20 mx-1" />
             {/* Copy image (straight to the clipboard) */}
             <button onClick={handleCopyImage} title="Copy hình ảnh"
               className="w-8 h-8 rounded-lg bg-foreground/10 hover:bg-foreground/20 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <LucideCopy width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
             {/* Open external */}
             <button onClick={() => { void openExternally(viewSrc); }} title="Mở trong trình duyệt"
               className="w-8 h-8 rounded-lg bg-foreground/10 hover:bg-foreground/20 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <LucideExternalLink width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
             {/* Save */}
             <button onClick={handleSave} disabled={saving} title="Lưu ảnh"
               className="w-8 h-8 rounded-lg bg-foreground/10 hover:bg-foreground/20 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors disabled:opacity-40">
               {saving
                 ? <Spinner size={3} />
-                : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                : <LucideDownload width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               }
             </button>
             {/* Close */}
             <button onClick={onClose} title="Đóng (Esc)"
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-red-600/70 flex items-center justify-center text-white/80 hover:text-white transition-colors">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg>
+              <LucideX width="12" height="12" fill="none" strokeWidth="1.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -466,7 +467,7 @@ export default function MediaViewer({
             title="Ảnh cũ hơn (←)">
             {pendingStep?.dir === -1 && loadingOlder
               ? <Spinner size={4} />
-              : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>}
+              : <LucideChevronLeft width="18" height="18" fill="none" strokeWidth="2.5" aria-hidden="true" />}
           </button>
         )}
         {canNext && (
@@ -475,7 +476,7 @@ export default function MediaViewer({
             title="Ảnh mới hơn (→)">
             {pendingStep?.dir === 1 && loadingNewer
               ? <Spinner size={4} />
-              : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>}
+              : <LucideChevronRight width="18" height="18" fill="none" strokeWidth="2.5" aria-hidden="true" />}
           </button>
         )}
 
@@ -620,19 +621,14 @@ export default function MediaViewer({
             >
               <ViewerMenuItem
                 icon={
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2"/>
-                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                  </svg>
+                  <LucideCopy width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 }
                 label="Copy hình ảnh"
                 onClick={handleCopyImage}
               />
               <ViewerMenuItem
                 icon={
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-                  </svg>
+                  <LucideFolder width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 }
                 label="Mở trong thư mục"
                 onClick={handleShowInFolder}

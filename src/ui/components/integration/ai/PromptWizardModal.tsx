@@ -1,3 +1,4 @@
+import { Send as LucideSend } from 'lucide-react';
 /**
  * PromptWizardModal.tsx
  * Wizard popup sinh prompt AI cho hệ thống trợ lý - step-by-step hoặc nhanh.
@@ -954,7 +955,7 @@ Viết tự nhiên, cụ thể, dùng emoji, có thể copy dùng ngay. Không d
                       className="flex-1 bg-muted border border-input rounded-lg px-3 py-1.5 text-[10px] text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500"/>
                     <button onClick={handleChatRefineSend} disabled={chatRefineLoading || !chatRefineInput.trim()}
                       className="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 flex items-center justify-center text-white transition-colors flex-shrink-0">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                      <LucideSend width="12" height="12" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

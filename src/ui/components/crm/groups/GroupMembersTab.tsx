@@ -1,3 +1,4 @@
+import { Activity as LucideActivity, Check as LucideCheck, CircleCheck as LucideCircleCheck, Clock as LucideClock, Download as LucideDownload, Eye as LucideEye, Link as LucideLink, LoaderCircle as LucideLoaderCircle, Plus as LucidePlus, RefreshCw as LucideRefreshCw, Search as LucideSearch, Share2 as LucideShare2, SquareCheck as LucideSquareCheck, User as LucideUser, UserRoundPlus as LucideUserRoundPlus, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import DataAccessor, { isReadFailure } from '@/lib/data/DataAccessor';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
@@ -77,21 +78,14 @@ function EmptyState({ icon, title, desc }: { icon: React.ReactNode; title: strin
 }
 
 const GroupIcon = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-  </svg>
+  <LucideUsers width="22" height="22" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
 );
 
 const RefreshIcon = (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.97"/>
-  </svg>
+  <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 const SpinIcon = (
-  <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-  </svg>
+  <LucideLoaderCircle className="animate-spin" width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 /** Channels are broadcast/news feeds, not CRM groups with a member list. */
@@ -926,9 +920,7 @@ function ZaloGroupMembersTab() {
             ${activeTab === 'scan'
               ? 'text-purple-400 border-b-2 border-purple-400'
               : 'text-muted-foreground hover:text-foreground'}`}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <LucideSearch width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           Quét thành viên
           {!scanTabSeen && (
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
@@ -954,10 +946,10 @@ function ZaloGroupMembersTab() {
             {/* Feature cards */}
             <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-400"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>, title: 'Nhóm ẩn thành viên', desc: 'Bạn đã tham gia nhưng admin ẩn danh sách - quét vẫn lấy được hết' },
-                { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-400"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>, title: 'Nhóm chờ duyệt', desc: 'Chưa được duyệt vào nhóm vẫn quét được thành viên - không cần chờ admin phê duyệt' },
-                { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>, title: 'Nhanh chóng', desc: '1000+ thành viên chỉ trong vài giây' },
-                { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-yellow-400"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>, title: 'Kết quả chi tiết', desc: 'Tên, ảnh đại diện, UID - thêm vào chiến dịch kết bạn, nhắn tin, mời vào nhóm ngay' },
+                { icon: <LucideEye width="18" height="18" fill="none" strokeWidth="2" className="text-purple-400" aria-hidden="true" />, title: 'Nhóm ẩn thành viên', desc: 'Bạn đã tham gia nhưng admin ẩn danh sách - quét vẫn lấy được hết' },
+                { icon: <LucideClock width="18" height="18" fill="none" strokeWidth="2" className="text-blue-400" aria-hidden="true" />, title: 'Nhóm chờ duyệt', desc: 'Chưa được duyệt vào nhóm vẫn quét được thành viên - không cần chờ admin phê duyệt' },
+                { icon: <LucideCircleCheck width="18" height="18" fill="none" strokeWidth="2" className="text-green-400" aria-hidden="true" />, title: 'Nhanh chóng', desc: '1000+ thành viên chỉ trong vài giây' },
+                { icon: <LucideActivity width="18" height="18" fill="none" strokeWidth="2" className="text-yellow-400" aria-hidden="true" />, title: 'Kết quả chi tiết', desc: 'Tên, ảnh đại diện, UID - thêm vào chiến dịch kết bạn, nhắn tin, mời vào nhóm ngay' },
               ].map((f, i) => (
                 <div key={i} className="bg-card border border-border rounded-xl p-3.5 flex gap-3">
                   <div className="w-9 h-9 rounded-lg bg-muted/50 flex items-center justify-center flex-shrink-0">{f.icon}</div>
@@ -985,7 +977,7 @@ function ZaloGroupMembersTab() {
                   onClick={handleJoinFromScanTab}
                   disabled={scanJoinLoading || !scanLinkInput.trim()}
                   className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 flex-shrink-0">
-                  {scanJoinLoading ? <>{SpinIcon} Đang join...</> : <><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Tham gia</>}
+                  {scanJoinLoading ? <>{SpinIcon} Đang join...</> : <><LucideUserRoundPlus width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" /> Tham gia</>}
                 </button>
                 <button
                   onClick={handleScanTab}
@@ -995,9 +987,7 @@ function ZaloGroupMembersTab() {
                     <>{SpinIcon} Đang quét...</>
                   ) : (
                     <>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                      </svg>
+                      <LucideSearch width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                       Quét
                     </>
                   )}
@@ -1022,10 +1012,7 @@ function ZaloGroupMembersTab() {
                   }}
                   disabled={!scanLinkInput.trim()}
                   className="px-4 py-2.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 flex-shrink-0">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                  </svg>
+                  <LucideShare2 width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                   Chia sẻ
                 </button>
               </div>
@@ -1053,9 +1040,7 @@ function ZaloGroupMembersTab() {
                 </div>
                 <button onClick={() => setResolvedGroupInfo(null)}
                   className="text-subtle-foreground hover:text-foreground/80 transition-colors p-1">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
+                  <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -1108,10 +1093,7 @@ function ZaloGroupMembersTab() {
                       setShowShareModal(true);
                     }}
                     className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                    </svg>
+                    <LucideShare2 width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                     Chia sẻ nhóm này
                   </button>
                 </div>
@@ -1139,10 +1121,7 @@ function ZaloGroupMembersTab() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-green-500/15 flex items-center justify-center flex-shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2">
-                      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                    </svg>
+                    <LucideShare2 width="14" height="14" fill="none" stroke="#4ade80" strokeWidth="2" aria-hidden="true" />
                   </div>
                   <div>
                     <p className="text-md font-semibold text-foreground">Nhóm chung từ cộng đồng</p>
@@ -1170,10 +1149,7 @@ function ZaloGroupMembersTab() {
               <button
                   onClick={() => setShowSharedGroupsPopup(true)}
                   className="w-full py-4 bg-green-600/10 hover:bg-green-600/20 border border-green-500/20 text-green-400 text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                </svg>
+                <LucideShare2 width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Khám phá kho nhóm chung
               </button>
             </div>
@@ -1234,10 +1210,7 @@ function ZaloGroupMembersTab() {
                 <button
                   onClick={() => { setShowLinkScanModal(true); setLinkScanInput(''); setLinkScanError(''); setLinkScanResult(null); setLinkJoinStatus('idle'); setLinkJoinMsg(''); setShowGroupMenu(false); }}
                   className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors text-left">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                  </svg>
+                  <LucideLink width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   <span>Join nhóm theo link</span>
                 </button>
               </div>
@@ -1358,9 +1331,7 @@ function ZaloGroupMembersTab() {
                   setTimeout(() => setExportNotif(null), 4000);
                 }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-medium transition-colors flex-shrink-0">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                  </svg>
+                  <LucideDownload width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Xuất danh sách
                 </button>
               )}
@@ -1376,12 +1347,12 @@ function ZaloGroupMembersTab() {
                       : 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'}`}>
                   {allFilteredSelected ? (
                     <>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                      <LucideCheck width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                       Bỏ chọn tất cả
                     </>
                   ) : (
                     <>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="9 11 12 14 22 4"/></svg>
+                      <LucideSquareCheck width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                       Chọn tất cả ({filteredMembers.length})
                     </>
                   )}
@@ -1404,7 +1375,7 @@ function ZaloGroupMembersTab() {
                 <LoadFailedNotice className="h-full" text="Không tải được danh sách thành viên" onRetry={retryMembers} busy={membersReading} />
               ) : members.length === 0 ? (
                 <EmptyState
-                  icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}
+                  icon={<LucideUser width="22" height="22" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />}
                   title="Chưa có dữ liệu thành viên"
                   desc={<>Nhấn <span className="text-blue-400 font-medium">Tải thành viên</span> để đồng bộ từ Zalo về DB.<br/><span className="text-muted-foreground text-[11px]">Lưu ý: cần tải nhóm từ API trước để có danh sách UID.</span></>}
                 />
@@ -1423,9 +1394,7 @@ function ZaloGroupMembersTab() {
                         <div className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors
                           ${isSelected ? 'bg-blue-500 border-blue-500' : 'border-input bg-card'}`}>
                           {isSelected && (
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
-                              <polyline points="20 6 9 17 4 12"/>
-                            </svg>
+                            <LucideCheck width="10" height="10" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />
                           )}
                         </div>
                         <Avatar src={member.avatar} name={member.display_name || member.member_id} size={34} />
@@ -1478,9 +1447,7 @@ function ZaloGroupMembersTab() {
                       ? 'bg-muted text-subtle-foreground cursor-not-allowed'
                       : 'bg-blue-600 hover:bg-blue-700 text-white'
                   }`}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                  </svg>
+                  <LucideActivity width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Thêm vào chiến dịch
                 </button>
                 <button onClick={() => setShowAddToContacts(true)} disabled={selectedMemberIds.size === 0}
@@ -1489,10 +1456,7 @@ function ZaloGroupMembersTab() {
                       ? 'bg-muted text-subtle-foreground cursor-not-allowed'
                       : 'bg-green-600 hover:bg-green-700 text-white'
                   }`}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-                    <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-                  </svg>
+                  <LucideUserRoundPlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Thêm vào liên hệ
                 </button>
               </div>
@@ -1512,9 +1476,7 @@ function ZaloGroupMembersTab() {
               <button
                 onClick={() => setShowCreateCampaign(true)}
                 className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition-colors px-2 py-1 rounded-lg hover:bg-blue-500/10">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
+                <LucidePlus width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Tạo mới
               </button>
             </div>
@@ -1532,9 +1494,7 @@ function ZaloGroupMembersTab() {
             ) : localCampaigns.length === 0 ? (
               <div className="py-6 flex flex-col items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                  </svg>
+                  <LucideActivity width="22" height="22" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
                 </div>
                 <div className="text-center">
                   <p className="text-sm text-foreground/80 font-medium">Chưa có chiến dịch nào</p>
@@ -1543,9 +1503,7 @@ function ZaloGroupMembersTab() {
                 <button
                   onClick={() => setShowCreateCampaign(true)}
                   className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors flex items-center justify-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                  </svg>
+                  <LucidePlus width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Tạo chiến dịch mới
                 </button>
               </div>
@@ -1627,10 +1585,7 @@ function ZaloGroupMembersTab() {
             {/* Header */}
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center flex-shrink-0">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.5">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                </svg>
+                <LucideLink width="16" height="16" fill="none" stroke="#a78bfa" strokeWidth="2.5" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground text-sm">Join nhóm theo link</h3>
@@ -1906,9 +1861,7 @@ function ZaloGroupMembersTab() {
         <div className="fixed bottom-4 right-4 z-50 bg-card border border-green-500/30 rounded-xl shadow-2xl px-4 py-3 flex items-center gap-3 max-w-sm"
           style={{ animation: 'slideUp 0.2s ease-out' }}>
           <div className="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center flex-shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <LucideCheck width="16" height="16" fill="none" stroke="#4ade80" strokeWidth="2.5" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-foreground font-medium">{exportNotif.message}</p>
@@ -1916,9 +1869,7 @@ function ZaloGroupMembersTab() {
           </div>
           <button onClick={() => setExportNotif(null)}
             className="text-subtle-foreground hover:text-foreground/80 transition-colors p-1 flex-shrink-0">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -2283,9 +2234,7 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
 
         <div className="px-3 py-2.5 border-b border-border/60 flex-shrink-0">
           <div className="relative">
-            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
-            </svg>
+            <LucideSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm nhóm Telegram..."
               className="w-full bg-card border border-input rounded-lg pl-8 pr-3 py-2 text-xs text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500 transition-colors" />
           </div>
@@ -2366,9 +2315,7 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
             {/* Toolbar */}
             <div className="px-5 py-2.5 border-b border-border/60 flex items-center gap-2.5 flex-shrink-0">
               <div className="relative flex-1">
-                <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
-                </svg>
+                <LucideSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                 <input value={memberQuery} onChange={event => setMemberQuery(event.target.value)} placeholder="Tìm thành viên..."
                   className="w-full bg-card border border-input rounded-lg pl-8 pr-3 py-2 text-xs text-foreground placeholder-subtle-foreground outline-none focus:border-blue-500 transition-colors" />
               </div>
@@ -2380,12 +2327,12 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
                       : 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'}`}>
                   {allVisibleSelected ? (
                     <>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                      <LucideCheck width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                       Bỏ chọn
                     </>
                   ) : (
                     <>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="9 11 12 14 22 4"/></svg>
+                      <LucideSquareCheck width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
                       Tất cả ({visibleMembers.length})
                     </>
                   )}
@@ -2417,7 +2364,7 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
                           ${selected ? 'bg-blue-500/15 border-blue-500/30' : 'border-transparent hover:bg-card/60'}`}>
                         <span className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors
                           ${selected ? 'bg-blue-600 border-blue-600 text-white' : 'border-input bg-card'}`}>
-                          {selected && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
+                          {selected && <LucideCheck width="10" height="10" fill="none" strokeWidth="3" aria-hidden="true" />}
                         </span>
                         <Avatar src={member.avatar} name={name} size={32} />
                         <span className="min-w-0 flex-1">
@@ -2452,7 +2399,7 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
                     ? 'bg-blue-600 hover:bg-blue-700 text-white'
                     : 'bg-muted text-subtle-foreground cursor-not-allowed'
                 }`}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <LucideActivity width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Thêm vào chiến dịch
               </button>
               <button onClick={() => setShowAddToContacts(true)} disabled={!selectedMemberIds.size}
@@ -2461,7 +2408,7 @@ function TelegramGroupMembersTab({ channel }: { channel: 'telegram_user' | 'tele
                     ? 'bg-green-600 hover:bg-green-700 text-white'
                     : 'bg-muted text-subtle-foreground cursor-not-allowed'
                 }`}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+                <LucideUserRoundPlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Thêm vào liên hệ
               </button>
             </div>

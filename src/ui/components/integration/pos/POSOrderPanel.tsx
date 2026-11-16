@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft, Search as LucideSearch } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ipc from '@/lib/ipc';
 import {
@@ -524,7 +525,7 @@ export default function POSOrderPanel({
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div className="flex items-center gap-2 px-4 pt-3 pb-2 flex-shrink-0 border-b border-border/60">
           <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-card" title="Quay lại">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+            <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1">
             <span className="text-sm font-semibold text-foreground"><EditIcon className="w-4 h-4 inline" /> Tạo đơn hàng</span>
@@ -552,7 +553,7 @@ export default function POSOrderPanel({
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
       <div className="flex items-center gap-2 px-4 pt-3 pb-2 flex-shrink-0 border-b border-border/60">
         <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-card" title="Quay lại">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+          <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
           <span className="text-sm font-semibold text-foreground"><EditIcon className="w-4 h-4 inline" /> Tạo đơn hàng</span>
@@ -639,8 +640,7 @@ export default function POSOrderPanel({
               <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Tìm sản phẩm theo tên hoặc mã..."
                 className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2 text-sm text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500 transition-colors" />
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+              <LucideSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               {searching && (
                 <Spinner size={4} className="absolute right-3 top-1/2 -translate-y-1/2" />
               )}

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown } from 'lucide-react';
 /**
  * LibraryPickerModal - Chọn file từ thư viện Media dùng chung.
  *
@@ -987,9 +988,7 @@ export default function LibraryPickerModal({
                       <span className="text-subtle-foreground">Chọn trang...</span>
                     );
                   })()}
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`ml-auto flex-shrink-0 text-muted-foreground transition-transform ${scopeDropdownOpen ? 'rotate-180' : ''}`}>
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
+                  <LucideChevronDown width="10" height="10" fill="none" strokeWidth="2" className={`ml-auto flex-shrink-0 text-muted-foreground transition-transform ${scopeDropdownOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
                 {scopeDropdownOpen && (
                   <div className="absolute left-0 top-full mt-1 bg-muted border border-input rounded-xl shadow-2xl z-50 overflow-hidden min-w-[200px] max-h-[280px] overflow-y-auto">
@@ -1004,7 +1003,7 @@ export default function LibraryPickerModal({
                         <span className="text-[10px] text-muted-foreground block">{libraryAccounts.length} trang</span>
                       </div>
                       {libraryScope === 'all' && (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                        <LucideCheck width="14" height="14" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0" aria-hidden="true" />
                       )}
                     </button>
                     <div className="border-t border-input/50" />
@@ -1036,7 +1035,7 @@ export default function LibraryPickerModal({
                             <span className="text-[10px] text-muted-foreground truncate block">{acc.phone || acc.zalo_id}</span>
                           </div>
                           {isChecked && (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                            <LucideCheck width="14" height="14" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       );

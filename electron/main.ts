@@ -1439,6 +1439,11 @@ app.whenReady().then(async () => {
 
 
   loadIcons();
+  // A packaged macOS app gets its Dock icon from icon.icns; development runs
+  // Electron directly, so set the same Org-Chat icon explicitly at runtime.
+  if (process.platform === 'darwin' && app.dock && cachedNormalIcon && !cachedNormalIcon.isEmpty()) {
+    app.dock.setIcon(cachedNormalIcon);
+  }
 
   // ── Register org-chat:// as default protocol client ─────────────────────
   // Cho phép OS mở app khi click link org-chat:// trong trình duyệt

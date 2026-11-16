@@ -1,3 +1,4 @@
+import { ArrowLeft as LucideArrowLeft } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc from '@/lib/ipc';
@@ -265,9 +266,7 @@ export default function IntegrationDetailPage({ catalogItem, saved, webhookPort,
       {/* Header */}
       <div className="px-6 py-4 border-b border-border flex-shrink-0 flex items-center gap-3">
         <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
+          <LucideArrowLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <div className={`w-9 h-9 rounded-lg ${catalogItem.color} flex items-center justify-center text-lg`}>
           {catalogItem.icon}

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown, CircleCheck as LucideCircleCheck, Copy as LucideCopy, Download as LucideDownload, House as LucideHouse, Network as LucideNetwork, PanelsTopLeft as LucidePanelsTopLeft, Play as LucidePlay, Plus as LucidePlus, Search as LucideSearch, Square as LucideSquare, SquarePen as LucideSquarePen, Trash2 as LucideTrash2, Upload as LucideUpload, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc from '../../lib/ipc';
@@ -49,9 +50,7 @@ function CreateWorkflowChannelModal({
             <p className="text-muted-foreground text-sm mt-0.5">Mỗi workflow hiện được cấu hình theo một kênh riêng để trigger và action đúng loại.</p>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -168,11 +167,7 @@ function PageFilterButton({
               </div>;
         })()}
         {filterPages.length !== 1 && (
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
+          <LucideUsers width="13" height="13" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
         )}
         <span className="max-w-[140px] truncate">{label}</span>
         {filterPages.length > 0 && (
@@ -180,10 +175,7 @@ function PageFilterButton({
             {filterPages.length}
           </span>
         )}
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-          className={`flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="11" height="11" fill="none" strokeWidth="2.5" className={`flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {open && (
@@ -226,9 +218,7 @@ function PageFilterButton({
                     <p className="text-muted-foreground text-[11px]">{acc.zalo_id}</p>
                   </div>
                   {selected && (
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-400 flex-shrink-0">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
+                    <LucideCheck width="12" height="12" fill="none" strokeWidth="2.5" className="text-blue-400 flex-shrink-0" aria-hidden="true" />
                   )}
                 </label>
               );
@@ -281,9 +271,7 @@ function CloneModal({ workflow, accounts, onClose, onDone }: {
             <p className="text-muted-foreground text-[11px] mt-0.5 truncate">"{workflow.name}"</p>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         <div className="p-5 space-y-4">
@@ -317,9 +305,7 @@ function CloneModal({ workflow, accounts, onClose, onDone }: {
                     <p className="text-muted-foreground text-[11px]">{acc.zalo_id}</p>
                   </div>
                   {targetId === acc.zalo_id && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-400 flex-shrink-0">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
+                    <LucideCheck width="14" height="14" fill="none" strokeWidth="2.5" className="text-blue-400 flex-shrink-0" aria-hidden="true" />
                   )}
                 </label>
               ))}
@@ -387,9 +373,7 @@ function CloneAllModal({ sourceZaloId, accounts, onClose, onDone }: {
             </p>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         <div className="p-5 space-y-4">
@@ -425,9 +409,7 @@ function CloneAllModal({ sourceZaloId, accounts, onClose, onDone }: {
                     <p className="text-muted-foreground text-[11px]">{acc.zalo_id}</p>
                   </div>
                   {targetId === acc.zalo_id && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-400 flex-shrink-0">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
+                    <LucideCheck width="14" height="14" fill="none" strokeWidth="2.5" className="text-blue-400 flex-shrink-0" aria-hidden="true" />
                   )}
                 </label>
               ))}
@@ -530,9 +512,7 @@ function TestRunModal({ accounts, workflowPageIds, triggerType, onRun, onClose }
             <p className="text-muted-foreground text-[11px] mt-0.5">{isFriendRequest ? 'Chọn người để mô phỏng lời mời kết bạn' : 'Chọn người nhận để gửi tin nhắn thử nghiệm'}</p>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
@@ -618,9 +598,7 @@ function TestRunModal({ accounts, workflowPageIds, triggerType, onRun, onClose }
                         <p className="text-[10px] text-muted-foreground truncate">{f.userId}</p>
                       </div>
                       {isActive && (
-                        <svg className="w-5 h-5 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
+                        <LucideCircleCheck className="w-5 h-5 text-green-400 flex-shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -635,7 +613,7 @@ function TestRunModal({ accounts, workflowPageIds, triggerType, onRun, onClose }
           </button>
           <button onClick={handleRun} disabled={!selectedFriend || !selectedAccount}
             className="flex-1 px-4 py-2.5 bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <LucidePlay width="10" height="10" aria-hidden="true" />
             Chạy thử
           </button>
         </div>
@@ -680,14 +658,9 @@ function ChannelFilterButton({ value, onChange }: {
             : 'bg-card border-border text-foreground/80 hover:border-input hover:text-foreground'
         }`}
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/>
-        </svg>
+        <LucidePanelsTopLeft width="13" height="13" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
         <span className="max-w-[120px] truncate">{selectedLabel}</span>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-          className={`flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="11" height="11" fill="none" strokeWidth="2.5" className={`flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {open && (
@@ -703,15 +676,11 @@ function ChannelFilterButton({ value, onChange }: {
               {opt.key === CHANNEL.ZALO && <span className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0" />}
               {opt.key === CHANNEL.FACEBOOK && <span className="w-2 h-2 rounded-full bg-[#1877F2] flex-shrink-0" />}
               {opt.key === 'all' && (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                </svg>
+                <LucideSquare width="12" height="12" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
               )}
               <span className="text-xs font-medium">{opt.label}</span>
               {value === opt.key && (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-auto text-blue-400">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
+                <LucideCheck width="12" height="12" fill="none" strokeWidth="2.5" className="ml-auto text-blue-400" aria-hidden="true" />
               )}
             </button>
           ))}
@@ -1074,10 +1043,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
                     className="flex items-center gap-1.5 px-3.5 py-2.5 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-600/30 text-amber-400 text-sm font-medium rounded-xl whitespace-nowrap transition-colors"
                     title="Nhân bản tất cả workflows của tài khoản này sang tài khoản khác"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                  </svg>
+                  <LucideCopy width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   Clone tất cả
                 </button>
             )}
@@ -1087,9 +1053,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
                 onClick={onOpenStore}
                 className="flex items-center gap-2 px-4 py-2.5 bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-300 text-sm font-medium rounded-xl transition-colors"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-                </svg>
+                <LucideHouse width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Kho mẫu 🔥
               </button>
             )}
@@ -1098,9 +1062,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
               className="flex items-center gap-2 px-4 py-2.5 bg-card hover:bg-muted border border-border text-foreground/80 text-sm font-medium rounded-xl transition-colors"
               title="Nhập workflow từ file JSON"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
+              <LucideUpload width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Nhập JSON
             </button>
             <input ref={importFileRef} type="file" accept=".json" className="hidden" onChange={handleImportFile} />
@@ -1108,9 +1070,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
               onClick={() => setShowCreateChannelModal(true)}
               className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Tạo workflow
             </button>
           </div>
@@ -1120,10 +1080,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
         {workflows.length > 0 && (
           <div className="flex items-center gap-3">
             <div className="relative flex-1 max-w-md">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
+              <LucideSearch width="15" height="15" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
               <input
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -1133,9 +1090,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
               {searchQuery && (
                 <button onClick={() => setSearchQuery('')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/80 transition-colors">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
+                  <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -1177,17 +1132,11 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
         {!loading && workflows.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center mb-4">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                <circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/>
-                <circle cx="12" cy="18" r="2"/>
-                <path d="M7 6h10M5 8v4a7 7 0 0 0 7 7M19 8v4a7 7 0 0 1-7 7"/>
-              </svg>
+              <LucideNetwork width="28" height="28" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
             </div>
             <button onClick={() => setShowCreateChannelModal(true)}
               className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Tạo workflow đầu tiên
             </button>
             {onOpenStore && (
@@ -1225,11 +1174,7 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
                       ? 'bg-success/15 text-success'
                       : 'bg-muted text-muted-foreground'
                   }`}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/>
-                      <circle cx="12" cy="18" r="2"/>
-                      <path d="M7 6h10M5 8v4a7 7 0 0 0 7 7M19 8v4a7 7 0 0 1-7 7"/>
-                    </svg>
+                    <LucideNetwork width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -1274,38 +1219,25 @@ export default function WorkflowList({ onEdit, onOpenStore }: Props) {
                       className="h-7 px-2.5 rounded-lg flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-green-400 hover:bg-green-500/10 disabled:opacity-40 transition-colors">
                       {isRunning
                         ? <span className="w-3 h-3 border-2 border-green-500/30 border-t-green-500 rounded-full animate-spin" />
-                        : <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        : <LucidePlay width="11" height="11" aria-hidden="true" />
                       }
                       <span className="hidden sm:inline">Chạy thử</span>
                     </button>
                     <button onClick={() => handleExport(wf)} title="Xuất JSON"
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                      </svg>
+                      <LucideDownload width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                     <button onClick={() => setCloningWf(wf)} title="Nhân bản"
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-amber-400 hover:bg-amber-500/10 transition-colors">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                      </svg>
+                      <LucideCopy width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                     <button onClick={() => onEdit(wf.id)} title="Chỉnh sửa"
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                      </svg>
+                      <LucideSquarePen width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                     <button onClick={() => handleDelete(wf.id, wf.name)} title="Xóa"
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="3 6 5 6 21 6"/>
-                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                        <path d="M10 11v6M14 11v6"/>
-                        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                      </svg>
+                      <LucideTrash2 width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

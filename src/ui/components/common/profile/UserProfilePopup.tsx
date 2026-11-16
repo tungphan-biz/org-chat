@@ -1,3 +1,4 @@
+import { Ban as LucideBan, Check as LucideCheck, ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, ContactRound as LucideContactRound, LoaderCircle as LucideLoaderCircle, MessageSquare as LucideMessageSquare, SearchCheck as LucideSearchCheck, Send as LucideSend, SquarePen as LucideSquarePen, TriangleAlert as LucideTriangleAlert, UserRoundMinus as LucideUserRoundMinus, UserRoundPlus as LucideUserRoundPlus, Users as LucideUsers, X as LucideX } from 'lucide-react';
 /**
  * UserProfilePopup - Popup thông tin người dùng
  * Reusable: dùng được trong ChatWindow, FriendList, Dashboard, ...
@@ -29,9 +30,7 @@ export function ActionRow({ icon, label, onClick, textColor = 'text-foreground/8
       className={`w-full flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors text-left ${textColor}`}>
       <span className="flex-shrink-0 text-muted-foreground">{icon}</span>
       <span className="text-sm">{label}</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="ml-auto text-muted-foreground flex-shrink-0">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
+      <LucideChevronRight width="14" height="14" fill="none" strokeWidth="2" className="ml-auto text-muted-foreground flex-shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -455,7 +454,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
           onClick={e => e.stopPropagation()}>
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border/60">
             <button onClick={() => setShowGroups(false)} className="text-muted-foreground hover:text-foreground transition-colors">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
             <h3 className="text-foreground font-semibold text-sm">Nhóm chung ({mutualGroups.length})</h3>
           </div>
@@ -473,9 +472,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                 className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors text-left">
                 <GroupAvatarCommon name={g.name || g.groupId} avatarUrl={g.avatar} size="sm" />
                 <span className="text-sm text-foreground truncate flex-1">{g.name || g.groupId}</span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
+                <LucideChevronRight width="13" height="13" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
               </button>
             ))}
             {!mutualGroupsLoading && mutualGroups.length === 0 && (
@@ -506,10 +503,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                 onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
               <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="bg-black/50 rounded-full p-1.5">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
-                  </svg>
+                  <LucideSearchCheck width="16" height="16" fill="none" stroke="white" strokeWidth="2" aria-hidden="true" />
                 </span>
               </span>
             </button>
@@ -517,9 +511,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
           <div className="absolute inset-0 bg-black/20 pointer-events-none" />
           <button onClick={onClose}
             className="absolute top-2.5 right-2.5 w-7 h-7 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white transition-colors z-10">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -535,10 +527,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                 <img src={avatar} alt={name} className="w-20 h-20 rounded-full object-cover border-4 border-border group-hover:brightness-90 transition-all" />
                 <span className="absolute inset-0 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <span className="bg-black/50 rounded-full p-1">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                      <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
-                    </svg>
+                    <LucideSearchCheck width="14" height="14" fill="none" stroke="white" strokeWidth="2" aria-hidden="true" />
                   </span>
                 </span>
               </button>
@@ -560,10 +549,10 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                   autoFocus
                 />
                 <button onClick={handleSaveAlias} className="text-blue-400 hover:text-blue-300 p-1">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <LucideCheck width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 </button>
                 <button onClick={() => setEditingAlias(false)} className="text-muted-foreground hover:text-foreground/80 p-1">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 </button>
               </div>
             ) : (
@@ -573,10 +562,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                   <button onClick={() => { setEditingAlias(true); setTimeout(() => aliasInputRef.current?.select(), 50); }}
                     title="Đặt tên gợi nhớ"
                     className="text-muted-foreground hover:text-blue-400 transition-colors flex-shrink-0">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                    </svg>
+                    <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -615,8 +601,8 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                   <button onClick={doSendFriendRequest} disabled={sendingFriendReq}
                     className="flex-1 py-1.5 rounded-lg bg-blue-600 text-white text-xs hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium flex items-center justify-center gap-1">
                     {sendingFriendReq
-                      ? <><svg className="animate-spin" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Đang gửi...</>
-                      : <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Gửi lời mời</>}
+                      ? <><LucideLoaderCircle className="animate-spin" width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" /> Đang gửi...</>
+                      : <><LucideSend width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" /> Gửi lời mời</>}
                   </button>
                 </div>
               </div>
@@ -625,18 +611,13 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
                 {!isFriend && channelCap.supportsFriendRequest && (
                   <button onClick={handleAddFriend}
                     className="flex-1 bg-muted hover:bg-accent text-foreground text-xs py-2 rounded-xl font-semibold transition-colors flex items-center justify-center gap-1.5">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-                      <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-                    </svg>
+                    <LucideUserRoundPlus width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                     Kết bạn
                   </button>
                 )}
                 <button onClick={handleOpenChat}
                   className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs py-2 rounded-xl font-semibold transition-colors flex items-center justify-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                  </svg>
+                  <LucideMessageSquare width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   Nhắn tin
                 </button>
               </div>
@@ -681,7 +662,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
         <div className="py-1">
           {channelCap.supportsMutualGroups && (
             <ActionRow
-              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>}
+              icon={<LucideUsers width="16" height="16" fill="none" strokeWidth="1.8" aria-hidden="true" />}
               label={mutualGroupsLoading ? 'Nhóm chung (đang tải...)' : `Nhóm chung${mutualGroups.length > 0 ? ` (${mutualGroups.length})` : ' (0)'}`}
               onClick={() => !mutualGroupsLoading && setShowGroups(true)}
               textColor={mutualGroupsLoading ? 'text-muted-foreground' : 'text-foreground/80'}
@@ -689,14 +670,14 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
           )}
           {!isInGroup && activeThreadId && !isMe && channelCap.supportsBusinessCard && (
             <ActionRow
-              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M13 12h4M13 16h4"/></svg>}
+              icon={<LucideContactRound width="16" height="16" fill="none" strokeWidth="1.8" aria-hidden="true" />}
               label="Chia sẻ danh thiếp"
               onClick={handleShareCard}
             />
           )}
           {!isMe && channelCap.supportsBlock && (
             <ActionRow
-              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>}
+              icon={<LucideBan width="16" height="16" fill="none" strokeWidth="1.8" aria-hidden="true" />}
               label={isBlocked ? 'Bỏ chặn tin nhắn và cuộc gọi' : 'Chặn tin nhắn và cuộc gọi'}
               onClick={handleToggleBlock}
               textColor={isBlocked ? 'text-orange-400' : 'text-foreground/80'}
@@ -704,14 +685,14 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
           )}
           {!isMe && channelCap.supportsReport && (
             <ActionRow
-              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>}
+              icon={<LucideTriangleAlert width="16" height="16" fill="none" strokeWidth="1.8" aria-hidden="true" />}
               label="Báo xấu"
               onClick={handleReport}
             />
           )}
           {isFriend && !isMe && channelCap.supportsRemoveFriend && (
             <ActionRow
-              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/></svg>}
+              icon={<LucideUserRoundMinus width="16" height="16" fill="none" strokeWidth="1.8" aria-hidden="true" />}
               label="Xoá khỏi danh sách bạn bè"
               onClick={() => setConfirmAction('unfriend')}
               textColor="text-red-400"
@@ -750,9 +731,7 @@ export function UserProfilePopup({ userId, anchorX, anchorY, contacts, activeAcc
               onClick={() => setImageViewer(null)}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
           </div>
           {/* Image */}

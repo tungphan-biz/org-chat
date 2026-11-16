@@ -1,3 +1,4 @@
+import { Check as LucideCheck, Move as LucideMove, Search as LucideSearch, SquarePlus as LucideSquarePlus, UserRoundPlus as LucideUserRoundPlus, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useRef, useState, useEffect } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -104,10 +105,7 @@ export default function Dashboard() {
   if (accounts.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground gap-4">
-        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="opacity-20">
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-          <circle cx="9" cy="7" r="4" />
-        </svg>
+        <LucideUsers width="80" height="80" fill="none" strokeWidth="1" className="opacity-20" aria-hidden="true" />
         {isSimulating ? (
           <>
             <p className="text-lg font-medium">Nhân viên này chưa được gán tài khoản</p>
@@ -189,10 +187,7 @@ export default function Dashboard() {
             onClick={() => useAppStore.getState().setAddAccountModalOpen(true)}
             className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white transition-colors"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-              <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-            </svg>
+            <LucideUserRoundPlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
             Thêm tài khoản
           </button>
 
@@ -204,14 +199,9 @@ export default function Dashboard() {
                     onClick={() => { exitMergedInbox(); }}
                     className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
-                  </svg>
+                  <LucideUsers width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                   Đang Gộp tài khoản
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
+                  <LucideX width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 </button>
                 <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-input/60 rounded-xl shadow-2xl p-3 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none">
                   <p className="text-xs font-semibold text-foreground flex items-center gap-1.5"><TargetIcon className="w-4 h-4 inline" /> Chế độ gộp đang bật</p>
@@ -228,10 +218,7 @@ export default function Dashboard() {
                     onClick={() => setMergedModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-muted hover:bg-accent text-foreground border border-input transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
-                  </svg>
+                  <LucideUsers width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                   Gộp tài khoản
                 </button>
                 <div className="absolute top-full right-0 mt-2 w-72 bg-card border border-input/60 rounded-xl shadow-2xl p-3 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none">
@@ -268,11 +255,7 @@ export default function Dashboard() {
               }}
               className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <rect x="3" y="3" width="18" height="18" rx="3"/>
-                <line x1="12" y1="8" x2="12" y2="16"/>
-                <line x1="8" y1="12" x2="16" y2="12"/>
-              </svg>
+              <LucideSquarePlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Thêm workspace
             </button>
             {/* Tooltip */}
@@ -334,9 +317,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-[10px] text-green-600 font-medium mt-2.5 flex items-center gap-1">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
+                <LucideCheck width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Thông tin càng chi tiết → sửa càng nhanh!
               </p>
               <div className="absolute -top-1.5 right-4 w-3 h-3 bg-card border-l border-t border-input/60 rotate-45" />
@@ -349,20 +330,13 @@ export default function Dashboard() {
       <div className="flex items-center gap-2 mb-4">
         {!q && (
           <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
-              <polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/>
-              <line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
-            </svg>
+            <LucideMove width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
             Kéo thả để sắp xếp thứ tự
           </p>
         )}
         <div className="flex-1" />
         <div className="relative w-64">
-          <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-            width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+          <LucideSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           <input
             type="text"
             value={search}
@@ -373,9 +347,7 @@ export default function Dashboard() {
           {search && (
             <button onClick={() => setSearch('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <LucideX width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { Circle as LucideCircle, CircleCheck as LucideCircleCheck, CircleHelp as LucideCircleHelp, Grip as LucideGrip, Image as LucideImage, Play as LucidePlay, Plus as LucidePlus, SquarePen as LucideSquarePen, Trash2 as LucideTrash2, Video as LucideVideo } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
@@ -90,7 +91,7 @@ function MediaThumbs({ item }: { item: QuickMessage }) {
           {f.type === 'image'
             ? <img src={toLocalMediaUrl(f.path)} alt="" className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center bg-card">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="white" className="opacity-70"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <LucidePlay width="12" height="12" fill="white" className="opacity-70" aria-hidden="true" />
               </div>
           }
           {fi === 3 && localFiles.length > 4 && (
@@ -133,11 +134,7 @@ function LocalMsgRow({
       <div className="flex items-start gap-3">
         {/* Drag handle */}
         <div className="pt-2 shrink-0 cursor-grab text-muted-foreground hover:text-muted-foreground select-none" title="Kéo để sắp xếp">
-          <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
-            <circle cx="3" cy="2.5" r="1.2"/><circle cx="7" cy="2.5" r="1.2"/>
-            <circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/>
-            <circle cx="3" cy="11.5" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>
-          </svg>
+          <LucideGrip width="10" height="14" aria-hidden="true" />
         </div>
         <div className="pt-0.5 shrink-0">
           <span className="bg-card text-blue-300 text-[11px] font-mono px-1.5 py-0.5 rounded border border-border whitespace-nowrap">
@@ -161,23 +158,17 @@ function LocalMsgRow({
           <button onClick={onToggleActive} title={isActive ? 'Tắt' : 'Bật'}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isActive ? 'text-green-400 hover:bg-green-500/10' : 'text-muted-foreground hover:bg-muted hover:text-muted-foreground'}`}>
             {isActive
-              ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
-              : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/></svg>
+              ? <LucideCircleCheck width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
+              : <LucideCircle width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
             }
           </button>
           <button onClick={onEdit} title="Sửa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           <button onClick={onDelete} title="Xóa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-              <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-            </svg>
+            <LucideTrash2 width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -218,17 +209,11 @@ function ZaloMsgRow({ item, onEdit, onDelete }: { item: QuickMessage; onEdit: ()
         <div className="flex items-center gap-0.5 shrink-0">
           <button onClick={onEdit} title="Sửa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           <button onClick={onDelete} title="Xóa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-              <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-            </svg>
+            <LucideTrash2 width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -405,7 +390,7 @@ function LocalMsgModal({
                       : <div className="w-full h-full rounded-xl border border-input bg-muted flex flex-col items-center justify-center gap-1 relative overflow-hidden">
                           <video src={toLocalMediaUrl(f.path)} className="absolute inset-0 w-full h-full object-cover opacity-50" muted/>
                           <div className="relative z-10 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <LucidePlay width="12" height="12" fill="white" aria-hidden="true" />
                           </div>
                         </div>
                     }
@@ -421,16 +406,12 @@ function LocalMsgModal({
             <div className="flex items-center gap-2 flex-wrap">
               <button onClick={handlePickImages}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-accent border border-input rounded-lg text-xs text-foreground/80 hover:text-foreground transition-colors">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
+                <LucideImage width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                 Thêm ảnh
               </button>
               <button onClick={handlePickVideos}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-accent border border-input rounded-lg text-xs text-foreground/80 hover:text-foreground transition-colors">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                </svg>
+                <LucideVideo width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                 Thêm video
               </button>
             </div>
@@ -576,9 +557,7 @@ function ZaloMsgModal({ initialData, accountName, onClose, onSave }: {
             ) : (
               <button onClick={handlePickImage}
                 className="flex items-center gap-2 px-3 py-2 bg-muted hover:bg-accent border border-input rounded-xl text-sm text-foreground/80 hover:text-foreground transition-colors">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
+                <LucideImage width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Thêm ảnh
               </button>
             )}
@@ -1151,9 +1130,7 @@ export default function QuickMessageSettings({ accounts, filterAccounts, searchT
         {/* Help button - right next to tabs */}
         <button onClick={() => setShowHelp(true)} title="Hướng dẫn sử dụng"
           className="p-1.5 hover:bg-muted rounded-full text-muted-foreground hover:text-primary transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
+          <LucideCircleHelp className="w-4 h-4" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         {/* Action buttons */}
         <div className="ml-auto flex items-center gap-2">
@@ -1163,7 +1140,7 @@ export default function QuickMessageSettings({ accounts, filterAccounts, searchT
             </button>
             <button onClick={() => setLocalMsgModal({ open: true, data: null })}
               className="bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Thêm mới
             </button>
           </>)}
@@ -1176,7 +1153,7 @@ export default function QuickMessageSettings({ accounts, filterAccounts, searchT
             <button onClick={() => setZaloMsgModal({ open: true, data: null })} disabled={!isConnected}
               className="bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
               title={isConnected ? undefined : 'Tài khoản chưa kết nối'}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Thêm lên Zalo
             </button>
           </>)}

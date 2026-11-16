@@ -1,3 +1,4 @@
+import { CircleX as LucideCircleX, Download as LucideDownload, Folder as LucideFolder, Maximize as LucideMaximize, Minimize as LucideMinimize, Pause as LucidePause, Play as LucidePlay, Volume1 as LucideVolume1, Volume2 as LucideVolume2, VolumeX as LucideVolumeX, X as LucideX } from 'lucide-react';
 /**
  * VideoPlayer.tsx - Modal overlay cho播放 video inline (giống Telegram).
  *
@@ -358,11 +359,7 @@ export default function VideoPlayer({
       {/* ── Load error ── */}
       {loadError && !repairing && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-foreground/60">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="15" y1="9" x2="9" y2="15"/>
-            <line x1="9" y1="9" x2="15" y2="15"/>
-          </svg>
+          <LucideCircleX width="48" height="48" fill="none" strokeWidth="1.5" aria-hidden="true" />
           <p className="text-sm">Không thể phát video</p>
           {localPath && (
             <button
@@ -397,9 +394,7 @@ export default function VideoPlayer({
               title="Mở thư mục"
               className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-              </svg>
+              <LucideFolder width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           )}
           <button
@@ -411,11 +406,7 @@ export default function VideoPlayer({
             {saving ? (
               <Spinner size={3} />
             ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
+              <LucideDownload width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             )}
           </button>
           <button
@@ -423,10 +414,7 @@ export default function VideoPlayer({
             title="Đóng (Esc)"
             className="w-8 h-8 rounded-lg bg-white/10 hover:bg-red-600/70 flex items-center justify-center text-white/80 hover:text-white transition-colors"
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <line x1="1" y1="1" x2="11" y2="11"/>
-              <line x1="11" y1="1" x2="1" y2="11"/>
-            </svg>
+            <LucideX width="12" height="12" fill="none" strokeWidth="1.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -458,14 +446,9 @@ export default function VideoPlayer({
             title={isPlaying ? 'Tạm dừng (Space)' : 'Phát (Space)'}
           >
             {isPlaying ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                <rect x="6" y="4" width="4" height="16" rx="1"/>
-                <rect x="14" y="4" width="4" height="16" rx="1"/>
-              </svg>
+              <LucidePause width="20" height="20" fill="white" aria-hidden="true" />
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                <polygon points="5 3 19 12 5 21 5 3"/>
-              </svg>
+              <LucidePlay width="20" height="20" fill="white" aria-hidden="true" />
             )}
           </button>
 
@@ -476,21 +459,11 @@ export default function VideoPlayer({
             title={isMuted ? 'Bật tiếng (M)' : 'Tắt tiếng (M)'}
           >
             {isMuted || volume === 0 ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <line x1="23" y1="9" x2="17" y2="15"/>
-                <line x1="17" y1="9" x2="23" y2="15"/>
-              </svg>
+              <LucideVolumeX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             ) : volume < 0.5 ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M15.54 8.46a5 5 0 010 7.07"/>
-              </svg>
+              <LucideVolume1 width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
-              </svg>
+              <LucideVolume2 width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             )}
           </button>
 
@@ -508,13 +481,9 @@ export default function VideoPlayer({
             title={isFullscreen ? 'Thoát fullscreen (F)' : 'Fullscreen (F)'}
           >
             {isFullscreen ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M8 3v3a2 2 0 01-2 2H3m18 0h-3a2 2 0 01-2-2V3m0 18v-3a2 2 0 012-2h3M3 16h3a2 2 0 012 2v3"/>
-              </svg>
+              <LucideMinimize width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M8 3H5a2 2 0 00-2 2v3m18-5h-3m3 0v3m0 12v-3m0 3h-3M3 16v3a2 2 0 002 2h3"/>
-              </svg>
+              <LucideMaximize width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             )}
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { Plus as LucidePlus, RefreshCw as LucideRefreshCw, SquarePen as LucideSquarePen, Tag as LucideTag, Trash2 as LucideTrash2, X as LucideX } from 'lucide-react';
 import React from 'react';
 import { LabelData } from '@/store/app/appStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -50,10 +51,7 @@ export default function LabelPicker({
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               title="Chỉnh sửa nhãn"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-              </svg>
+              <LucideSquarePen width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               <span>Chỉnh sửa</span>
             </button>
           )}
@@ -65,11 +63,7 @@ export default function LabelPicker({
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
               title="Đồng bộ nhãn từ Zalo"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                className={syncingLabels ? 'animate-spin' : ''}>
-                <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-              </svg>
+              <LucideRefreshCw width="14" height="14" fill="none" strokeWidth="2" className={syncingLabels ? 'animate-spin' : ''} aria-hidden="true" />
               <span>{syncingLabels ? 'Đang tải...' : 'Cập nhật'}</span>
             </button>
           )}
@@ -147,10 +141,7 @@ export function ActiveLabels({
         title="Gán nhãn"
       >
         <span className="mr-1">Nhãn Zalo</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-1">
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
-          <line x1="7" y1="7" x2="7.01" y2="7"/>
-        </svg>
+        <LucideTag width="12" height="12" fill="none" strokeWidth="2" className="mt-1" aria-hidden="true" />
       </button>
     );
   }
@@ -255,9 +246,7 @@ export function EditLabelsModal({ labels, labelsVersion, onClose, onSave, overri
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="text-lg font-semibold text-foreground">Chỉnh sửa thẻ phân loại</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
+            <LucideX width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
         {/* Body */}
@@ -276,9 +265,7 @@ export function EditLabelsModal({ labels, labelsVersion, onClose, onSave, overri
                   <input type="text" value={label.text} onChange={e => handleUpdateLabel(index, 'text', e.target.value)} placeholder="Tên nhãn" className="flex-1 h-10 px-3 bg-card border border-input rounded text-sm text-foreground placeholder-subtle-foreground" />
                   <span className="text-xs text-muted-foreground whitespace-nowrap">{label.conversations.length} hội thoại</span>
                   <button onClick={() => handleDeleteLabel(index)} className="w-10 h-10 flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-900/30 rounded transition-colors" title="Xóa nhãn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                    </svg>
+                    <LucideTrash2 width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -288,7 +275,7 @@ export function EditLabelsModal({ labels, labelsVersion, onClose, onSave, overri
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border">
           <button onClick={handleAddLabel} className="flex items-center gap-2 px-4 py-2 text-sm text-blue-400 hover:text-blue-300 hover:bg-blue-900/20 rounded-lg transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
+            <LucidePlus width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             <span>Thêm nhãn</span>
           </button>
           <div className="flex gap-2">

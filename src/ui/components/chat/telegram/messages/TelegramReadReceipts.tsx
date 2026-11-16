@@ -1,3 +1,4 @@
+import { CheckCheck as LucideCheckCheck } from 'lucide-react';
 /**
  * TelegramReadReceipts — dòng "Đã xem" cuối menu chuột phải của tin Telegram mình gửi (như Telegram Desktop):
  *  - nhóm: "✓✓ 10 đã xem" + 3 avatar; rê chuột / bấm → danh sách người xem kèm thời điểm
@@ -24,10 +25,7 @@ const cache = new Map<string, { at: number; result: ReadResult }>();
 
 function DoubleCheckIcon({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="M2 12.5l4.5 4.5L15 8" />
-      <path d="M10.5 15.5l1.5 1.5L22 7" />
-    </svg>
+    <LucideCheckCheck fill="none" strokeWidth="2.2" className={className} aria-hidden />
   );
 }
 

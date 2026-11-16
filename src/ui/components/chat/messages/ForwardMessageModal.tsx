@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown, Clock as LucideClock, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Tag as LucideTag, User as LucideUser, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/app/appStore';
@@ -330,10 +331,10 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
     : `[${msgCount} tin nhắn]`;
 
   const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-    { key: 'recent', label: 'Gần nhất', icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> },
-    { key: 'friends', label: 'Bạn bè', icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
-    { key: 'groups', label: 'Nhóm', icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> },
-    { key: 'categories', label: 'Nhãn', icon: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> },
+    { key: 'recent', label: 'Gần nhất', icon: <LucideClock width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" /> },
+    { key: 'friends', label: 'Bạn bè', icon: <LucideUser width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" /> },
+    { key: 'groups', label: 'Nhóm', icon: <LucideUsers width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" /> },
+    { key: 'categories', label: 'Nhãn', icon: <LucideTag width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" /> },
   ];
 
   const grpCache = useMemo(() => groupInfoCache[selectedAccountId] || {}, [selectedAccountId, groupInfoCache]);
@@ -368,7 +369,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
             </p>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -396,9 +397,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
               ) : (
                 <span className="text-foreground truncate">{accountName(selectedAccount)}</span>
               )}
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`ml-auto flex-shrink-0 text-muted-foreground transition-transform ${showAccountDropdown ? 'rotate-180' : ''}`}>
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
+              <LucideChevronDown width="12" height="12" fill="none" strokeWidth="2" className={`ml-auto flex-shrink-0 text-muted-foreground transition-transform ${showAccountDropdown ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             {/* Dropdown */}
             {showAccountDropdown && (
@@ -432,7 +431,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
                         <span className="text-[10px] text-blue-300 truncate block">{acc.phone}</span>
                       </div>
                       {isChecked && (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                        <LucideCheck width="14" height="14" fill="none" stroke="#3b82f6" strokeWidth="2.5" className="flex-shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -501,7 +500,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
         {/* Search */}
         <div className="px-4 py-2.5 border-b border-border flex-shrink-0">
           <div className="relative">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               value={search}
               onChange={e => handleSearch(e.target.value)}
@@ -516,7 +515,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
         <div ref={listRef} className="flex-1 overflow-y-auto" onScroll={handleScroll}>
           {loading && contacts.length === 0 && (
             <div className="flex items-center justify-center py-12 text-muted-foreground text-sm gap-2">
-              <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              <LucideLoaderCircle className="animate-spin" width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Đang tải...
             </div>
           )}
@@ -528,7 +527,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-2 opacity-40"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <LucideSearch width="32" height="32" fill="none" strokeWidth="1.5" className="mb-2 opacity-40" aria-hidden="true" />
                 <p className="text-sm">Không tìm thấy</p>
               </div>
             )
@@ -543,7 +542,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
                 onClick={() => toggleSelect(c.contact_id)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 transition-colors text-left ${isSelected ? 'bg-blue-600/20' : 'hover:bg-muted'}`}>
                 <div className={`w-5 h-5 rounded border flex-shrink-0 flex items-center justify-center transition-colors ${isSelected ? 'bg-blue-500 border-blue-500' : 'border-border-strong'}`}>
-                  {isSelected && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
+                  {isSelected && <LucideCheck width="12" height="12" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />}
                 </div>
                 {savedMessages ? (
                   <div className="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-gradient-to-br from-sky-400 to-blue-600" style={{ color: '#fff' }}>
@@ -578,7 +577,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
           {/* Load more indicator */}
           {loading && contacts.length > 0 && (
             <div className="flex items-center justify-center py-3 text-muted-foreground text-xs gap-2">
-              <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              <LucideLoaderCircle className="animate-spin" width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Đang tải thêm...
             </div>
           )}

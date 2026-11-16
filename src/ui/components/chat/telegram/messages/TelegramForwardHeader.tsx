@@ -1,3 +1,4 @@
+import { Forward as LucideForward } from 'lucide-react';
 import React, { useState } from 'react';
 import PeerInitials from '../../../common/avatars/PeerInitials';
 import { peerColorIndex } from '@/lib/chat/messages/peerStyle';
@@ -25,11 +26,7 @@ export function TelegramForwardHeader({ name, sourceId, avatarUrl, postAuthor, c
     <div className={`chat-forward min-w-0 max-w-full text-[12px] leading-5 ${className}`}
       title={`Chuyển tiếp từ ${name}${postAuthor ? ` (${postAuthor})` : ''}`}>
       <span className="chat-forward-label whitespace-nowrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
-          className="inline-block w-3 h-3 mr-1 -mt-0.5 align-middle" aria-hidden>
-          <polyline points="15 17 20 12 15 7" />
-          <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
-        </svg>
+        <LucideForward fill="none" strokeWidth="2.2" className="inline-block w-3 h-3 mr-1 -mt-0.5 align-middle" aria-hidden />
         Chuyển tiếp từ
       </span>
       {/* Khoảng trắng nằm ngoài phần nowrap: chỗ xuống dòng giữa "Chuyển tiếp từ" và cụm ảnh + tên */}

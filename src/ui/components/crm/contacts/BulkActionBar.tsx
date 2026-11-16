@@ -1,3 +1,4 @@
+import { Activity as LucideActivity, ChevronDown as LucideChevronDown, LogOut as LucideLogOut, Plus as LucidePlus, Tag as LucideTag } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
 import { getCapability, type Channel } from '../../../../configs/channels/channelConfig';
 import { CHANNEL } from '@/lib/channels/channelHelper';
@@ -48,9 +49,7 @@ export default function BulkActionBar({
       {channelCap.supportsCampaigns && (
         <button onClick={onAddToCampaign}
           className="flex items-center gap-1.5 text-xs text-foreground/80 hover:text-foreground px-2 py-1.5 rounded-lg hover:bg-muted transition-colors whitespace-nowrap">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-          </svg>
+          <LucideActivity width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           Thêm vào chiến dịch
         </button>
       )}
@@ -58,10 +57,7 @@ export default function BulkActionBar({
       {/* Nhãn Local */}
       <button onClick={onBulkTagLocal}
         className="flex items-center gap-1.5 text-xs text-foreground/80 hover:text-foreground px-2 py-1.5 rounded-lg hover:bg-muted transition-colors whitespace-nowrap">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-          <line x1="7" y1="7" x2="7.01" y2="7"/>
-        </svg>
+        <LucideTag width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         Nhãn Local
       </button>
 
@@ -75,13 +71,9 @@ export default function BulkActionBar({
               ? 'bg-accent border-border-strong text-foreground'
               : 'bg-muted border-input text-foreground/80 hover:bg-accent hover:text-foreground'
           }`}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>
-          </svg>
+          <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
           <span>Khác</span>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform ${showMore ? 'rotate-180' : ''}`}>
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
+          <LucideChevronDown width="10" height="10" fill="none" strokeWidth="2.5" className={`transition-transform ${showMore ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
 
         {showMore && (
@@ -91,10 +83,7 @@ export default function BulkActionBar({
               <button
                 onClick={() => { setShowMore(false); onBulkTagZalo(); }}
                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-foreground/80 hover:bg-muted hover:text-foreground transition-colors text-left">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-                  <line x1="7" y1="7" x2="7.01" y2="7"/>
-                </svg>
+                <LucideTag width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                 Nhãn Zalo
               </button>
             )}
@@ -106,11 +95,7 @@ export default function BulkActionBar({
                 <button
                   onClick={() => { setShowMore(false); onBulkLeaveGroup(); }}
                   className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                    <polyline points="16 17 21 12 16 7"/>
-                    <line x1="21" y1="12" x2="9" y2="12"/>
-                  </svg>
+                  <LucideLogOut width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   Rời nhóm đã chọn
                 </button>
               </>

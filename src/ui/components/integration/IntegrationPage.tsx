@@ -1,3 +1,4 @@
+import { SquarePlus as LucideSquarePlus } from 'lucide-react';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import PageLoading from '@/components/common/PageLoading';
 import DataAccessor from '@/lib/data/DataAccessor';
@@ -613,10 +614,7 @@ export default function IntegrationPage() {
 
           {isOfflineEmployee ? (
             <div className="flex flex-col items-center justify-center h-full py-20 text-center text-muted-foreground">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-muted-foreground mb-4">
-                <rect x="2" y="2" width="20" height="20" rx="3" />
-                <path d="M9 12h6M12 9v6" />
-              </svg>
+              <LucideSquarePlus width="48" height="48" fill="none" strokeWidth="1" className="text-muted-foreground mb-4" aria-hidden="true" />
               <p className="text-muted-foreground font-semibold mb-1">Không có dữ liệu</p>
               <p className="text-muted-foreground text-sm">Mất kết nối tới Boss. Dữ liệu tích hợp không khả dụng.</p>
             </div>

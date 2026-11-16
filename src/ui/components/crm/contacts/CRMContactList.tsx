@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown, Download as LucideDownload, EllipsisVertical as LucideEllipsisVertical, LoaderCircle as LucideLoaderCircle, MessageSquare as LucideMessageSquare, Search as LucideSearch, Square as LucideSquare, User as LucideUser, UserRoundPlus as LucideUserRoundPlus } from 'lucide-react';
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { reportBrokenAvatar } from '@/lib/contacts/contactRefresh';
 import type { CRMContact } from '@/store/crm/crmStore';
@@ -282,9 +283,7 @@ function ContactTypeFilterDropdown({ filterContactTypes, onChange, supportsFrien
         className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ${
           activeCount > 0 ? 'bg-blue-600 border-blue-600 text-white' : 'border-input text-muted-foreground hover:border-border-strong'
         }`}><FolderIcon className="w-4 h-4 inline" /> {label}
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-0.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" className="ml-0.5" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full left-0 mt-1 bg-card border border-input rounded-xl shadow-xl z-50 min-w-[180px] overflow-hidden">
@@ -340,9 +339,7 @@ function GenderFilterDropdown({ value, onChange }: {
           isActive ? 'bg-blue-600 border-blue-600 text-white' : 'border-input text-muted-foreground hover:border-border-strong'
         }`}>
         {isActive ? `${current?.icon} ${current?.label}` : '⚧ Giới tính'}
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-0.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" className="ml-0.5" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full left-0 mt-1 bg-card border border-input rounded-xl shadow-xl z-50 min-w-[140px] overflow-hidden">
@@ -393,9 +390,7 @@ function BirthdayFilterDropdown({ value, onChange }: {
           isActive ? 'bg-blue-600 border-blue-600 text-white' : 'border-input text-muted-foreground hover:border-border-strong'
         }`}>
         {isActive ? `${current?.icon} ${current?.label}` : 'Sinh nhật'}
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-0.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" className="ml-0.5" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full left-0 mt-1 bg-card border border-input rounded-xl shadow-xl z-50 min-w-[180px] overflow-hidden">
@@ -441,9 +436,7 @@ function SortDropdown({ sortBy, sortDir, onChange }: {
       <button onClick={() => setOpen(v => !v)}
         className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-input text-muted-foreground hover:border-border-strong transition-colors">
         {currentLabel}
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="ml-0.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" className="ml-0.5" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full left-0 mt-1 bg-card border border-input rounded-xl shadow-xl z-50 min-w-[180px] overflow-hidden">
@@ -485,13 +478,9 @@ function ActionsDropdown({ total, exportingCSV, onExportCSV, onImportPhones }: {
     <div ref={ref} className="relative flex-shrink-0">
       <button onClick={() => setOpen(v => !v)}
         className="flex items-center gap-1.5 text-xs text-foreground/80 hover:text-foreground bg-muted hover:bg-accent px-2.5 py-1.5 rounded-lg transition-colors border border-input hover:border-border-strong">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>
-        </svg>
+        <LucideEllipsisVertical width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
         Thao tác
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full right-0 mt-1 bg-card border border-input rounded-xl shadow-xl z-50 min-w-[200px] overflow-hidden py-1">
@@ -501,15 +490,9 @@ function ActionsDropdown({ total, exportingCSV, onExportCSV, onImportPhones }: {
             disabled={total === 0 || exportingCSV}
             className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors text-left disabled:opacity-40">
             {exportingCSV ? (
-              <svg className="animate-spin flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-              </svg>
+              <LucideLoaderCircle className="animate-spin flex-shrink-0" width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
             ) : (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
+              <LucideDownload width="13" height="13" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
             )}
             <span>{exportingCSV ? 'Đang xuất...' : `Xuất CSV (${total})`}</span>
           </button>
@@ -518,10 +501,7 @@ function ActionsDropdown({ total, exportingCSV, onExportCSV, onImportPhones }: {
             <button
               onClick={() => { onImportPhones(); setOpen(false); }}
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors text-left">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0 text-green-400">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-                <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-              </svg>
+              <LucideUserRoundPlus width="13" height="13" fill="none" strokeWidth="2" className="flex-shrink-0 text-green-400" aria-hidden="true" />
               <span>Thêm liên hệ theo SĐT</span>
             </button>
           )}
@@ -664,10 +644,7 @@ export default function CRMContactList({
 
         {/* Search */}
         <div className="relative flex-1 max-w-xs">
-          <svg width="13" height="13" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-               viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <LucideSearch width="13" height="13" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" fill="none" strokeWidth="2" aria-hidden="true" />
           <input value={searchText} onChange={e => onFilterChange({ searchText: e.target.value, page: 0 })}
                  placeholder="Tên, SĐT, UID..."
                  className="w-full bg-card border border-input rounded-lg pl-7 pr-3 py-1.5 text-xs text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500 transition-colors" />
@@ -694,12 +671,12 @@ export default function CRMContactList({
               : 'border-input text-muted-foreground hover:border-border-strong hover:text-foreground/80'}`}>
           {allSelected ? (
             <>
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <LucideCheck width="9" height="9" fill="none" strokeWidth="3" aria-hidden="true" />
               Bỏ chọn ({contacts.length})
             </>
           ) : (
             <>
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+              <LucideSquare width="9" height="9" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Trang này ({contacts.length})
             </>
           )}
@@ -719,9 +696,7 @@ export default function CRMContactList({
           <PageLoading variant="skeleton" skeletonVariant="table" />
         ) : contacts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3 opacity-40">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            </svg>
+            <LucideUser width="40" height="40" fill="none" strokeWidth="1.5" className="mb-3 opacity-40" aria-hidden="true" />
             <p className="text-sm">Không có liên hệ nào</p>
           </div>
         ) : (
@@ -740,9 +715,7 @@ export default function CRMContactList({
                   className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors mr-3 cursor-pointer
                     ${isSelected ? 'bg-blue-500 border-blue-500' : 'border-input bg-card group-hover:border-border-strong'}`}>
                   {isSelected && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
+                    <LucideCheck width="10" height="10" fill="none" stroke="white" strokeWidth="3" aria-hidden="true" />
                   )}
                 </div>
                 {/* Avatar - click opens UserProfilePopup */}
@@ -766,9 +739,7 @@ export default function CRMContactList({
                     : <PeerInitials id={contact.contact_id} name={name} fallback="U" className="w-full h-full text-xs" />}
                   {/* hover overlay */}
                   <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover/av:opacity-100 transition-opacity">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-                    </svg>
+                    <LucideSearch width="12" height="12" fill="none" stroke="white" strokeWidth="2" aria-hidden="true" />
                   </div>
                 </div>
                 {/* Name + Labels underneath */}
@@ -829,9 +800,7 @@ export default function CRMContactList({
                       onClick={e => { e.stopPropagation(); onMessage(contact); }}
                       title="Nhắn tin"
                       className="p-1 rounded-md text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors opacity-0 group-hover:opacity-100">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                      </svg>
+                      <LucideMessageSquare width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                   )}
                   <span className="text-[11px] text-muted-foreground">{fmt(contact.last_message_time)}</span>

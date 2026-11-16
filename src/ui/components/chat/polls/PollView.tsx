@@ -1,3 +1,4 @@
+import { LockOpen as LucideLockOpen, X as LucideX } from 'lucide-react';
 /**
  * PollView - shared poll UI dùng chung cho ChatWindow (PollBubble) và GroupBoardPanel (PollBoardCard)
  *
@@ -99,9 +100,7 @@ export function VoterListModal({ option, contacts, onClose }: {
           </div>
           <button onClick={onClose}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto flex-1">
@@ -392,9 +391,7 @@ export function PollDetailView({
         >
           {locking
             ? <Spinner size={3} />
-            : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-              </svg>
+            : <LucideLockOpen width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           Khoá bình chọn
         </button>

@@ -1,3 +1,4 @@
+import { Clock as LucideClock, MessageSquare as LucideMessageSquare, User as LucideUser } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAppStore } from '@/store/app/appStore';
 
@@ -175,10 +176,7 @@ export default function ReminderNotification({ data, onClose, onOpenThread }: Pr
               {/* Text Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={isLight ? '#2563eb' : '#60a5fa'} strokeWidth="2" className="flex-shrink-0">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
+                  <LucideClock width="16" height="16" fill="none" stroke={isLight ? '#2563eb' : '#60a5fa'} strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
                   <span className={`text-sm font-medium ${isLight ? 'text-blue-600' : 'text-blue-400'}`}>{data.heading || 'Nhắc hẹn đã đến!'}</span>
                 </div>
                 <h2 className={`text-2xl font-bold mb-1 leading-tight break-words ${isLight ? 'text-gray-900' : 'text-foreground'}`}>
@@ -209,10 +207,7 @@ export default function ReminderNotification({ data, onClose, onOpenThread }: Pr
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                   isLight ? 'bg-blue-100' : 'bg-blue-500/20'
                 }`}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={isLight ? '#2563eb' : '#60a5fa'} strokeWidth="2.5">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
+                  <LucideUser width="14" height="14" fill="none" stroke={isLight ? '#2563eb' : '#60a5fa'} strokeWidth="2.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className={`text-xs mb-0.5 ${isLight ? 'text-muted-foreground' : 'text-muted-foreground'}`}>Tài khoản</p>
@@ -226,9 +221,7 @@ export default function ReminderNotification({ data, onClose, onOpenThread }: Pr
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                   isLight ? 'bg-green-100' : 'bg-green-500/20'
                 }`}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={isLight ? '#16a34a' : '#4ade80'} strokeWidth="2.5">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                  </svg>
+                  <LucideMessageSquare width="14" height="14" fill="none" stroke={isLight ? '#16a34a' : '#4ade80'} strokeWidth="2.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className={`text-xs mb-0.5 ${isLight ? 'text-muted-foreground' : 'text-muted-foreground'}`}>Hội thoại</p>

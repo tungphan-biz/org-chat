@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown } from 'lucide-react';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useWorkspaceStore, WorkspaceInfo } from '@/store/app/workspaceStore';
 import ipc from '@/lib/ipc';
@@ -114,9 +115,7 @@ export default function WorkspaceSwitcher() {
                     <span className="text-sm flex items-center gap-1">{activeWs?.icon || <HomeIcon className="w-4 h-4" />}</span>
                 )}
                 <span className="max-w-[100px] truncate">{activeWs?.name || 'Workspace'}</span>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-50">
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
+                <LucideChevronDown width="10" height="10" fill="none" strokeWidth="2.5" className="opacity-50" aria-hidden="true" />
 
                 {/* Badge for other workspaces with unread */}
                 {(() => {

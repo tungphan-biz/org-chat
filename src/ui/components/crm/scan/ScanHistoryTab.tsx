@@ -1,3 +1,4 @@
+import { RefreshCw as LucideRefreshCw } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 import ipc from '@/lib/ipc';
 import { SCAN_TAB_LABELS } from './ScanSessionTypes';
@@ -92,9 +93,7 @@ export default function ScanHistoryTab({ accountId }: Props) {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={loadLogs} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="Làm mới">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 2v6h-6M3 12a9 9 0 0115.36-6.36L21 8M3 22v-6h6M21 12a9 9 0 01-15.36 6.36L3 16"/>
-            </svg>
+            <LucideRefreshCw width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { ChevronRight as LucideChevronRight, Ellipsis as LucideEllipsis, FileText as LucideFileText, MessageSquare as LucideMessageSquare, X as LucideX } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ipc from '@/lib/ipc';
 import DataAccessor, { isReadFailure } from '@/lib/data/DataAccessor';
@@ -65,20 +66,12 @@ export default function PinnedBar({ zaloId, threadId, pins, onPinsChange, onScro
         {effectiveTab === 'msg' ? (
           <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-blue-400">
             {/* 📌 pushpin-style icon */}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
+            <LucideMessageSquare width="14" height="14" fill="none" strokeWidth="1.8" aria-hidden="true" />
           </div>
         ) : (
           <div className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-yellow-400">
             {/* 📝 note icon */}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-              <line x1="10" y1="9" x2="8" y2="9"/>
-            </svg>
+            <LucideFileText width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </div>
         )}
 
@@ -108,20 +101,14 @@ export default function PinnedBar({ zaloId, threadId, pins, onPinsChange, onScro
                 title="Tin nhắn đã ghim"
                 className={`px-1.5 py-1 transition-colors ${effectiveTab === 'msg' ? 'bg-blue-600 text-white' : 'text-muted-foreground hover:text-foreground/80 hover:bg-muted'}`}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                  <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                </svg>
+                <LucideMessageSquare width="12" height="12" fill="none" strokeWidth="1.8" aria-hidden="true" />
               </button>
               <button
                 onClick={() => setActiveTab('note')}
                 title="Ghi chú nhóm"
                 className={`px-1.5 py-1 transition-colors ${effectiveTab === 'note' ? 'bg-yellow-600 text-white' : 'text-muted-foreground hover:text-foreground/80 hover:bg-muted'}`}
               >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                </svg>
+                <LucideFileText width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -258,9 +245,7 @@ function PinnedListModal({ pins, notes, zaloId, threadId, onClose, onScrollToMsg
           <span className="font-semibold text-foreground">Danh sách ghim ({totalCount})</span>
           <div className="flex items-center gap-2">
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-muted">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -275,13 +260,7 @@ function PinnedListModal({ pins, notes, zaloId, threadId, onClose, onScrollToMsg
             >
               {/* Note icon - orange */}
               <div className="w-9 h-9 flex-shrink-0 flex items-center justify-center bg-orange-500/15 text-orange-400 rounded-xl">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                  <line x1="16" y1="17" x2="8" y2="17"/>
-                  <line x1="10" y1="9" x2="8" y2="9"/>
-                </svg>
+                <LucideFileText width="18" height="18" fill="none" strokeWidth="1.8" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground">Ghi chú</p>
@@ -291,9 +270,7 @@ function PinnedListModal({ pins, notes, zaloId, threadId, onClose, onScrollToMsg
                 onClick={e => { e.stopPropagation(); onNoteClick?.(note); onClose(); }}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors flex-shrink-0"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                </svg>
+                <LucideEllipsis width="14" height="14" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -311,9 +288,7 @@ function PinnedListModal({ pins, notes, zaloId, threadId, onClose, onScrollToMsg
                     onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                   />
                 ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                  </svg>
+                  <LucideMessageSquare width="18" height="18" fill="none" strokeWidth="1.8" aria-hidden="true" />
                 )}
               </div>
               <button className="flex-1 min-w-0 text-left py-0.5" onClick={() => { onScrollToMsg(pin.msg_id); onClose(); }}>
@@ -348,9 +323,7 @@ function PinnedListModal({ pins, notes, zaloId, threadId, onClose, onScrollToMsg
             className="w-full py-3 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors rounded-b-2xl"
           >
             Xem tất cả ở bảng tin nhóm
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
+            <LucideChevronRight width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -405,9 +378,7 @@ function PinItemMenu({ pin, isFirst, onUnpin, onCopy, onBringToTop, useFixed }: 
         onClick={handleOpen}
         className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-        </svg>
+        <LucideEllipsis width="14" height="14" aria-hidden="true" />
       </button>
 
       {open && (

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, Image as LucideImage, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc from '@/lib/ipc';
@@ -311,16 +312,14 @@ function GroupPicker({
         <p className="text-xs text-muted-foreground py-4 text-center">Mở modal từ tab Chiến dịch để xem danh sách nhóm</p>
       ) : !loaded ? (
         <div className="flex items-center gap-2 text-xs text-muted-foreground py-3">
-          <svg className="animate-spin w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke="currentColor" strokeWidth="2.5"/></svg>
+          <LucideLoaderCircle className="animate-spin w-3.5 h-3.5" fill="none" aria-hidden="true" />
           Đang tải nhóm...
         </div>
       ) : (
         <>
           {/* Search + select all */}
           <div className="flex items-center gap-2 border border-input rounded-lg px-2.5 py-1.5 mb-2 flex-shrink-0">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="12" height="12" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Tìm nhóm..." className="flex-1 text-xs text-foreground bg-transparent focus:outline-none placeholder-subtle-foreground" />
             {(() => {
@@ -350,7 +349,7 @@ function GroupPicker({
                     className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                       checked ? 'bg-blue-500 border-blue-500' : 'border-border-strong hover:border-blue-400'
                     }`}>
-                    {checked && <svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3L3 5L7 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                    {checked && <LucideCheck width="8" height="6" fill="none" aria-hidden="true" />}
                   </div>
                   {g.avatar_url
                     ? <img src={g.avatar_url} alt="" className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
@@ -533,9 +532,7 @@ function BlockEditor({
                 <button type="button"
                   onClick={() => onUpdate({ images: block.images.filter((_, j) => j !== i) })}
                   className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center text-red-400 transition-opacity">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
+                  <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -543,10 +540,7 @@ function BlockEditor({
         )}
         <button type="button" onClick={pickImages}
           className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-muted-foreground hover:text-blue-400 border border-dashed border-input hover:border-blue-500/50 rounded-lg transition-colors">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
-          </svg>
+          <LucideImage width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
           {block.images.length > 0 ? `${block.images.length} ảnh · thêm tiếp` : 'Đính kèm ảnh (tuỳ chọn)'}
         </button>
       </div>
@@ -742,9 +736,7 @@ export default function CampaignCreateModal({
           </div>
           <button onClick={onClose}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -800,7 +792,7 @@ export default function CampaignCreateModal({
                           className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                             checked ? 'bg-blue-500 border-blue-500' : 'border-border-strong hover:border-blue-400'
                           }`}>
-                          {checked && <svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3L3 5L7 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                          {checked && <LucideCheck width="8" height="6" fill="none" aria-hidden="true" />}
                         </div>
                         <span className="text-base leading-none">{icon}</span>
                         <span className="text-xs text-foreground/80">{label}</span>

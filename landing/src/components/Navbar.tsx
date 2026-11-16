@@ -27,7 +27,7 @@ const Navbar: React.FC = () => {
         {/* Logo */}
         <button onClick={() => scrollToSection('hero')} className="flex items-center gap-3 no-underline group bg-transparent border-none cursor-pointer">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white shadow-[0_10px_24px_rgba(15,23,42,0.08)] ring-1 ring-slate-200">
-            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white text-xs">OC</span>
+            <img src="/icon.png" alt="" aria-hidden="true" className="h-8 w-8 rounded-lg object-contain" />
           </div>
           <div className="text-left">
             <span className="block font-bold text-lg text-slate-900 tracking-tight">Org-Chat</span>

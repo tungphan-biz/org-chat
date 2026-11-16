@@ -1,3 +1,4 @@
+import { Phone as LucidePhone, Video as LucideVideo } from 'lucide-react';
 /**
  * "Cuộc gọi" Telegram: nhật ký cuộc gọi của tài khoản (messages.Search + InputMessagesFilterPhoneCalls), tab Gọi nhỡ,
  * bấm để mở hội thoại. Org-Chat chưa nghe / gọi được (Telegram không công bố giao thức thoại tgcalls) — ghi rõ ở đầu.
@@ -41,13 +42,9 @@ function DirectionIcon({ out, className }: { out: boolean; className?: string })
 
 export function PhoneGlyph({ video, className }: { video?: boolean; className?: string }) {
   return video ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="m22 8-6 4 6 4V8Z" /><rect x="2" y="6" width="14" height="12" rx="2" />
-    </svg>
+    <LucideVideo fill="none" strokeWidth="2" className={className} aria-hidden />
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
+    <LucidePhone fill="none" strokeWidth="2" className={className} aria-hidden />
   );
 }
 

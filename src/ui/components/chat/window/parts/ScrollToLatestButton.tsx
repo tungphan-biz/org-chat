@@ -1,3 +1,4 @@
+import { ArrowDown as LucideArrowDown, ChevronDown as LucideChevronDown } from 'lucide-react';
 /**
  * Nút nổi góc dưới: cuộn xuống tin mới nhất, hoặc "Về tin nhắn mới nhất" khi đang xem tin cũ (nhảy tới tin).
  */
@@ -25,16 +26,11 @@ export function ScrollToLatestButton({ bottomRef, handleReturnToLatest, isViewin
           <Spinner size={4} />
         ) : isViewingHistory ? (
           <>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="4" x2="12" y2="18"/>
-              <polyline points="6 12 12 18 18 12"/>
-            </svg>
+            <LucideArrowDown width="15" height="15" fill="none" strokeWidth="2.4" aria-hidden="true" />
             <span>Về tin nhắn mới nhất</span>
           </>
         ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9.5 12 15.5 18 9.5"/>
-          </svg>
+          <LucideChevronDown width="18" height="18" fill="none" strokeWidth="2.4" aria-hidden="true" />
         )}
       </button>
     </div>

@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronDown as LucideChevronDown, ExternalLink as LucideExternalLink, Image as LucideImage, MessageSquare as LucideMessageSquare, Send as LucideSend, X as LucideX, Zap as LucideZap } from 'lucide-react';
 /**
  * QuickChatModal - Popup soạn tin nhắn nhanh
  * Luôn hiển thị trang chi tiết (không có trang danh sách riêng).
@@ -100,10 +101,7 @@ function AccountSelector({ accounts, selectedId, onSelect }: {
             <span className="text-foreground/80 truncate max-w-[100px]">{info(sel).name}</span>
           </>
         ) : <span className="text-muted-foreground">Chọn TK</span>}
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
-          className={`flex-shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}>
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="3" className={`flex-shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {open && (
@@ -125,9 +123,7 @@ function AccountSelector({ accounts, selectedId, onSelect }: {
                   <p className="text-[11px] text-muted-foreground truncate">{sub}</p>
                 </div>
                 {selectedId === a.zalo_id && (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-400 flex-shrink-0">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
+                  <LucideCheck width="13" height="13" fill="none" strokeWidth="2.5" className="text-blue-400 flex-shrink-0" aria-hidden="true" />
                 )}
               </button>
             );
@@ -186,7 +182,7 @@ function QuickMsgPicker({ getAuth, accountId, channel, onSelect, onClose }: {
       onClick={e => e.stopPropagation()}>
       <div className="px-3 pt-2.5 pb-2 border-b border-border flex-shrink-0">
         <p className="text-[11px] text-yellow-400 font-semibold uppercase tracking-wide mb-1.5 flex items-center gap-1">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <LucideZap width="11" height="11" aria-hidden="true" />
           Tin nhắn nhanh
         </p>
         <input autoFocus value={filter} onChange={e => setFilter(e.target.value)}
@@ -309,7 +305,7 @@ function RecipientRow({ zaloId, channel, contacts, accounts, onSelect }: {
           className="flex-1 bg-transparent text-sm text-foreground placeholder-subtle-foreground focus:outline-none min-w-0"/>
         {searching && <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin flex-shrink-0"/>}
         {query && <button onClick={() => setQuery('')} className="text-muted-foreground hover:text-foreground/80 flex-shrink-0">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <LucideX width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
         </button>}
       </div>
       {all.length > 0 && (
@@ -655,9 +651,7 @@ export default function QuickChatModal() {
         <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border flex-shrink-0 rounded-t-2xl bg-card">
           {/* Chat icon */}
           <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
+            <LucideMessageSquare width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </div>
 
           {/* Target info OR title */}
@@ -691,10 +685,7 @@ export default function QuickChatModal() {
           {target && (
             <button onClick={handleGoToConversation} title="Mở hội thoại đầy đủ"
               className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-muted transition-colors">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
+              <LucideExternalLink width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           )}
 
@@ -702,9 +693,7 @@ export default function QuickChatModal() {
           <button onClick={closeQuickChat}
             className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Đóng (Esc)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -724,9 +713,7 @@ export default function QuickChatModal() {
 
           {!target && !msgsLoading && (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mb-2 opacity-20">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
+              <LucideMessageSquare width="32" height="32" fill="none" strokeWidth="1" className="mb-2 opacity-20" aria-hidden="true" />
               <p className="text-sm">Nhập người nhận ở trên để bắt đầu</p>
             </div>
           )}
@@ -764,7 +751,7 @@ export default function QuickChatModal() {
         {pendingQMMedia && (pendingQMMedia.imagePaths.length > 0 || pendingQMMedia.videoPaths.length > 0) && (
           <div className="flex gap-2 px-3 py-1.5 border-t border-border bg-yellow-500/5 flex-shrink-0 flex-wrap items-center">
             <span className="text-[11px] text-yellow-400 flex-shrink-0 flex items-center gap-1">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <LucideZap width="10" height="10" aria-hidden="true" />
               Kèm:
             </span>
             {pendingQMMedia.imagePaths.map((fp, i) => (
@@ -809,10 +796,7 @@ export default function QuickChatModal() {
                   enqueueImages(sendTo, r.filePaths as string[]);
                 }} title="Gửi ảnh"
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
+                  <LucideImage width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
                 </button>
                 {/* File */}
                 <button onClick={async () => {
@@ -822,18 +806,14 @@ export default function QuickChatModal() {
                   enqueueFile(sendTo, String(r.filePaths[0]));
                 }} title="Gửi file"
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
-                  </svg>
+                  <LucideSend width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
                 </button>
                 {/* Quick messages ⚡ */}
                 <div className="relative">
                   <button onClick={() => setShowQM(v=>!v)}
                     title="Tin nhắn nhanh"
                     className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${showQM?'bg-yellow-500/20 text-yellow-400':'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                    </svg>
+                    <LucideZap width="15" height="15" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                   {showQM && selectedZaloId && (
                     <QuickMsgPicker
@@ -911,7 +891,7 @@ export default function QuickChatModal() {
                 className="w-9 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center text-white transition-colors flex-shrink-0">
                 {sending
                   ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"/>
-                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>}
+                  : <LucideSend width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />}
               </button>
             ) : (
               <button disabled={!target} title="Gửi 👍"

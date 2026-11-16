@@ -1,3 +1,4 @@
+import { Check as LucideCheck, ChevronLeft as LucideChevronLeft, CircleHelp as LucideCircleHelp, RefreshCw as LucideRefreshCw, Shield as LucideShield, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import ipc, { type NativeLoginIpcField, type NativeLoginIpcResult, type NativeLoginIpcStep } from '@/lib/ipc';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -118,17 +119,13 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
                 className="text-muted-foreground hover:text-foreground transition-colors"
                 title="Quay lại"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
+                <LucideChevronLeft width="18" height="18" fill="none" strokeWidth="2.5" aria-hidden="true" />
               </button>
             )}
             <h2 className="text-foreground font-semibold">{headerTitle}</h2>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
-            </svg>
+            <LucideX width="20" height="20" aria-hidden="true" />
           </button>
         </div>
 
@@ -407,9 +404,7 @@ function ProxySelectStep({
               <p className="text-xs text-muted-foreground">Kết nối trực tiếp</p>
             </div>
             {selectedProxyId === null && (
-              <svg className="ml-auto text-blue-400" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20 6L9 17l-5-5" stroke="currentColor" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <LucideCheck className="ml-auto text-blue-400" width="16" height="16" aria-hidden="true" />
             )}
           </button>
           {proxies.map((proxy) => (
@@ -430,9 +425,7 @@ function ProxySelectStep({
                 </p>
               </div>
               {selectedProxyId === proxy.id && (
-                <svg className="ml-auto text-blue-400 flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20 6L9 17l-5-5" stroke="currentColor" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <LucideCheck className="ml-auto text-blue-400 flex-shrink-0" width="16" height="16" aria-hidden="true" />
               )}
             </button>
           ))}
@@ -691,10 +684,7 @@ function QRLoginTab({ onSuccess, proxyId }: { onSuccess: () => void; proxyId?: n
             onClick={handleRefresh}
             className="btn-primary flex items-center gap-2"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="23 4 23 10 17 10" />
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-            </svg>
+            <LucideRefreshCw width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             Làm mới QR
           </button>
         </div>
@@ -802,11 +792,7 @@ function FacebookAccountLoginTab({ onSuccess, proxyId }: { onSuccess: () => void
             onClick={() => setShowSecretGuide(true)}
             className="text-indigo-400 hover:text-indigo-300 text-[11px] underline underline-offset-2 transition-colors flex items-center gap-1"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
+            <LucideCircleHelp width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
             Hướng dẫn lấy mã
           </button>
         </div>
@@ -829,9 +815,7 @@ function FacebookAccountLoginTab({ onSuccess, proxyId }: { onSuccess: () => void
         />
         {need2FA && (
           <p className="text-red-400/70 text-[11px] mt-1.5 flex items-center gap-1">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
+            <LucideShield width="10" height="10" fill="none" strokeWidth="2" aria-hidden="true" />
             Bắt buộc nhập mã bí mật 2FA để đăng nhập
           </p>
         )}
@@ -1340,9 +1324,7 @@ function CookieGuidePopup({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
-            </svg>
+            <LucideX width="18" height="18" aria-hidden="true" />
           </button>
         </div>
 
@@ -1507,9 +1489,7 @@ function SecretKeyGuidePopup({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
-            </svg>
+            <LucideX width="18" height="18" aria-hidden="true" />
           </button>
         </div>
 

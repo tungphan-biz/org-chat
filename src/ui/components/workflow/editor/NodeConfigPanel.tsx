@@ -1,3 +1,4 @@
+import { Braces as LucideBraces, Check as LucideCheck, CircleCheck as LucideCircleCheck, Search as LucideSearch, X as LucideX } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import ipc, {buildZaloAuth} from '@/lib/ipc';
 import DataAccessor from '@/lib/data/DataAccessor';
@@ -3039,10 +3040,7 @@ const SECTION_ICONS: Record<string, SectionIcon> = {
 /** `{ }` glyph for template-variable affordances. */
 function BracesGlyph({ className = 'w-3 h-3' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1" />
-      <path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1" />
-    </svg>
+    <LucideBraces fill="none" strokeWidth="2.25" className={className} aria-hidden="true" />
   );
 }
 
@@ -3517,9 +3515,7 @@ function LabelPickerModal({
             onClick={onClose}
             className="w-8 h-8 rounded-lg bg-muted/50 hover:bg-accent flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -3687,9 +3683,7 @@ function LabelPickerModal({
                             mode === 'single' ? (
                               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: textColor }} />
                             ) : (
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                                <polyline points="20 6 9 17 4 12"/>
-                              </svg>
+                              <LucideCheck width="12" height="12" fill="none" strokeWidth="3" aria-hidden="true" />
                             )
                           )}
                         </span>
@@ -3714,9 +3708,7 @@ function LabelPickerModal({
 
                         {/* Selected indicator */}
                         {isSelected && !acc && (
-                          <svg className="w-5 h-5 flex-shrink-0 ml-auto" style={{ color: bgColor }} fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
+                          <LucideCircleCheck className="w-5 h-5 flex-shrink-0 ml-auto" style={{ color: bgColor }} aria-hidden="true" />
                         )}
                       </button>
                     );
@@ -3873,9 +3865,7 @@ function LabelPickerField({
                     className="w-4 h-4 flex items-center justify-center rounded hover:bg-black/20 transition-colors"
                     title="Bỏ chọn"
                   >
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
+                    <LucideX width="10" height="10" fill="none" strokeWidth="3" aria-hidden="true" />
                   </button>
                 </span>
               );
@@ -4092,18 +4082,14 @@ function NodePickerModal({
           <button onClick={onClose} className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
             isLight ? 'hover:bg-gray-100 text-muted-foreground' : 'hover:bg-muted text-muted-foreground'
           }`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Search */}
         <div className={`px-4 py-3 border-b ${isLight ? 'border-gray-200' : 'border-border/50'}`}>
           <div className="relative">
-            <svg className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-muted-foreground' : 'text-muted-foreground'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
+            <LucideSearch className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-muted-foreground' : 'text-muted-foreground'}`} fill="none" strokeWidth="2" aria-hidden="true" />
             <input
               type="text" placeholder="Tìm theo tên, ID, loại node..."
               value={search} onChange={e => setSearch(e.target.value)}

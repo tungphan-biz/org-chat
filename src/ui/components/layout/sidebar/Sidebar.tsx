@@ -1,3 +1,4 @@
+import { Bot as LucideBot, BriefcaseBusiness as LucideBriefcaseBusiness, ChartLine as LucideChartLine, ContactRound as LucideContactRound, LayoutGrid as LucideLayoutGrid, Link as LucideLink, Menu as LucideMenu, MessageSquare as LucideMessageSquare, Network as LucideNetwork, Plus as LucidePlus, Power as LucidePower, Settings as LucideSettings, SquareCheck as LucideSquareCheck, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import ipc from '@/lib/ipc';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -33,10 +34,7 @@ function DisconnectedBadge() {
       title="Chưa kết nối"
       aria-label="Chưa kết nối"
     >
-      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M18.4 6.6a9 9 0 1 1-12.8 0" />
-        <line x1="12" y1="2" x2="12" y2="12" />
-      </svg>
+      <LucidePower width="9" height="9" fill="none" stroke="#fff" strokeWidth="3" aria-hidden />
     </span>
   );
 }
@@ -158,14 +156,10 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
           >
             {showExpanded ? (
               /* X - đóng */
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             ) : (
               /* Hamburger - mở rộng */
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" />
-              </svg>
+              <LucideMenu width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -188,12 +182,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
                   : 'bg-sidebar-foreground/15 text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground ring-transparent'
               }`}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
+              <LucideUsers width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
             {/* Exit button - góc trên phải */}
             <button
@@ -201,9 +190,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
               title="Thoát chế độ Gộp tài khoản"
               className="absolute -top-2 -right-3 w-5 h-5 rounded-full bg-sidebar-foreground/15 flex items-center justify-center text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground transition-colors z-10"
             >
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="9" height="9" fill="none" strokeWidth="3" aria-hidden="true" />
             </button>
           </div>
 
@@ -408,9 +395,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
             // Nhiều tài khoản phải cuộn: không để flex bóp dẹt nút (các ô tài khoản cũng flex-shrink-0)
             className="w-10 h-10 flex-shrink-0 rounded-full bg-sidebar-foreground/15 hover:bg-sidebar-hover flex items-center justify-center text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors border-2 border-dashed border-sidebar-foreground/40"
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 2a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2Z" />
-            </svg>
+            <LucidePlus width="16" height="16" aria-hidden="true" />
           </button>
           )}
         </div>
@@ -439,83 +424,37 @@ const RAIL_DOT_CLASS = 'absolute top-1 right-1 w-2 h-2 bg-destructive rounded-fu
 function NavBtn({ icon, label, active, onClick, dot }: { icon: string; label: string; active: boolean; onClick: () => void; dot?: boolean }) {
   const icons: Record<string, React.ReactNode> = {
     dashboard: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
-      </svg>
+      <LucideLayoutGrid width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
     ),
     chat: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
+      <LucideMessageSquare width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
     ),
     friends: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
+      <LucideUsers width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
     ),
     crm: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
-        <circle cx="9" cy="10.5" r="2.25"/>
-        <path d="M5.5 16c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4"/>
-        <path d="M14.5 9.5h4M14.5 13h4"/>
-      </svg>
+      <LucideContactRound width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
     workflow: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/>
-        <circle cx="12" cy="18" r="2"/>
-        <path d="M7 6h10M5 8v4a7 7 0 0 0 7 7M19 8v4a7 7 0 0 1-7 7"/>
-      </svg>
+      <LucideNetwork width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
     integration: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-      </svg>
+      <LucideLink width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
     tools: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-        <line x1="12" y1="12" x2="12" y2="12.01"/>
-      </svg>
+      <LucideBriefcaseBusiness width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
     analytics: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 21H4.6c-.56 0-.84 0-1.054-.109a1 1 0 0 1-.437-.437C3 20.24 3 19.96 3 19.4V3"/>
-          <path d="M7 14l4-4 4 4 6-6"/>
-        </svg>
+        <LucideChartLine width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
     settings: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </svg>
+      <LucideSettings width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
     ),
     bot: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="3" y="11" width="18" height="10" rx="2" />
-        <circle cx="12" cy="5" r="2" />
-        <path d="M12 7v4" />
-        <line x1="8" y1="16" x2="8" y2="16" />
-        <line x1="16" y1="16" x2="16" y2="16" />
-      </svg>
+      <LucideBot width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
     ),
     erp: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-      </svg>
+      <LucideSquareCheck width="20" height="20" fill="none" strokeWidth="1.8" aria-hidden="true" />
     ),
   };
 
@@ -633,60 +572,31 @@ function NavIcon({ name, size = 20 }: { name: string; size?: number }) {
   switch (name) {
     case 'dashboard':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
-        </svg>
+        <LucideLayoutGrid width={size} height={size} fill="none" strokeWidth="2" aria-hidden="true" />
       );
     case 'chat':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
+        <LucideMessageSquare width={size} height={size} fill="none" strokeWidth="2" aria-hidden="true" />
       );
     case 'friends':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
+        <LucideUsers width={size} height={size} fill="none" strokeWidth="2" aria-hidden="true" />
       );
     case 'crm':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
-        <circle cx="9" cy="10.5" r="2.25"/>
-        <path d="M5.5 16c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4"/>
-        <path d="M14.5 9.5h4M14.5 13h4"/>
-      </svg>
+        <LucideContactRound width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'workflow':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/>
-        <circle cx="12" cy="18" r="2"/>
-        <path d="M7 6h10M5 8v4a7 7 0 0 0 7 7M19 8v4a7 7 0 0 1-7 7"/>
-      </svg>
+        <LucideNetwork width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'integration':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" strokeWidth="1.8"
-           strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-      </svg>
+        <LucideLink width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'analytics':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 21H4.6c-.56 0-.84 0-1.054-.109a1 1 0 0 1-.437-.437C3 20.24 3 19.96 3 19.4V3"/>
-          <path d="M7 14l4-4 4 4 6-6"/>
-        </svg>
+        <LucideChartLine width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'facebook':
       return (
@@ -696,25 +606,17 @@ function NavIcon({ name, size = 20 }: { name: string; size?: number }) {
       );
     case 'tools':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-          <line x1="12" y1="12" x2="12" y2="12.01"/>
-        </svg>
+        <LucideBriefcaseBusiness width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'erp':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-        </svg>
+        <LucideSquareCheck width={size} height={size} fill="none" strokeWidth="1.8" aria-hidden="true" />
       );
     case 'plugin':
       return <span className="inline-flex [&_svg]:w-full [&_svg]:h-full" style={{ width: size, height: size }}><PluginIcon className="w-full h-full" /></span>;
     case 'settings':
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </svg>
+        <LucideSettings width={size} height={size} fill="none" strokeWidth="2" aria-hidden="true" />
       );
     default:
       return null;

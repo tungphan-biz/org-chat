@@ -1,3 +1,4 @@
+import { Play as LucidePlay } from 'lucide-react';
 /**
  * Tin định dạng phong phú Telegram (layer 23x, message.richMessage) vẽ như Telegram: tiêu đề đậm, đoạn, danh sách / ô
  * đánh dấu, trích dẫn, bảng, mã, nút — và ẢNH / VIDEO THẬT trong tin (trước đây chỉ là nhãn "🖼 Ảnh").
@@ -240,7 +241,7 @@ export default function TelegramRichMessageBody({ msg, onOpenImages, highlight, 
                     {busy[block.id] ? (
                       <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                     ) : (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                      <LucidePlay width="20" height="20" aria-hidden />
                     )}
                   </span>
                   <span className="rounded bg-black/55 px-1.5 py-0.5 text-[11px]">

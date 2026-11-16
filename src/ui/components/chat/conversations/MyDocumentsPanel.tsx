@@ -1,3 +1,4 @@
+import { ArrowLeft as LucideArrowLeft } from 'lucide-react';
 /**
  * MyDocumentsPanel.tsx - Hộp thư gộp: My Documents của từng tài khoản đang gộp (Zalo My Documents, Telegram Tin nhắn đã
  * lưu), trình bày như danh sách chủ đề của nhóm forum: ảnh + tên tài khoản, giờ và tin mới nhất, số chưa đọc. Bấm một
@@ -39,7 +40,7 @@ export default function MyDocumentsPanel({ entries, activeKey, onSelect, onBack 
     <div className="flex flex-col h-full bg-background">
       <div className="flex items-center gap-2 px-2 py-2 border-b border-border bg-card/50">
         <button onClick={onBack} title="Quay lại" className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+          <LucideArrowLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-foreground truncate">{MY_DOCUMENTS_NAME}</h3>

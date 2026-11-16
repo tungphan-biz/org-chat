@@ -1,3 +1,4 @@
+import { MessageSquare as LucideMessageSquare, RefreshCw as LucideRefreshCw } from 'lucide-react';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -221,9 +222,7 @@ export default function CRMSearchTab() {
                 : <button onClick={() => openAddFriendModal(searchResult.uid, searchResult.display_name || searchResult.zalo_name, searchResult.avatar)} className="btn-primary flex-1 text-sm">Kết bạn</button>}
             <button onClick={() => handleMessage(searchResult.uid, { displayName: searchResult.display_name || searchResult.zalo_name, avatar: searchResult.avatar })}
               className="btn-primary flex-1 text-sm flex items-center justify-center gap-1">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <LucideMessageSquare width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               Nhắn tin
             </button>
           </div>
@@ -248,10 +247,7 @@ export default function CRMSearchTab() {
           <span className="text-xs font-semibold text-foreground/80 uppercase tracking-wide">Gợi ý kết bạn</span>
           <button onClick={loadRecommendations} disabled={recsLoading}
             className="flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 disabled:opacity-40 transition-colors">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-              className={recsLoading ? 'animate-spin' : ''}>
-              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
+            <LucideRefreshCw width="11" height="11" fill="none" strokeWidth="2.5" className={recsLoading ? 'animate-spin' : ''} aria-hidden="true" />
             {recsLoading ? 'Đang tải...' : 'Làm mới'}
           </button>
         </div>

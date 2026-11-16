@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import ipc from '@/lib/ipc';
 import { useEmployeeStore } from '@/store/employee/employeeStore';
@@ -256,7 +257,7 @@ export default function EmployeeKPIPanel() {
                                                     className="text-[10px] text-blue-400 hover:text-blue-300 transition-colors"
                                                     title="Xem phiên đăng nhập"
                                                 >
-                                                    <svg className={`w-3 h-3 transition-transform ${expandedId === s.employee_id ? '' : '-rotate-90'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9" /></svg>
+                                                    <LucideChevronDown className={`w-3 h-3 transition-transform ${expandedId === s.employee_id ? '' : '-rotate-90'}`} fill="none" strokeWidth="2.5" aria-hidden="true" />
                                                 </button>
                                             </td>
                                         </tr>

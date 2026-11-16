@@ -1,3 +1,4 @@
+import { MessageSquare as LucideMessageSquare, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 import type { CRMContact, CRMNote } from '@/store/crm/crmStore';
 import type { LabelData } from '@/store/app/appStore';
@@ -308,13 +309,13 @@ export default function CRMContactDetailPanel({ contact, channel = CHANNEL.ZALO,
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <span className="text-sm font-semibold text-foreground flex-1 truncate">{name}</span>
         <button onClick={() => onMessage(contact)}
           title="Nhắn tin"
           className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <LucideMessageSquare width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       </div>
 

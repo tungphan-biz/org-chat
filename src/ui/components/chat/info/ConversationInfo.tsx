@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, RefreshCw as LucideRefreshCw, SquarePen as LucideSquarePen } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useChatStore } from '@/store/chat/chatStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -570,9 +571,7 @@ function UserConversationInfo() {
         <div className="flex items-center gap-2 px-3 py-3 border-b border-border">
           <button onClick={() => setShowMutualGroups(false)}
             className="p-1 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
+            <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           <span className="text-sm font-semibold text-foreground flex-1 text-center pr-6">
             Nhóm chung ({mutualGroups.length})
@@ -596,9 +595,7 @@ function UserConversationInfo() {
                 size="sm"
               />
               <span className="text-sm text-foreground truncate flex-1">{g.name || g.groupId}</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-                <polyline points="9 18 15 12 9 6"/>
-              </svg>
+              <LucideChevronRight width="13" height="13" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
             </button>
           ))}
           {!mutualGroupsLoading && mutualGroups.length === 0 && (
@@ -636,11 +633,7 @@ function UserConversationInfo() {
         {(channelCap.supportsAlias || channelCap.supportsPinConversation) && (
         <button title="Cập nhật thông tin" onClick={handleRefresh} disabled={loading}
           className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-50 flex-shrink-0">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            className={loading ? 'animate-spin' : ''}>
-            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-          </svg>
+          <LucideRefreshCw width="15" height="15" fill="none" strokeWidth="2" className={loading ? 'animate-spin' : ''} aria-hidden="true" />
         </button>
         )}
       </div>
@@ -689,19 +682,11 @@ function UserConversationInfo() {
                 className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
                 disabled={aliasRefreshing}
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                  className={aliasRefreshing ? 'animate-spin' : ''}>
-                  <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                  <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-                </svg>
+                <LucideRefreshCw width="13" height="13" fill="none" strokeWidth="2" className={aliasRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
               </button>
             )}
             {canEditAlias && (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              className={`text-foreground/80 transition-opacity flex-shrink-0 ${hovering ? 'opacity-100' : 'opacity-0'}`}>
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="14" height="14" fill="none" strokeWidth="2" className={`text-foreground/80 transition-opacity flex-shrink-0 ${hovering ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
             )}
           </div>
         )}
@@ -949,10 +934,7 @@ function ContactInfoRow({ icon, label, value, placeholder, editing, editValue, o
         <button onClick={onStartEdit}
           className="text-muted-foreground hover:text-foreground/80 transition-colors flex-shrink-0 ml-2"
           title="Sửa">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
+          <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
       )}
     </div>

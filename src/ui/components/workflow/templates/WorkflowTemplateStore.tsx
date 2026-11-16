@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft, Download as LucideDownload, ExternalLink as LucideExternalLink, Eye as LucideEye, Search as LucideSearch, Sun as LucideSun, X as LucideX } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import ReactFlow, { Background, Controls, MiniMap, MarkerType } from 'reactflow';
 import 'reactflow/dist/style.css';
@@ -110,11 +111,11 @@ function TemplateCard({
       {/* Stats */}
       <div className="flex items-center gap-3 text-[11px] text-muted-foreground mb-4">
         <span className="flex items-center gap-1">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <LucideSun width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
           {tpl.nodes.length} bước
         </span>
         <span className="flex items-center gap-1">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <LucideExternalLink width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
           {tpl.edges.length} kết nối
         </span>
       </div>
@@ -134,18 +135,14 @@ function TemplateCard({
           onClick={onPreview}
           className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-card hover:bg-muted border border-border text-foreground/80 text-xs font-medium rounded-xl transition-colors"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-          </svg>
+          <LucideEye width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
           Xem trước
         </button>
         <button
           onClick={onInstall}
           className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition-colors"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
+          <LucideDownload width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
           Cài đặt
         </button>
       </div>
@@ -228,15 +225,11 @@ function PreviewModal({
             onClick={onInstall}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-colors flex-shrink-0"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
+            <LucideDownload width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
             Cài đặt workflow này
           </button>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex-shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -407,9 +400,7 @@ function InstallModal({
             </div>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -581,9 +572,7 @@ export default function WorkflowTemplateStore({ onBack, onEdit }: Props) {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <button onClick={onBack} className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1 transition-colors">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="15 18 9 12 15 6"/>
-              </svg>
+              <LucideChevronLeft width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               Quay lại
             </button>
             <div className="w-px h-5 bg-muted" />
@@ -603,10 +592,7 @@ export default function WorkflowTemplateStore({ onBack, onEdit }: Props) {
         <div className="flex items-center gap-3 flex-wrap">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px] max-w-[400px]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
+            <LucideSearch width="14" height="14" fill="none" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -616,9 +602,7 @@ export default function WorkflowTemplateStore({ onBack, onEdit }: Props) {
             {search && (
               <button onClick={() => setSearch('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/80 transition-colors">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <LucideX width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             )}
           </div>

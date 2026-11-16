@@ -1,3 +1,4 @@
+import { LoaderCircle as LucideLoaderCircle, UserRoundPlus as LucideUserRoundPlus, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import DataAccessor, { isReadFailure } from '@/lib/data/DataAccessor';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
@@ -35,9 +36,7 @@ interface AddToContactsModalProps {
 }
 
 const SpinIcon = (
-  <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-  </svg>
+  <LucideLoaderCircle className="animate-spin" width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -311,10 +310,7 @@ export default function AddToContactsModal({ contacts, zaloId: overrideZaloId, o
         <div className="px-6 pt-5 pb-3 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center flex-shrink-0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-                <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-              </svg>
+              <LucideUserRoundPlus width="16" height="16" fill="none" stroke="#4ade80" strokeWidth="2.5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground text-sm">Thêm vào Liên hệ CRM</h3>
@@ -401,9 +397,7 @@ export default function AddToContactsModal({ contacts, zaloId: overrideZaloId, o
                     </div>
                     <button onClick={() => removeResolved(c.contactId)}
                       className="text-muted-foreground hover:text-red-400 transition-colors flex-shrink-0 p-0.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                      </svg>
+                      <LucideX width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -576,10 +570,7 @@ export default function AddToContactsModal({ contacts, zaloId: overrideZaloId, o
               {processing
                 ? <>{SpinIcon} Đang xử lý...</>
                 : <>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
-                      <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
-                    </svg>
+                    <LucideUserRoundPlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
                     Thêm {finalContacts.length} liên hệ
                   </>
               }

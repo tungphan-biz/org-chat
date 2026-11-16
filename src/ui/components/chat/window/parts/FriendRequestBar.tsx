@@ -1,3 +1,4 @@
+import { Check as LucideCheck, Plus as LucidePlus, UserRoundMinus as LucideUserRoundMinus, X as LucideX } from 'lucide-react';
 import React from 'react';
 import { Spinner } from '@/components/common/PageLoading';
 import { useAppStore } from '@/store/app/appStore';
@@ -198,12 +199,7 @@ export default function FriendRequestBar({ zaloId, userId, contact, getAuth, onR
       <div className="flex items-center gap-3 px-4 py-2.5 bg-card/80 border-b border-border/60 flex-shrink-0">
         {/* Icon */}
         <div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-400">
-            <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <line x1="19" y1="8" x2="19" y2="14"/>
-            <line x1="22" y1="11" x2="16" y2="11"/>
-          </svg>
+          <LucideUserRoundMinus width="14" height="14" fill="none" strokeWidth="2" className="text-blue-400" aria-hidden="true" />
         </div>
 
         {/* Text */}
@@ -233,7 +229,7 @@ export default function FriendRequestBar({ zaloId, userId, contact, getAuth, onR
               disabled={sending}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Kết bạn
             </button>
           )}
@@ -245,7 +241,7 @@ export default function FriendRequestBar({ zaloId, userId, contact, getAuth, onR
             >
               {sending
                 ? <Spinner size={3} />
-                : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                : <LucideX width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
               }
               Huỷ yêu cầu
             </button>
@@ -266,7 +262,7 @@ export default function FriendRequestBar({ zaloId, userId, contact, getAuth, onR
               >
                 {sending
                   ? <Spinner size={3} />
-                  : <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  : <LucideCheck width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 }
                 Chấp nhận
               </button>
@@ -301,7 +297,7 @@ export default function FriendRequestBar({ zaloId, userId, contact, getAuth, onR
               </div>
               <button onClick={() => setSendPopupOpen(false)}
                 className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               </button>
             </div>
 

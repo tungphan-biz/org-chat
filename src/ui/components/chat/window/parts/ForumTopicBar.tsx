@@ -1,3 +1,4 @@
+import { ChevronLeft as LucideChevronLeft } from 'lucide-react';
 /**
  * Nhóm Telegram dạng forum / bình luận bài kênh: tên chủ đề đang mở + nút quay lại danh sách chủ đề.
  */
@@ -21,9 +22,7 @@ export function ForumTopicBar({ activeForumTopicId, activeTopicTitle }: ForumTop
         className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
         title="Quay lại danh sách chủ đề"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <polyline points="15 18 9 12 15 6" />
-        </svg>
+        <LucideChevronLeft width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
         <span>{activeForumTopicId ? 'Chủ đề' : 'Bài đăng'}</span>
       </button>
       <span className="text-subtle-foreground">/</span>

@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown, Search as LucideSearch, X as LucideX } from 'lucide-react';
 import React, { useState } from 'react';
 import { NODE_GROUPS } from '../nodes/workflowConfig';
 import { Channel } from '../../../../configs/channels/channelConfig';
@@ -44,10 +45,7 @@ export default function NodePalette({ channel }: Props) {
       <div className="px-3 pt-3 pb-2.5 flex-shrink-0">
         <p className="text-[11px] font-semibold wf-muted mb-2">Kéo node vào sơ đồ</p>
         <div className="relative">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            className="wf-faint absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <LucideSearch width="13" height="13" fill="none" strokeWidth="2" className="wf-faint absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -56,9 +54,7 @@ export default function NodePalette({ channel }: Props) {
           />
           {search && (
             <button onClick={() => setSearch('')} className="wf-icon-btn absolute right-1 top-1/2 -translate-y-1/2 !w-6 !h-6">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -80,12 +76,7 @@ export default function NodePalette({ channel }: Props) {
                 <span className="wf-palette-group__dot" />
                 <span className="truncate">{group.label}</span>
                 <span className="wf-palette-group__count">{group.items.length}</span>
-                <svg
-                  width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-                  className={`flex-shrink-0 transition-transform ${collapsed[group.label] ? '-rotate-90' : ''}`}
-                >
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
+                <LucideChevronDown width="10" height="10" fill="none" strokeWidth="2.5" className={`flex-shrink-0 transition-transform ${collapsed[group.label] ? '-rotate-90' : ''}`} aria-hidden="true" />
               </button>
 
               {/* Node items */}

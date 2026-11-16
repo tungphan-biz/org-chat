@@ -1,3 +1,4 @@
+import { Send as LucideSend, X as LucideX } from 'lucide-react';
 /**
  * AIQuickPanel.tsx
  * Side panel chat trực tiếp với AI - hiển thị bên phải khung chat.
@@ -300,9 +301,7 @@ export default function AIQuickPanel({ onClose }: { onClose: () => void }) {
           </h2>
           <button onClick={onClose}
             className="w-7 h-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -501,9 +500,7 @@ export default function AIQuickPanel({ onClose }: { onClose: () => void }) {
             />
             <button onClick={handleSend} disabled={loading || !input.trim()}
               className="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 flex items-center justify-center text-white transition-colors flex-shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-              </svg>
+              <LucideSend width="14" height="14" aria-hidden="true" />
             </button>
           </div>
         </div>

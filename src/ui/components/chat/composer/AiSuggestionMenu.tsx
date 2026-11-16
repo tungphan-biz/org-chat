@@ -1,3 +1,4 @@
+import { Check as LucideCheck } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc from '@/lib/ipc';
@@ -28,7 +29,7 @@ function CheckRow({ checked, danger, label, onClick }: { checked: boolean; dange
       className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-muted/70">
       <span className={cn('flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border',
         checked ? (danger ? 'border-destructive bg-destructive text-destructive-foreground' : 'border-primary bg-primary text-primary-foreground') : 'border-input bg-muted')}>
-        {checked && <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>}
+        {checked && <LucideCheck className="h-3 w-3" fill="none" strokeWidth="3" aria-hidden="true" />}
       </span>
       <span className="leading-5 text-foreground">{label}</span>
     </button>

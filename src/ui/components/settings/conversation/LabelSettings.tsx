@@ -1,3 +1,4 @@
+import { Circle as LucideCircle, CircleCheck as LucideCircleCheck, CircleHelp as LucideCircleHelp, CloudDownload as LucideCloudDownload, Grip as LucideGrip, Plus as LucidePlus, SquarePen as LucideSquarePen, Trash2 as LucideTrash2 } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
@@ -65,11 +66,7 @@ function LabelRow({
       <div className="flex items-center gap-3">
         {/* Drag handle */}
         <div className="cursor-grab text-muted-foreground hover:text-muted-foreground select-none shrink-0" title="Kéo để sắp xếp">
-          <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
-            <circle cx="3" cy="2.5" r="1.2"/><circle cx="7" cy="2.5" r="1.2"/>
-            <circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/>
-            <circle cx="3" cy="11.5" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>
-          </svg>
+          <LucideGrip width="10" height="14" aria-hidden="true" />
         </div>
         {/* Label preview */}
         <div className="px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow shrink-0 min-w-0 max-w-[180px] text-foreground"
@@ -92,23 +89,17 @@ function LabelRow({
           <button onClick={onToggleActive} title={isActive ? 'Tắt' : 'Bật'}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isActive ? 'text-green-400 hover:bg-green-500/10' : 'text-muted-foreground hover:bg-muted hover:text-muted-foreground'}`}>
             {isActive
-              ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
-              : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/></svg>
+              ? <LucideCircleCheck width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
+              : <LucideCircle width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
             }
           </button>
           <button onClick={onEdit} title="Sửa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
           <button onClick={onDelete} title="Xóa"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-              <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-            </svg>
+            <LucideTrash2 width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -179,20 +170,14 @@ function ZaloLabelsSection({
         {onSyncToLocal && (
           <button onClick={onSyncToLocal}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-card hover:bg-muted border border-border rounded-lg text-xs text-foreground/80 hover:text-foreground transition-colors">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/>
-              <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/>
-            </svg>
+            <LucideCloudDownload width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
             Đồng bộ về Local
           </button>
         )}
         {onEdit && (
           <button onClick={onEdit}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-xs text-white transition-colors">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
             Chỉnh sửa nhãn Zalo
           </button>
         )}
@@ -237,19 +222,13 @@ function ZaloLabelsSection({
                 {onSaveItem && (
                   <button onClick={() => startEdit(idx, label)} title="Sửa"
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                    </svg>
+                    <LucideSquarePen width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                 )}
                 {onDeleteItem && (
                   <button onClick={() => onDeleteItem(label)} title="Xóa"
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                      <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                    </svg>
+                    <LucideTrash2 width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -607,17 +586,11 @@ function ZaloLabelsEditModal({ zaloId, accountName, initialLabels, buildAuth, on
                   <div className="flex-1 min-w-0" />
                   <button onClick={() => setEditIdx(idx)} title="Sửa"
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10 transition-colors">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                    </svg>
+                    <LucideSquarePen width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                   <button onClick={() => handleDeleteLabel(idx)} title="Xóa"
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                      <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                    </svg>
+                    <LucideTrash2 width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                   </button>
                 </div>
               )}
@@ -626,7 +599,7 @@ function ZaloLabelsEditModal({ zaloId, accountName, initialLabels, buildAuth, on
           {addingNew ? (
             <div className="bg-card border border-blue-600/40 rounded-xl p-3 space-y-2.5">
               <p className="text-xs text-blue-400 font-medium flex items-center gap-1">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <LucidePlus width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
                 Nhãn mới
               </p>
               <div className="flex items-center gap-2">
@@ -661,7 +634,7 @@ function ZaloLabelsEditModal({ zaloId, accountName, initialLabels, buildAuth, on
           ) : (
             <button onClick={() => setAddingNew(true)}
               className="w-full py-2.5 border-2 border-dashed border-border hover:border-blue-600/50 text-muted-foreground hover:text-blue-400 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Thêm nhãn mới
             </button>
           )}
@@ -1016,9 +989,7 @@ export default function LabelSettings({ accounts, filterAccounts, searchText }: 
         {/* Help button - right next to tabs */}
         <button onClick={() => setShowHelp(true)} title="Hướng dẫn sử dụng"
           className="p-1.5 hover:bg-muted rounded-full text-muted-foreground hover:text-primary transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
+          <LucideCircleHelp className="w-4 h-4" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         {/* Action buttons */}
         <div className="ml-auto flex items-center gap-2">
@@ -1028,7 +999,7 @@ export default function LabelSettings({ accounts, filterAccounts, searchText }: 
             </button>
             <button onClick={() => setLabelModal({ open: true, data: null })}
               className="bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <LucidePlus width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Thêm nhãn
             </button>
           </>)}

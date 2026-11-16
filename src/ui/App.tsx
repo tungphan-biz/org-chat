@@ -1,3 +1,4 @@
+import { X as LucideX } from 'lucide-react';
 import React, { Suspense, useCallback, useEffect, useState, useRef } from 'react';
 import TopBar from './components/layout/topbar/TopBar';
 import Sidebar from './components/layout/sidebar/Sidebar';
@@ -1918,9 +1919,7 @@ export default function App() {
               ${theme === 'light'
                 ? 'text-muted-foreground hover:text-muted-foreground hover:bg-gray-100'
                 : 'text-muted-foreground hover:text-foreground/80 hover:bg-muted/60'}`}>
-            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor">
-              <path d="M6.06 5l2.47-2.47A.75.75 0 007.47 1.47L5 3.94 2.53 1.47A.75.75 0 001.47 2.53L3.94 5 1.47 7.47a.75.75 0 001.06 1.06L5 6.06l2.47 2.47a.75.75 0 001.06-1.06L6.06 5z"/>
-            </svg>
+            <LucideX width="9" height="9" aria-hidden="true" />
           </button>
         </div>
       )}

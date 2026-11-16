@@ -1,3 +1,4 @@
+import { ArrowLeft as LucideArrowLeft, Pin as LucidePin, Plus as LucidePlus } from 'lucide-react';
 /**
  * ForumTopicsPanel.tsx - Danh sách chủ đề (topic) của nhóm forum Telegram, trình bày như Telegram: biểu tượng chủ đề,
  * tên + giờ tin mới nhất, "người gửi: nội dung", số chưa đọc (xám khi tắt thông báo), ghim / đã đóng. Chủ đề ghim theo
@@ -48,9 +49,7 @@ const EMPTY_TOPICS: ForumTopicRow[] = [];
 /** Ghim (đinh ghim) — như Telegram, hiện bên phải khi chủ đề ghim không có tin chưa đọc. */
 function PinGlyph({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
-      <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
-    </svg>
+    <LucidePin aria-hidden className={className} />
   );
 }
 
@@ -184,7 +183,7 @@ export default function ForumTopicsPanel({ accountId, chatId, chatName, activeTo
       {/* Header */}
       <div className="flex items-center gap-2 px-2 py-2 border-b border-border bg-card/50">
         <button onClick={onBack} title="Quay lại" className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+          <LucideArrowLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-foreground truncate">{chatName}</h3>
@@ -195,7 +194,7 @@ export default function ForumTopicsPanel({ accountId, chatId, chatName, activeTo
         </div>
         {canManageTopics && (
           <button onClick={handleCreateTopic} className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Tạo chủ đề mới">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            <LucidePlus width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         )}
       </div>

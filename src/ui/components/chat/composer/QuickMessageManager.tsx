@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown, Database as LucideDatabase, Image as LucideImage, MessageSquare as LucideMessageSquare, Play as LucidePlay, Plus as LucidePlus, RefreshCw as LucideRefreshCw, SquarePen as LucideSquarePen, Trash2 as LucideTrash2, Video as LucideVideo, Zap as LucideZap } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import DataAccessor, { isReadFailure, readFailureMessage } from '@/lib/data/DataAccessor';
 import { useEmployeeResync } from '@/hooks/accounts/useEmployeeResync';
@@ -241,9 +242,7 @@ function QuickMessageDialog({
             ) : (
               <button onClick={handlePickImage}
                 className="self-start flex items-center gap-2 px-4 py-2 bg-muted hover:bg-accent border border-input rounded-xl text-sm text-foreground/80 hover:text-foreground transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
+                <LucideImage width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
                 Thêm ảnh
               </button>
             )
@@ -270,9 +269,7 @@ function QuickMessageDialog({
                           <div className="w-20 h-20 rounded-xl border border-input bg-muted flex flex-col items-center justify-center gap-1 overflow-hidden relative">
                             <video src={fileUrl} className="absolute inset-0 w-full h-full object-cover opacity-60" muted />
                             <div className="relative z-10 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                                <polygon points="5 3 19 12 5 21 5 3"/>
-                              </svg>
+                              <LucidePlay width="14" height="14" fill="white" aria-hidden="true" />
                             </div>
                           </div>
                         )}
@@ -293,16 +290,12 @@ function QuickMessageDialog({
               <div className="flex items-center gap-2 flex-wrap">
                 <button onClick={handlePickLocalImages}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-accent border border-input rounded-lg text-xs text-foreground/80 hover:text-foreground transition-colors">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                  </svg>
+                  <LucideImage width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   Thêm ảnh
                 </button>
                 <button onClick={handlePickLocalVideos}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-accent border border-input rounded-lg text-xs text-foreground/80 hover:text-foreground transition-colors">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                  </svg>
+                  <LucideVideo width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
                   Thêm video
                 </button>
                 {localMediaFiles.length > 0 && (
@@ -374,14 +367,10 @@ function SyncDropdown({ onSync, syncing, anchorRef }: {
       >
         {syncing
           ? <div className="w-3 h-3 border border-border-strong border-t-transparent rounded-full animate-spin" />
-          : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/>
-            </svg>
+          : <LucideRefreshCw width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
         }
         Đồng bộ
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+        <LucideChevronDown width="9" height="9" fill="none" strokeWidth="2.5" aria-hidden="true" />
       </button>
       {open && !syncing && (
         <div className="absolute top-full left-0 mb-1.5 bg-card border border-input rounded-xl shadow-2xl overflow-hidden min-w-[200px]"
@@ -393,10 +382,7 @@ function SyncDropdown({ onSync, syncing, anchorRef }: {
             onClick={() => { setOpen(false); onSync('replace'); }}
             className="w-full flex items-start gap-2.5 px-3 py-2.5 hover:bg-muted transition-colors text-left"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-orange-400 mt-0.5 flex-shrink-0">
-              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-              <path d="M10 11v6"/><path d="M14 11v6"/>
-            </svg>
+            <LucideTrash2 width="14" height="14" fill="none" strokeWidth="2" className="text-orange-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
             <div>
               <p className="text-xs text-foreground font-medium">Thay thế</p>
               <p className="text-[11px] text-muted-foreground leading-snug">Xóa local cũ, dùng dữ liệu Zalo</p>
@@ -406,9 +392,7 @@ function SyncDropdown({ onSync, syncing, anchorRef }: {
             onClick={() => { setOpen(false); onSync('merge'); }}
             className="w-full flex items-start gap-2.5 px-3 py-2.5 hover:bg-muted transition-colors text-left"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-400 mt-0.5 flex-shrink-0">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
+            <LucidePlus width="14" height="14" fill="none" strokeWidth="2" className="text-green-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
             <div>
               <p className="text-xs text-foreground font-medium">Thêm vào</p>
               <p className="text-[11px] text-muted-foreground leading-snug">Giữ local, bổ sung từ Zalo</p>
@@ -653,9 +637,7 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
                 title="Local (không bị chặn)"
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${mode === 'local' ? 'bg-green-600 text-white' : 'text-muted-foreground hover:text-foreground'}`}
               >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-                </svg>
+                <LucideDatabase width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                 Local
               </button>
               <button
@@ -663,9 +645,7 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
                 title="Zalo API"
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${mode === CHANNEL.ZALO ? 'bg-blue-600 text-white' : 'text-muted-foreground hover:text-foreground'}`}
               >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
+                <LucideMessageSquare width="11" height="11" fill="none" strokeWidth="2" aria-hidden="true" />
                 Zalo
               </button>
             </div>
@@ -684,19 +664,14 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
             )}
             <button onClick={() => load(true)} disabled={loading} title="Làm mới"
               className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={loading ? 'animate-spin' : ''}>
-                <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-              </svg>
+              <LucideRefreshCw width="13" height="13" fill="none" strokeWidth="2" className={loading ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
           </div>
           <button
             onClick={() => { setEditItem(undefined); setShowDialog(true); }}
             className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 font-semibold transition-colors"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
+            <LucidePlus width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
             Tạo mới
           </button>
         </div>
@@ -709,9 +684,7 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-muted-foreground text-xs gap-2 px-4 text-center">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-              </svg>
+              <LucideZap width="28" height="28" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
               Chưa có tin nhắn nhanh nào.
               {mode === 'local' && canUseZaloQuickMessages && (
                 <span className="text-muted-foreground">
@@ -744,9 +717,7 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
                               {f.type === 'image'
                                 ? <img src={fileUrl} alt="" className="w-full h-full object-cover" />
                                 : <div className="w-full h-full flex items-center justify-center">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="white" className="opacity-80">
-                                      <polygon points="5 3 19 12 5 21 5 3"/>
-                                    </svg>
+                                    <LucidePlay width="12" height="12" fill="white" className="opacity-80" aria-hidden="true" />
                                   </div>
                               }
                               {fi === 3 && item._localMedia!.length > 4 && (
@@ -766,19 +737,13 @@ export function QuickMessageManagerPanel({ onClose, onSelect }: { onClose: () =>
                       onClick={(e) => { e.stopPropagation(); setEditItem(item); setShowDialog(true); }}
                       title="Chỉnh sửa"
                       className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                      </svg>
+                      <LucideSquarePen width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(item); }}
                       title="Xóa"
                       className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-red-400 hover:bg-muted transition-colors">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                        <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                      </svg>
+                      <LucideTrash2 width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -872,17 +837,13 @@ export function QuickMessageDropdown({
                     <div className="flex items-center gap-1 mt-1">
                       {item._localMedia.filter(f => f.type === 'image').length > 0 && (
                         <span className="inline-flex items-center gap-0.5 text-[11px] text-blue-400 bg-blue-900/30 px-1.5 py-0.5 rounded">
-                          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                          </svg>
+                          <LucideImage width="9" height="9" fill="none" strokeWidth="2" aria-hidden="true" />
                           {item._localMedia.filter(f => f.type === 'image').length} ảnh
                         </span>
                       )}
                       {item._localMedia.filter(f => f.type === 'video').length > 0 && (
                         <span className="inline-flex items-center gap-0.5 text-[11px] text-purple-400 bg-purple-900/30 px-1.5 py-0.5 rounded">
-                          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                          </svg>
+                          <LucideVideo width="9" height="9" fill="none" strokeWidth="2" aria-hidden="true" />
                           {item._localMedia.filter(f => f.type === 'video').length} video
                         </span>
                       )}
@@ -901,9 +862,7 @@ export function QuickMessageDropdown({
                 )}
                 {!item.media?.items?.[0] && item._localMedia?.[0]?.type === 'video' && (
                   <div className="w-10 h-10 rounded-lg border border-input bg-muted flex items-center justify-center flex-shrink-0">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="white" className="opacity-80">
-                      <polygon points="5 3 19 12 5 21 5 3"/>
-                    </svg>
+                    <LucidePlay width="12" height="12" fill="white" className="opacity-80" aria-hidden="true" />
                   </div>
                 )}
               </div>

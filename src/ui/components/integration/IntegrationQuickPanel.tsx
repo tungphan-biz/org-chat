@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown, ChevronLeft as LucideChevronLeft, X as LucideX } from 'lucide-react';
 /**
  * IntegrationQuickPanel - Side panel thao tác tích hợp nhanh
  * Hiển thị bên phải khung chat (giống ConversationInfo panel).
@@ -858,10 +859,7 @@ function OrderCard({ o }: { o: any }) {
           <div className="flex items-center gap-1 flex-shrink-0">
             <span className="text-xs font-semibold text-blue-300">{normalized.total.toLocaleString('vi-VN')}đ</span>
             {hasDetail && (
-              <svg className={`w-3 h-3 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`}
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
+              <LucideChevronDown className={`w-3 h-3 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`} fill="none" strokeWidth="2.5" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -1384,9 +1382,7 @@ export default function IntegrationQuickPanel({ onClose, contextPhone, contextNa
               title="Mở trang cấu hình Tích hợp"
             ><SettingsIcon className="w-4 h-4 inline" /></button>
             <button onClick={onClose} className="text-muted-foreground hover:text-blue-400 transition-colors p-1 rounded hover:bg-muted">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -1555,9 +1551,7 @@ export default function IntegrationQuickPanel({ onClose, contextPhone, contextNa
                   <div className="flex items-center gap-2">
                     <button onClick={handleBackToActions}
                       className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-card">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="15 18 9 12 15 6"/>
-                      </svg>
+                      <LucideChevronLeft width="16" height="16" fill="none" strokeWidth="2.5" aria-hidden="true" />
                     </button>
                     <div className="min-w-0 flex-1">
                       <span className="text-base font-semibold text-foreground flex items-center gap-1.5">{ACTION_ICONS[selectedAction.action] || <span className="text-base">{selectedAction.icon}</span>} {selectedAction.label}</span>

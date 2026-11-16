@@ -1,3 +1,4 @@
+import { Copy as LucideCopy, Ellipsis as LucideEllipsis, LogIn as LucideLogIn, MessageSquare as LucideMessageSquare, QrCode as LucideQrCode, RefreshCw as LucideRefreshCw, Trash2 as LucideTrash2, TriangleAlert as LucideTriangleAlert, User as LucideUser } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
 import { AccountInfo } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -329,10 +330,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
             {acc.full_name || `${getChannelLabel(accountChannel)} Account`}
             {listenerDead && (
               <span className="relative group flex-shrink-0">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-400">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
+                <LucideTriangleAlert width="14" height="14" fill="none" strokeWidth="2" className="text-red-400" aria-hidden="true" />
                 <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-card border border-input rounded-lg text-[10px] text-red-300 whitespace-nowrap z-50 hidden group-hover:block shadow-lg">
                   Listener bị ngắt - Thử kết nối lại hoặc quét QR mới
                 </span>
@@ -359,9 +357,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
             className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Tùy chọn"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
-            </svg>
+            <LucideEllipsis width="14" height="14" aria-hidden="true" />
           </button>
 
           {menuOpen && (
@@ -375,9 +371,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                   {updatingInfo ? (
                     <Spinner size={4} />
                   ) : (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                    </svg>
+                    <LucideUser width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                   )}
                   {updatingInfo ? 'Đang cập nhật...' : 'Cập nhật thông tin'}
                 </button>
@@ -390,9 +384,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                 {updatingInfo ? (
                   <Spinner size={4} />
                 ) : (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                  </svg>
+                  <LucideUser width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 )}
                 {updatingInfo ? 'Đang cập nhật...' : 'Cập nhật thông tin'}
               </button>
@@ -404,9 +396,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                 onClick={() => { setMenuOpen(false); setActiveAccount(acc.zalo_id); setView('chat'); }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                </svg>
+                <LucideMessageSquare width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Mở Chat
               </button>
 
@@ -422,10 +412,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                </svg>
+                <LucideCopy width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Copy UID
               </button>
 
@@ -435,10 +422,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                 onClick={handleDeleteAccount}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-900/30 hover:text-red-300 transition-colors"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                  <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                </svg>
+                <LucideTrash2 width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Xóa tài khoản
               </button>
             </div>
@@ -487,10 +471,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
               onClick={handleReconnect}
               className="flex-1 bg-orange-700 hover:bg-orange-600 text-white-important text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="23 4 23 10 17 10" />
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-              </svg>
+              <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Reconnect
             </button>
             <button
@@ -505,13 +486,9 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
               }}
               className="flex-1 bg-blue-800 hover:bg-blue-700 text-white text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                {isZaloAcc ? (
-                  <><rect x="3" y="3" width="5" height="5" /><rect x="16" y="3" width="5" height="5" /><rect x="3" y="16" width="5" height="5" /><path d="M21 16h-3v3M21 21h-3v-3M16 21h-3v-3M13 16h3" /></>
-                ) : (
-                  <><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></>
-                )}
-              </svg>
+              {isZaloAcc
+                ? <LucideQrCode width="12" height="12" strokeWidth="2.5" aria-hidden="true" />
+                : <LucideLogIn width="12" height="12" strokeWidth="2.5" aria-hidden="true" />}
               {isZaloAcc ? 'Quét QR mới' : 'Đăng nhập lại'}
             </button>
           </div>

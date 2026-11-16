@@ -1,3 +1,4 @@
+import { ChevronRight as LucideChevronRight, Ellipsis as LucideEllipsis, EllipsisVertical as LucideEllipsisVertical, Info as LucideInfo, RefreshCw as LucideRefreshCw, Reply as LucideReply, SquarePen as LucideSquarePen, Tag as LucideTag, VolumeX as LucideVolumeX, X as LucideX } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compareMessagesChronologically, getMessageCacheKey, useChatStore } from '@/store/chat/chatStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -2505,9 +2506,7 @@ export default function ConversationList() {
               onClick={() => { setSearch(''); clearPhoneSearch(); setSearchPanelOpen(false); searchInputRef.current?.blur(); }}
               className="w-4 h-4 rounded-full bg-accent hover:bg-gray-400 flex items-center justify-center text-gray-900 flex-shrink-0 transition-colors"
             >
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <LucideX width="8" height="8" fill="none" strokeWidth="3" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -2748,10 +2747,7 @@ export default function ConversationList() {
                       disabled={syncingLabels}
                       className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50"
                     >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={syncingLabels ? 'animate-spin' : ''}>
-                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
-                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-                      </svg>
+                      <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2" className={syncingLabels ? 'animate-spin' : ''} aria-hidden="true" />
                       <span>Cập nhật</span>
                     </button>
                   </div>
@@ -2789,10 +2785,7 @@ export default function ConversationList() {
                       }}
                       className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                      </svg>
+                      <LucideSquarePen width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                       <span>Chỉnh sửa nhãn{mergedInboxMode ? ' (chọn trang)' : ''}</span>
                     </button>
                   </div>
@@ -2813,11 +2806,7 @@ export default function ConversationList() {
             title="Bộ lọc khác"
           >
             <div className="relative">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="12" cy="5" r="2"/>
-                <circle cx="12" cy="12" r="2"/>
-                <circle cx="12" cy="19" r="2"/>
-              </svg>
+              <LucideEllipsisVertical width="16" height="16" aria-hidden="true" />
               {(mergedInboxMode ? mergedOthersUnreadCount : othersUnreadCount) > 0 && filter !== 'others' && (
                 <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
               )}
@@ -3039,7 +3028,7 @@ export default function ConversationList() {
         <div className="border-b border-border bg-card px-3 py-2">
           <div className="flex items-start gap-2 mb-2">
             <p className="flex-1 min-w-0 text-xs text-yellow-400 flex items-center gap-1">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <LucideInfo width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
               Chọn tài khoản để tìm <span className="text-foreground font-medium">{phoneSearchPendingPhone}</span>:
             </p>
             {phoneSearchDismiss}
@@ -3281,9 +3270,7 @@ export default function ConversationList() {
                     <button onClick={(e) => { e.stopPropagation(); setCtxMenu({ contactId: contact.contact_id, zaloId: contactZaloId, x: e.clientX, y: e.clientY }); setLabelPickerId(null); }}
                       className="hidden group-hover/conv:flex w-6 h-4 items-center justify-center rounded-md hover:bg-accent text-muted-foreground hover:text-foreground">
                       {/* Horizontal 3-dot (⋯) */}
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                      </svg>
+                      <LucideEllipsis width="14" height="14" aria-hidden="true" />
                     </button>
                     {contact.last_message_time ? (
                       <span className="text-xs text-muted-foreground whitespace-nowrap group-hover/conv:hidden">{formatTime(contact.last_message_time)}</span>
@@ -3301,7 +3288,7 @@ export default function ConversationList() {
                       >
                         {contactLabels[0].emoji
                           ? <span className="text-[7px] leading-none">{contactLabels[0].emoji}</span>
-                          : <svg width="12" height="12" viewBox="0 0 24 24" fill="white" stroke="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+                          : <LucideTag width="12" height="12" fill="white" stroke="none" aria-hidden="true" />
                         }
                       </span>
                     )}
@@ -3317,7 +3304,7 @@ export default function ConversationList() {
                     </span>
                   </span>
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    {isMuted && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>}
+                    {isMuted && <LucideVolumeX width="16" height="16" fill="none" strokeWidth="2" className="text-muted-foreground" aria-hidden="true" />}
                     {contact.has_main_app === 1 && isTelegramUser(contact.channel) && (
                       <button
                         onClick={(e) => {
@@ -3342,7 +3329,7 @@ export default function ConversationList() {
                       : contact.is_replied === 1
                         ? (
                           /* Icon double-checkmark "đã trả lời" */
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-blue-400"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
+                          <LucideReply width="14" height="14" fill="none" strokeWidth="2.5" className="text-blue-400" aria-hidden="true" />
                         )
                         : null
                     }
@@ -3468,7 +3455,7 @@ export default function ConversationList() {
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <h3 className="text-sm font-semibold text-foreground">Chọn trang để chỉnh sửa nhãn</h3>
               <button onClick={() => setEditLabelsPickerOpen(false)} className="text-muted-foreground hover:text-foreground">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
               </button>
             </div>
             <div className="py-2">
@@ -3489,9 +3476,7 @@ export default function ConversationList() {
                       <p className="text-muted-foreground text-[12px]">{acc?.phone || zaloId}</p>
                       <p className="text-xs text-muted-foreground">{accLabels.length} nhãn</p>
                     </div>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
+                    <LucideChevronRight width="14" height="14" fill="none" strokeWidth="2" className="text-muted-foreground flex-shrink-0" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -3551,7 +3536,7 @@ function CtxItem({ icon, label, onClick, hasArrow, danger }: { icon: React.React
     <button onClick={onClick} className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors ${danger ? 'text-red-400 hover:bg-red-900/30 hover:text-red-300' : 'text-foreground/80 hover:bg-muted hover:text-foreground'}`}>
       <span className="w-4 text-center flex-shrink-0 text-base">{icon}</span>
       <span className="flex-1">{label}</span>
-      {hasArrow && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>}
+      {hasArrow && <LucideChevronRight width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />}
     </button>
   );
 }

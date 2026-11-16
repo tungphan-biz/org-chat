@@ -1,3 +1,4 @@
+import { Code as LucideCode, Download as LucideDownload, FileText as LucideFileText, Search as LucideSearch } from 'lucide-react';
 import DateInputVN from '@/components/common/inputs/DateInputVN';
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import DataAccessor from '@/lib/data/DataAccessor';
@@ -306,11 +307,7 @@ export default function SendHistoryLog(_props: SendHistoryLogProps) {
             <button onClick={exportToCSV}
               title={`Xuất ${filtered.length} dòng đang hiển thị ra CSV`}
               className="flex items-center gap-1.5 text-xs text-foreground/80 hover:text-foreground bg-muted hover:bg-accent px-3 py-1.5 rounded-lg transition-colors border border-input hover:border-border-strong">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
+              <LucideDownload width="11" height="11" fill="none" strokeWidth="2.5" aria-hidden="true" />
               Xuất CSV
             </button>
           )}
@@ -322,10 +319,7 @@ export default function SendHistoryLog(_props: SendHistoryLogProps) {
       <div className="flex items-center gap-2 px-5 py-2 border-b border-border flex-shrink-0 flex-wrap">
         {/* Search */}
         <div className="relative">
-          <svg width="12" height="12" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <LucideSearch width="12" height="12" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" fill="none" strokeWidth="2" aria-hidden="true" />
           <input value={filterSearch} onChange={e => { setFilterSearch(e.target.value); setPage(0); }}
             placeholder="Tên, SĐT, UID, nội dung..."
             className="bg-muted border border-input rounded-full pl-7 pr-3 py-1.5 text-xs text-foreground placeholder-subtle-foreground focus:outline-none focus:border-blue-500 w-44" />
@@ -403,9 +397,7 @@ export default function SendHistoryLog(_props: SendHistoryLogProps) {
           <div className="p-5 space-y-2">{[...Array(8)].map((_, i) => <div key={i} className="h-9 bg-muted/50 rounded animate-pulse" />)}</div>
         ) : paged.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground py-16">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3 opacity-40">
-              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/>
-            </svg>
+            <LucideFileText width="40" height="40" fill="none" strokeWidth="1.5" className="mb-3 opacity-40" aria-hidden="true" />
             <p className="text-sm">Không có lịch sử gửi</p>
             {(dateFrom || dateTo) && (
               <button onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }}
@@ -483,10 +475,7 @@ export default function SendHistoryLog(_props: SendHistoryLogProps) {
                             onClick={() => setDebugLog(log)}
                             title="Xem data request / response"
                             className="transition-opacity w-5 h-5 rounded flex items-center justify-center text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <polyline points="16 18 22 12 16 6"/>
-                            <polyline points="8 6 2 12 8 18"/>
-                          </svg>
+                          <LucideCode width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
                         </button>
                       </span>
                     </div>

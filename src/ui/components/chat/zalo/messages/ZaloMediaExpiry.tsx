@@ -1,3 +1,4 @@
+import { Play as LucidePlay, Video as LucideVideo } from 'lucide-react';
 /**
  * Media Zalo đã hết hạn.
  *
@@ -203,11 +204,7 @@ export function ZaloRemoteVideoThumb({msg, onPlay}: { msg: any; onPlay: () => vo
                      }}/>
             ) : (
                 <div className="w-full h-full bg-card flex items-center justify-center">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                         className="text-muted-foreground">
-                        <polygon points="23 7 16 12 23 17 23 7"/>
-                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                    </svg>
+                    <LucideVideo width="40" height="40" fill="none" strokeWidth="1.5" className="text-muted-foreground" aria-hidden="true" />
                 </div>
             )}
 
@@ -222,9 +219,7 @@ export function ZaloRemoteVideoThumb({msg, onPlay}: { msg: any; onPlay: () => vo
                         {checking ? (
                             <div className="w-6 h-6 rounded-full border-2 border-white/30 border-t-white animate-spin"/>
                         ) : (
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-                                <polygon points="5 3 19 12 5 21 5 3"/>
-                            </svg>
+                            <LucidePlay width="22" height="22" fill="white" aria-hidden="true" />
                         )}
                     </div>
                 </div>

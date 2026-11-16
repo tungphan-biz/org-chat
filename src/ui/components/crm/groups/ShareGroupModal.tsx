@@ -1,3 +1,4 @@
+import { Check as LucideCheck, Info as LucideInfo, Link as LucideLink, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Share2 as LucideShare2, X as LucideX } from 'lucide-react';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -6,34 +7,23 @@ import { submitSharedGroup, DEFAULT_CATEGORIES, type SharedGroupCategory } from 
 // ─── Icons ──────────────────────────────────────────────────────────────────
 
 const SpinIcon = (
-  <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-  </svg>
+  <LucideLoaderCircle className="animate-spin" width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const CheckIcon = (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
+  <LucideCheck width="20" height="20" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 const SearchIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-  </svg>
+  <LucideSearch width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
 );
 
 const AlertIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-  </svg>
+  <LucideInfo width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
 );
 
 const LinkIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-  </svg>
+  <LucideLink width="13" height="13" fill="none" strokeWidth="2.5" aria-hidden="true" />
 );
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -157,19 +147,14 @@ export default function ShareGroupModal({
         {/* Header — fixed */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border flex-shrink-0">
           <div className="w-10 h-10 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center flex-shrink-0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5">
-              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
+            <LucideShare2 width="18" height="18" fill="none" stroke="#4ade80" strokeWidth="2.5" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <h3 className="font-semibold text-foreground text-sm">Chia sẻ nhóm</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Chia sẻ nhóm lên hệ thống chờ admin duyệt</p>
           </div>
           <button onClick={onClose} className="text-subtle-foreground hover:text-foreground/80 transition-colors p-1">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <LucideX width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         </div>
 
@@ -309,10 +294,7 @@ export default function ShareGroupModal({
               className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2">
               {submitting ? <>{SpinIcon} Đang gửi...</> : (
                 <>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                  </svg>
+                  <LucideShare2 width="14" height="14" fill="none" strokeWidth="2.5" aria-hidden="true" />
                   Chia sẻ nhóm này
                 </>
               )}

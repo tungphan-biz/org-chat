@@ -1,3 +1,4 @@
+import { ArrowLeft as LucideArrowLeft, ChevronDown as LucideChevronDown, Reply as LucideReply } from 'lucide-react';
 /**
  * Phần bình luận của bài đăng kênh Telegram, như Telegram: mở ngay trong khung chat (phủ lên kênh — danh sách bài vẫn
  * giữ nguyên bên dưới nên quay lại đúng vị trí bài đang xem, không bị cuộn xuống cuối).
@@ -853,9 +854,7 @@ export default function TelegramPostDiscussion({ accountId, channelId, postId, o
                 title="Trả lời"
                 onClick={() => useChatStore.getState().setReplyTo(comment as any)}
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
-                </svg>
+                <LucideReply width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
               </MsgActionBtn>
             </div>
           )}
@@ -911,9 +910,7 @@ export default function TelegramPostDiscussion({ accountId, channelId, postId, o
       <div className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-2 py-1.5">
         <button type="button" onClick={onClose} title="Quay lại bài đăng (Esc)"
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <polyline points="15 6 9 12 15 18" />
-          </svg>
+          <LucideArrowLeft width="18" height="18" fill="none" strokeWidth="2.2" aria-hidden />
         </button>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">
@@ -978,9 +975,7 @@ export default function TelegramPostDiscussion({ accountId, channelId, postId, o
             title="Bình luận mới nhất"
             className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg hover:text-foreground"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+            <LucideChevronDown width="18" height="18" fill="none" strokeWidth="2.2" aria-hidden />
           </button>
         )}
       </div>

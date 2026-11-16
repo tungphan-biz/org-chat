@@ -1,3 +1,4 @@
+import { ChevronDown as LucideChevronDown, Copy as LucideCopy, Download as LucideDownload, Folder as LucideFolder, Link as LucideLink, Pin as LucidePin, SquarePen as LucideSquarePen, Trash2 as LucideTrash2 } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ipc from '@/lib/ipc';
 import type { ChannelCapability } from '@/../configs/channels/channelConfig';
@@ -308,9 +309,7 @@ export default function MessageContextMenu({
                 title="Xem tất cả cảm xúc"
                 aria-label="Xem tất cả cảm xúc"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
+                <LucideChevronDown width="18" height="18" fill="none" strokeWidth="2.6" aria-hidden />
               </button>
             )}
           </div>
@@ -343,11 +342,7 @@ export default function MessageContextMenu({
       {isLink && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
-              <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
-            </svg>
+            <LucideLink width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Sao chép link"
           onClick={handleCopyLink}
@@ -358,9 +353,7 @@ export default function MessageContextMenu({
       {isMedia && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-            </svg>
+            <LucideCopy width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Copy hình ảnh"
           onClick={handleCopyImage}
@@ -371,9 +364,7 @@ export default function MessageContextMenu({
       {(isFile || isMedia || isVideo) && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-            </svg>
+            <LucideFolder width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Mở trong thư mục"
           onClick={handleShowInFolder}
@@ -384,11 +375,7 @@ export default function MessageContextMenu({
       {(isFile || isMedia || isVideo) && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
+            <LucideDownload width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Lưu về máy"
           onClick={handleSaveAs}
@@ -399,14 +386,7 @@ export default function MessageContextMenu({
       {platform && (channelCap?.supportsPin ?? true) && onPin && (
         <MenuItem
           icon={
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" strokeWidth="2"
-                 strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 3l7 7"/>
-              <path d="M11 6l7 7"/>
-              <path d="M7 10l7 7"/>
-              <path d="M3 21l6-6"/>
-            </svg>
+            <LucidePin width="16" height="16" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Ghim tin nhắn"
           onClick={() => { onPin(msg); onClose(); }}
@@ -438,10 +418,7 @@ export default function MessageContextMenu({
       {platform && isSent && onEdit && (channelCap?.supportsEdit ?? false) && (msg.msg_type === 'text' || msg.msg_type === 'chat.text') && !isFile && !isMedia && !isVideo && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
+            <LucideSquarePen width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Sửa tin nhắn"
           onClick={() => { onEdit(msg); onClose(); }}
@@ -463,13 +440,7 @@ export default function MessageContextMenu({
       {onDeleteFromDb && (
         <MenuItem
           icon={
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-              <path d="M10 11v6"/><path d="M14 11v6"/>
-              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-            </svg>
+            <LucideTrash2 width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           }
           label="Xóa vĩnh viễn khỏi app"
           onClick={() => { onDeleteFromDb(msg); onClose(); }}

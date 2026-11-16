@@ -1,4 +1,6 @@
+import { Bell as LucideBell, BookOpen as LucideBookOpen, Bug as LucideBug, Download as LucideDownload, LayoutGrid as LucideLayoutGrid, LockOpen as LucideLockOpen, Moon as LucideMoon, Plus as LucidePlus, RefreshCcw as LucideRefreshCcw, Star as LucideStar, Sun as LucideSun, WifiOff as LucideWifiOff } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import orgChatIcon from '../../../../logo/icon.png';
 import ipc from '@/lib/ipc';
 import { DataAccessor, isReadFailure } from '@/lib/data/DataAccessor';
 
@@ -575,6 +577,7 @@ export default function TopBar() {
       style={{ WebkitAppRegion: 'drag' } as any}
     >
       <div className="flex items-center gap-2 px-3" style={{ WebkitAppRegion: 'no-drag', paddingLeft: isMac ? 72 : 12 } as any}>
+        <img src={orgChatIcon} alt="" aria-hidden="true" className="h-5 w-5 rounded-[5px] object-contain" />
         <span className="text-blue-400 font-bold text-sm">Org-Chat</span>
         <span className="text-muted-foreground text-xs">v{APP_VERSION}</span>
         {updateInfo && (updateStatus === 'available' || updateStatus === 'downloading' || updateStatus === 'downloaded') && (
@@ -591,7 +594,7 @@ export default function TopBar() {
               : updateStatus === 'downloading'
               ? `Đang tải v${updateInfo.version}...`
               : `Có bản mới v${updateInfo.version} - nhấn để cập nhật`}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 2v13M5 12l7 7 7-7"/><line x1="3" y1="22" x2="21" y2="22"/></svg>
+            <LucideDownload width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
             {updateStatus === 'downloaded' ? `Sẵn sàng v${updateInfo.version}` : `New v${updateInfo.version}`}
           </button>
         )}
@@ -641,15 +644,7 @@ export default function TopBar() {
                   <span className="w-3 h-3 border-2 border-border-strong border-t-gray-300 rounded-full animate-spin" />
                 ) : (
                   <>
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                      <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
-                      <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
-                      <path d="M10.71 5.05A16 16 0 0 1 22.56 9" />
-                      <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
-                      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                      <line x1="12" y1="20" x2="12.01" y2="20" />
-                    </svg>
+                    <LucideWifiOff width="10" height="10" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
                     <span>Ngắt kết nối</span>
                   </>
                 )}
@@ -811,10 +806,7 @@ export default function TopBar() {
             {resyncing ? (
               <Spinner size={3} />
             ) : (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="1 4 1 10 7 10"/>
-                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-              </svg>
+              <LucideRefreshCcw width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
             )}
           </button>
         )}
@@ -831,12 +823,7 @@ export default function TopBar() {
           aria-label="Menu Org-Chat"
           aria-expanded={featurePanelOpen}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-          </svg>
+          <LucideLayoutGrid width="15" height="15" fill="none" strokeWidth="2" aria-hidden="true" />
         </button>
 
         {/* Update: now handled by badge next to version + UpdateNotification popup */}
@@ -884,10 +871,7 @@ export default function TopBar() {
                 {inAppNotifyAllOff && !nextReminder ? (
                   <BellOffIcon className="w-3.5 h-3.5" />
                 ) : (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  </svg>
+                  <LucideBell width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 )}
               </span>
               {erpPerms.can('erp.access') && unreadCount > 0 && (
@@ -917,12 +901,7 @@ export default function TopBar() {
               <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
             </svg>
             {/* Golden star overlay */}
-            <svg
-              width="10" height="10" viewBox="0 0 24 24" fill="#facc15"
-              className="absolute -top-1.5 -right-2 drop-shadow-sm"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
+            <LucideStar width="10" height="10" fill="#facc15" className="absolute -top-1.5 -right-2 drop-shadow-sm" aria-hidden="true" />
           </span>
         </button>
 
@@ -935,10 +914,7 @@ export default function TopBar() {
             className="w-9 h-9 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-amber-400 transition-colors"
             title="Khoá ứng dụng (Ctrl+Shift+L)"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
+            <LucideLockOpen width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
         )}
 
@@ -949,21 +925,9 @@ export default function TopBar() {
           title={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
         >
           {theme === 'dark' ? (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="5"/>
-              <line x1="12" y1="1" x2="12" y2="3"/>
-              <line x1="12" y1="21" x2="12" y2="23"/>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-              <line x1="1" y1="12" x2="3" y2="12"/>
-              <line x1="21" y1="12" x2="23" y2="12"/>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-            </svg>
+            <LucideSun width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           ) : (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
+            <LucideMoon width="13" height="13" fill="none" strokeWidth="2" aria-hidden="true" />
           )}
         </button>
 
@@ -977,11 +941,7 @@ export default function TopBar() {
             {hasNewAffiliate && (
               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse z-10" />
             )}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="1.5"/>
-              <circle cx="5" cy="12" r="1.5"/>
-              <circle cx="19" cy="12" r="1.5"/>
-            </svg>
+            <LucidePlus width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
 
           {moreOpen && (
@@ -1025,10 +985,7 @@ export default function TopBar() {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground/80 hover:bg-muted hover:text-blue-400 transition-colors text-left"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                </svg>
+                <LucideBookOpen width="14" height="14" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-medium">Hướng dẫn sử dụng</p>
                   <p className="text-[10px] text-muted-foreground">Tính năng & thao tác cơ bản</p>
@@ -1044,11 +1001,7 @@ export default function TopBar() {
                 }}
                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground/80 hover:bg-muted hover:text-red-400 transition-colors text-left border-t border-border/50"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
-                  <path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
-                  <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/>
-                  <path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M6 17H2M18 13h4M17.47 9c1.93-.2 3.53-1.9 3.53-4M18 17h4"/>
-                </svg>
+                <LucideBug width="14" height="14" fill="none" strokeWidth="2" className="flex-shrink-0" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-medium">Báo lỗi</p>
                   <p className="text-[10px] text-muted-foreground">Gửi phản hồi & báo cáo lỗi</p>
