@@ -9,6 +9,8 @@
  */
 
 import ipc from '@/lib/ipc';
+import DataAccessor, { isReadFailure } from '@/lib/data/DataAccessor';
+import { DEFAULT_NON_ZALO_LABELS } from '@/lib/labels/defaultLabels';
 import { useWorkspaceStore } from '@/store/app/workspaceStore';
 import { useChatStore } from '@/store/chat/chatStore';
 import { useEmployeeStore } from '@/store/employee/employeeStore';
@@ -71,6 +73,54 @@ export function markFBAccountInitDone(accountId: string): void {
       completedAt: Date.now(),
     } satisfies FBInitRecord));
   } catch {}
+}
+
+// ── Facebook local labels (separate from Facebook's remote features) ──────────
+// Run once per account/workspace when opening Chat, including accounts initialized
+// before local labels existed. Never recreate labels after the owner deletes them.
+export async function ensureFBLocalLabels(accountId: string): Promise<void> {
+  // Employees only read the labels synchronized from Boss; never create them.
+  if (!accountId || useEmployeeStore.getState().mode === 'employee') return;
+
+  const workspaceId = useWorkspaceStore.getState().activeWorkspaceId || 'default';
+  const key = `fb_default_local_labels_${workspaceId}_${accountId}`;
+  try {
+    if (localStorage.getItem(key) === '1') return;
+    const result = await DataAccessor.getLocalLabels({ zaloId: accountId });
+    if (!result || isReadFailure(result) || !Array.isArray(result.labels)) return;
+
+    // Preserve custom labels, colors and existing assignments. Insert only names
+    // missing from this account (including globally available local labels).
+    const names = new Set(result.labels.map((label: any) => String(label.name)));
+    const missing = DEFAULT_NON_ZALO_LABELS.filter(label => !names.has(label.name));
+    for (const label of missing) {
+      const saved = await DataAccessor.upsertLocalLabel({
+        label: {
+          name: label.name,
+          color: label.color,
+          textColor: '#FFFFFF',
+          emoji: label.emoji,
+          pageIds: accountId,
+          isActive: 1,
+          sortOrder: DEFAULT_NON_ZALO_LABELS.indexOf(label),
+        },
+      });
+      if (!saved || saved.success === false) return;
+    }
+
+    // Do not mark initialized after an interrupted/failed write; a later launch
+    // can retry missing labels safely without touching already existing ones.
+    if (missing.length > 0) {
+      const checked = await DataAccessor.getLocalLabels({ zaloId: accountId });
+      if (!checked || isReadFailure(checked) || !Array.isArray(checked.labels)) return;
+      const verifiedNames = new Set(checked.labels.map((label: any) => String(label.name)));
+      if (!DEFAULT_NON_ZALO_LABELS.every(label => verifiedNames.has(label.name))) return;
+      window.dispatchEvent(new CustomEvent('local-labels-changed', { detail: { zaloId: accountId } }));
+    }
+    localStorage.setItem(key, '1');
+  } catch (err) {
+    console.warn('[FB labels] Không khởi tạo được nhãn nội bộ:', err);
+  }
 }
 
 // ── Needs check ───────────────────────────────────────────────────────────────

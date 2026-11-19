@@ -28,6 +28,8 @@ export const RETRY_SCHEDULE_MS = [30_000, 120_000, 600_000, 3_600_000, 21_600_00
 /** Lần đầu + 5 lần thử lại. */
 export const MAX_ATTEMPTS = RETRY_SCHEDULE_MS.length + 1;
 export const DISABLE_AFTER_FAILURES = 100;
+const BACKPRESSURE_RETRY_MS = 30_000;
+const BACKPRESSURE_MAX_AGE_MS = 15 * 60_000;
 const TIMEOUT_MS = 10_000;
 const TICK_MS = 5_000;
 const CONCURRENCY = 4;
@@ -413,9 +415,9 @@ export class WebhookOutboundService {
     private async drainUrl(url: string, first: DueRow): Promise<void> {
         let row: DueRow | null = first;
         for (let i = 0; row && i < PER_URL_BURST; i++) {
-            let disabled = false;
+            let stopDraining = false;
             try {
-                disabled = await this.deliver(row);
+                stopDraining = await this.deliver(row);
             } catch (err: any) {
                 // Lỗi bất ngờ (DB...) → hoãn lần gửi này để không lặp nóng.
                 this.deps.logError?.(`[Webhook] deliver ${row.id}: ${err?.message || err}`);
@@ -423,7 +425,7 @@ export class WebhookOutboundService {
                 try { apiDb().run('UPDATE webhook_deliveries SET next_retry_at = ? WHERE id = ?', [Date.now() + 60_000, row.id]); } catch { /* ignore */ }
                 return;
             }
-            if (disabled || !this.canRun()) return;
+            if (stopDraining || !this.canRun()) return;
             row = this.nextDue(Date.now(), url);
         }
     }
@@ -464,7 +466,7 @@ export class WebhookOutboundService {
         }
     }
 
-    /** Gửi một lần; trả true nếu subscription vừa bị tự tắt. */
+    /** Gửi một lần; trả true khi cần ngừng gửi tiếp tới URL trong lượt này. */
     private async deliver(d: DueRow): Promise<boolean> {
         const r = await this.post(d.url, decryptSecret(d.secret), d.id, d.event_type, d.payload_json, this.allowPrivate(d.allow_private));
         const db = apiDb();
@@ -476,6 +478,16 @@ export class WebhookOutboundService {
             db.run('UPDATE webhook_subscriptions SET consecutive_failures = 0, last_delivery_at = ? WHERE id = ?', [now, d.subscription_id]);
             this.deliveredCount++;
             return false;
+        }
+        if (r.status === 429 && d.event_type === 'message.received' &&
+            /^http:\/\/127\.0\.0\.1:\d+\//.test(d.url)) {
+            const expired = now - Number(d.created_at) >= BACKPRESSURE_MAX_AGE_MS;
+            const nextRetryAt = expired ? null : now + BACKPRESSURE_RETRY_MS;
+            db.run(`UPDATE webhook_deliveries SET status=?, attempt=?, response_status=?, response_body=?, error=?, next_retry_at=? WHERE id=?`,
+                [expired ? 'failed' : 'pending', attempt, r.status, r.body,
+                    expired ? 'HTTP 429: quá tải quá 15 phút, cần nhân viên kiểm tra' : 'HTTP 429: hàng đợi đang bận', nextRetryAt, d.id]);
+            this.cooldown.set(d.url, now + BACKPRESSURE_RETRY_MS);
+            return true;
         }
         const failed = attempt >= MAX_ATTEMPTS;
         db.run(`UPDATE webhook_deliveries SET status=?, attempt=?, response_status=?, response_body=?, error=?, next_retry_at=? WHERE id=?`,

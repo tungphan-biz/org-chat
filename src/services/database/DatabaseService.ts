@@ -7209,8 +7209,8 @@ class DatabaseService {
                 return this.query<any>(`SELECT * FROM local_labels ORDER BY sort_order ASC, name ASC`);
             }
             return this.query<any>(
-                `SELECT * FROM local_labels WHERE page_ids = '' OR page_ids LIKE ? ORDER BY sort_order ASC, name ASC`,
-                [`%${zaloId}%`]
+                `SELECT * FROM local_labels WHERE page_ids = '' OR instr(',' || page_ids || ',', ',' || ? || ',') > 0 ORDER BY sort_order ASC, name ASC`,
+                [zaloId]
             );
         } catch (err: any) {
             Logger.error(`[DB] getLocalLabels: ${err.message}`);
@@ -7244,10 +7244,10 @@ class DatabaseService {
                 const existed = this.queryOne<any>(
                     `SELECT * FROM local_labels
                  WHERE name = ?
-                 AND page_ids LIKE ?
+                 AND instr(',' || page_ids || ',', ',' || ? || ',') > 0
                  AND (${label.id ? 'id != ?' : '1=1'})
                  LIMIT 1`,
-                    label.id ? [label.name, `%${pid}%`, label.id] : [label.name, `%${pid}%`]
+                    label.id ? [label.name, pid, label.id] : [label.name, pid]
                 );
 
                 if (existed) {

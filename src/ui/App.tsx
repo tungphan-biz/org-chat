@@ -703,8 +703,11 @@ export default function App() {
     // Each account is checked at most once per app session.
     const accountId = activeAccountId;
     if (isFacebook(channel)) {
-      // FB init: simpler flow - just sync threads
-      import('@/lib/facebook/fbInitUtils').then(({ checkFBAccountInitNeeds }) => {
+      // Facebook labels are local Org-Chat data, not a Facebook API feature.
+      // Ensure defaults for both new and already-initialized Boss accounts,
+      // independently of the Facebook thread sync, without delaying chat.
+      import('@/lib/facebook/fbInitUtils').then(({ checkFBAccountInitNeeds, ensureFBLocalLabels }) => {
+        void ensureFBLocalLabels(accountId);
         checkFBAccountInitNeeds(accountId).then(needs => {
           if (needs.any) {
             setAccountInitId(accountId);

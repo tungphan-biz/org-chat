@@ -281,6 +281,19 @@ export default function MessageInput() {
     });
   };
 
+  // Nút Nhãn ở header Facebook mở hàng nhãn nội bộ đã có sẵn trong ô soạn.
+  // Chỉ nhận sự kiện cho đúng tài khoản và hội thoại đang mở.
+  useEffect(() => {
+    const showLabels = (event: Event) => {
+      const detail = (event as CustomEvent<{ accountId: string; threadId: string }>).detail;
+      if (!detail || detail.accountId !== activeAccountId || detail.threadId !== activeThreadId) return;
+      localStorage.setItem('show_local_labels', '1');
+      setShowLocalLabels(true);
+    };
+    window.addEventListener('chat:show-local-labels', showLabels);
+    return () => window.removeEventListener('chat:show-local-labels', showLabels);
+  }, [activeAccountId, activeThreadId]);
+
   // Hội thoại đang mở: phản hồi muộn của hội thoại trước không được ghi đè nhãn của hội thoại này
   localLabelOwnerRef.current = activeAccountId && activeThreadId ? threadLabelsKey(activeAccountId, activeThreadId) : '';
 

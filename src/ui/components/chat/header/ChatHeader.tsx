@@ -21,7 +21,7 @@ import { fetchContactInfo } from '@/hooks/chat/useZaloEvents';
 import { extractUserProfile } from '../../../../utils/zalo/profileUtils';
 import { fetchAllAliases } from '@/lib/zalo/zaloAliasUtils';
 import { Spinner } from '@/components/common/PageLoading';
-import { BotIcon, ClockIcon, CloudIcon, RefreshIcon } from '@/components/common/icons';
+import { BotIcon, ClockIcon, CloudIcon, RefreshIcon, TagIcon } from '@/components/common/icons';
 import { zaloAutoDeleteLabel } from '../../../../shared/zalo/zaloAutoDelete';
 import { isMyDocumentsThread, isSavedMessagesAccount, myDocumentsTitle, showsMyDocumentsIcon } from '@/lib/chat/zalo/myDocuments';
 import { PluginPanelToggle } from '@/components/plugins/contributions/PluginChatPanel';
@@ -935,6 +935,19 @@ export default function ChatHeader() {
                 </>
               );
             })()}
+            {isFacebook(threadChannel) && !isMyDocs && (
+              <button
+                type="button"
+                title="Gắn hoặc gỡ Nhãn Local cho hội thoại Facebook"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-border/60 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                onClick={() => window.dispatchEvent(new CustomEvent('chat:show-local-labels', {
+                  detail: { accountId: activeAccountId, threadId: activeThreadId },
+                }))}
+              >
+                <TagIcon className="w-3 h-3" />
+                <span>Nhãn</span>
+              </button>
+            )}
           </div>
         </div>
 
