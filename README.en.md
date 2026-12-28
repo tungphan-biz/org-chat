@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="https://deplaoapp.com/assets/icon-CuJ0M91u.png" alt="Deplao" width="120" />
-
-# Deplao
+# Org Chat
 
 **Desktop app for managing multiple Zalo, Facebook & Telegram accounts**
 CRM · Marketing · ERP · POS · Workflow · AI Assistant — all in one unified workspace
 
-[🌐 Website](https://deplaoapp.com/) · [🇻🇳 Tiếng Việt](./README.md)
+[📦 Org Chat repository](https://github.com/tungphan-biz/org-chat) · [🇻🇳 Tiếng Việt](./README.md)
+
+> **Note:** The legacy Deplao installer links below are **not Org Chat releases**. Use only verified builds from [Org Chat Releases](https://github.com/tungphan-biz/org-chat/releases). Some legacy Deplao technical identifiers remain for compatibility. See [NOTICE](./NOTICE.md).
 
 ![Version](https://img.shields.io/badge/version-26.11.0-22c55e)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Ubuntu-3b82f6)
@@ -15,9 +15,9 @@ CRM · Marketing · ERP · POS · Workflow · AI Assistant — all in one unifie
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
-![License](https://img.shields.io/github/license/babyvibe/deplao-builder)
-![Stars](https://img.shields.io/github/stars/babyvibe/deplao-builder?style=social)
-![Forks](https://img.shields.io/github/forks/babyvibe/deplao-builder?style=social)
+![License](https://img.shields.io/github/license/tungphan-biz/org-chat)
+![Stars](https://img.shields.io/github/stars/tungphan-biz/org-chat?style=social)
+![Forks](https://img.shields.io/github/forks/tungphan-biz/org-chat?style=social)
 
 </div>
 

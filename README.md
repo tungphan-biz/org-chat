@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="https://deplaoapp.com/assets/icon-CuJ0M91u.png" alt="Deplao" width="120" />
-
-# Deplao
+# Org Chat
 
 **Phần mềm desktop quản lý tài khoản Zalo, Facebook & Telegram đa tài khoản**
 Tích hợp CRM · MARKETING · ERP · POS · Workflow · Trợ lý AI - vận hành tập trung trong một app duy nhất
 
-[🌐 Website](https://deplaoapp.com/) · [🇬🇧 English](./README.en.md)
+[📦 Repository Org Chat](https://github.com/tungphan-biz/org-chat) · [🇬🇧 English](./README.en.md)
+
+> **Lưu ý:** Các đường dẫn tải bộ cài Deplao ở phần dưới là tài liệu kế thừa, **không phải bản phát hành Org Chat**. Chỉ sử dụng bản phát hành được xác minh tại [Org Chat Releases](https://github.com/tungphan-biz/org-chat/releases). Một số tên kỹ thuật Deplao được giữ nguyên để tránh ảnh hưởng tương thích. Xem [NOTICE](./NOTICE.md).
 
 ![Version](https://img.shields.io/badge/version-26.11.0-22c55e)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Ubuntu-3b82f6)
@@ -15,9 +15,9 @@ Tích hợp CRM · MARKETING · ERP · POS · Workflow · Trợ lý AI - vận h
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
-![License](https://img.shields.io/github/license/babyvibe/deplao-builder)
-![Stars](https://img.shields.io/github/stars/babyvibe/deplao-builder?style=social)
-![Forks](https://img.shields.io/github/forks/babyvibe/deplao-builder?style=social)
+![License](https://img.shields.io/github/license/tungphan-biz/org-chat)
+![Stars](https://img.shields.io/github/stars/tungphan-biz/org-chat?style=social)
+![Forks](https://img.shields.io/github/forks/tungphan-biz/org-chat?style=social)
 
 </div>
 
