@@ -4,7 +4,7 @@ import { ChevronDownIcon } from '@/components/common/icons';
 
 /** Mirrors the Input control classes (kept inline so this file stays self-contained). */
 const CONTROL_CLASSES =
-  'flex h-9 w-full rounded-lg border border-input bg-muted px-3 py-1.5 text-sm text-foreground ' +
+  'flex h-9 w-full rounded-xl border border-border bg-muted/80 px-3 py-1.5 text-sm text-foreground shadow-sm ' +
   'placeholder:text-subtle-foreground transition-colors ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent ' +
   'disabled:cursor-not-allowed disabled:opacity-50';

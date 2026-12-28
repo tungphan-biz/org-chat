@@ -12,6 +12,7 @@ import {
 import { buildFormData, buildPostConfig, parseFBResponse, rateLimitDelay } from './FacebookUtils';
 import { assertFacebookMutationSuccess, parseFacebookResponse } from './FacebookGraphQLResult';
 import Logger from '../../utils/Logger';
+import { parseVerifiedInboxUnread } from './facebookUnreadPolicy';
 
 const GRAPHQL_BATCH_URL = 'https://www.facebook.com/api/graphqlbatch/';
 
@@ -235,10 +236,8 @@ export function parseThreadNodes(dataGet: string, accountId: string, fbUserId?: 
       // Messenger responses. Keep the camelCase fallback for older payloads;
       // a missing field deliberately remains zero rather than reusing a stale
       // local badge from a previous process start.
-      const rawUnreadCount = Number(node?.unread_count ?? node?.unreadCount ?? 0);
-      const unreadCount = Number.isFinite(rawUnreadCount) && rawUnreadCount > 0
-        ? Math.floor(rawUnreadCount)
-        : 0;
+      const { verified: unreadCountVerified, unread: unreadCount } =
+        parseVerifiedInboxUnread(node?.unread_count ?? node?.unreadCount);
 
       return {
         id: String(threadId || ''),
@@ -250,6 +249,7 @@ export function parseThreadNodes(dataGet: string, accountId: string, fbUserId?: 
         last_message_preview: node?.last_message?.nodes?.[0]?.snippet || undefined,
         last_message_at: facebookActivityMs(node?.updated_time_precise) || undefined,
         unread_count: unreadCount,
+        unread_count_verified: unreadCountVerified,
         is_muted: false,
         metadata: avatarUrl ? { avatar_url: avatarUrl } : undefined,
       } as FBThread;

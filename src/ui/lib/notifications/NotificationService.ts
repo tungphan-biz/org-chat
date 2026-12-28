@@ -1,6 +1,7 @@
 /**
  * NotificationService - handles sound and desktop (OS) notifications
  */
+import { noticeCoveredByRead, type ReadNoticeCutoff } from './readNotice';
 
 let audioCtx: AudioContext | null = null;
 
@@ -54,7 +55,7 @@ interface QueueItem {
   title: string;
   body: string;
   icon?: string;
-  threadInfo?: { zaloId: string; threadId: string; threadType: number };
+  threadInfo?: { zaloId: string; threadId: string; threadType: number; messageId?: string; messageTimestampMs?: number };
 }
 
 const notifQueue: QueueItem[] = [];
@@ -63,6 +64,7 @@ let notifBusy = false;
 const lastNotifTime: Record<string, number> = {};
 // Active notification instance per thread (để replace khi có tin mới cùng thread)
 const activeNotifs: Record<string, Notification> = {};
+const activeNotifInfo: Record<string, QueueItem['threadInfo']> = {};
 
 function processQueue() {
   if (notifBusy || notifQueue.length === 0) return;
@@ -89,6 +91,7 @@ function processQueue() {
     });
 
     activeNotifs[threadKey] = n;
+    activeNotifInfo[threadKey] = item.threadInfo;
 
     // Lưu ref để onclick có thể truy cập ngay cả sau khi timeout close
     const threadInfo = item.threadInfo;
@@ -99,7 +102,7 @@ function processQueue() {
         if (handled) return;
         handled = true;
         try { n.close(); } catch {}
-        delete activeNotifs[threadKey];
+        // n.onclose releases the queue slot; deleting here would leave notifBusy stuck.
         // Gửi IPC mở hội thoại
         try {
           (window as any).electronAPI?.app?.openThread(threadInfo);
@@ -111,9 +114,12 @@ function processQueue() {
 
     // onclose: giải phóng queue slot cho notification tiếp theo
     n.onclose = () => {
-      delete activeNotifs[threadKey];
-      notifBusy = false;
-      setTimeout(processQueue, 300);
+      if (activeNotifs[threadKey] === n) {
+        delete activeNotifs[threadKey];
+        delete activeNotifInfo[threadKey];
+        notifBusy = false;
+        setTimeout(processQueue, 300);
+      }
     };
 
     // Hiển thị 4 giây, sau đó tự động đóng
@@ -136,7 +142,7 @@ export function showDesktopNotification(
   title: string,
   body: string,
   icon?: string,
-  threadInfo?: { zaloId: string; threadId: string; threadType: number }
+  threadInfo?: { zaloId: string; threadId: string; threadType: number; messageId?: string; messageTimestampMs?: number }
 ) {
   if (!('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
@@ -156,13 +162,35 @@ export function showDesktopNotification(
            q.threadInfo?.zaloId === threadInfo?.zaloId
     );
     if (existingIdx >= 0) {
-      // Update body của notification đang chờ
-      notifQueue[existingIdx].body = body;
-      notifQueue[existingIdx].title = title;
+      const queued = notifQueue[existingIdx];
+      const queuedTime = Number(queued.threadInfo?.messageTimestampMs || 0);
+      const incomingTime = Number(threadInfo?.messageTimestampMs || 0);
+      // A delayed older event must not replace the newest queued message.
+      if (queuedTime > 0 && incomingTime > 0 && incomingTime < queuedTime) return;
+      // Keep body and read marker from the SAME message. Otherwise a read
+      // receipt for the old message can dismiss a newer unread notification.
+      queued.body = body;
+      queued.title = title;
+      queued.icon = icon;
+      queued.threadInfo = threadInfo;
       return;
     }
   }
 
   notifQueue.push({ title, body, icon, threadInfo });
   processQueue();
+}
+
+/** Cancel only verified-read Facebook/Telegram messages, not later arrivals or unrelated threads. */
+export function dismissReadNotifications(accountId: string, threadId: string, cutoff: ReadNoticeCutoff): void {
+  const isCovered = (info: QueueItem['threadInfo']) => !!info
+    && info.zaloId === accountId && info.threadId === threadId
+    && noticeCoveredByRead({ msgId: info.messageId, timestamp: info.messageTimestampMs }, cutoff);
+  for (let i = notifQueue.length - 1; i >= 0; i--) {
+    if (isCovered(notifQueue[i].threadInfo)) notifQueue.splice(i, 1);
+  }
+  const key = `${accountId}_${threadId}`;
+  if (activeNotifs[key] && isCovered(activeNotifInfo[key])) {
+    try { activeNotifs[key].close(); } catch {}
+  }
 }

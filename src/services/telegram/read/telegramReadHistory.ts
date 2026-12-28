@@ -16,6 +16,8 @@ export interface TelegramReadUpdate {
   /** Id hội thoại đã đánh dấu kiểu GramJS: user = 123, nhóm thường = -123, siêu nhóm / kênh = -100123. */
   chatId: string;
   maxId: number;
+  /** Scoped Telegram forum topic read; never clear unread on its parent conversation. */
+  topicId?: number;
   /** Inbox: số tin còn chưa đọc theo Telegram. */
   stillUnreadCount?: number;
 }
@@ -56,6 +58,8 @@ export function parseTelegramReadUpdate(update: any, peerToChatId: (peer: any) =
   const maxId = Number(update.maxId);
   if (!chatId || !Number.isFinite(maxId) || maxId <= 0) return null;
   const read: TelegramReadUpdate = { direction, chatId, maxId };
+  const topicId = Number(update?.topMsgId);
+  if (direction === 'inbox' && Number.isFinite(topicId) && topicId > 0) read.topicId = topicId;
   if (direction === 'inbox') {
     const still = Number(update.stillUnreadCount);
     if (Number.isFinite(still) && still >= 0) read.stillUnreadCount = Math.floor(still);
@@ -71,6 +75,8 @@ export interface TelegramReadDb {
 export interface TelegramReadResult {
   /** Inbox: số chưa đọc mới — chỉ có khi khác giá trị đang lưu. */
   unread?: number;
+  /** Confirmed inbox count even when unchanged; lets UI dismiss stale notification cards. */
+  confirmedUnread?: number;
   /** Inbox: đã đọc hết nên tắt cờ @ của hội thoại. */
   mentionCleared: boolean;
 }
@@ -78,6 +84,20 @@ export interface TelegramReadResult {
 /** Ghi update đã đọc vào DB. Hội thoại không đổi gì → không ghi contacts (người gọi không phát event). */
 export function applyTelegramReadUpdate(db: TelegramReadDb, accountId: string, read: TelegramReadUpdate): TelegramReadResult {
   const result: TelegramReadResult = { mentionCleared: false };
+  // A topic read is not a read of the whole supergroup. Do not reset the parent unread.
+  // Topic-specific state must be refreshed from its own forum topic API.
+  if (read.topicId && read.direction === 'inbox') return result;
+  // Ignore delayed inbox receipts older than the highest locally confirmed read message.
+  if (read.direction === 'inbox') {
+    const lastRead = db.queryOne<{ max_id: number | null }>(
+      `SELECT MAX(CAST(msg_id AS INTEGER)) AS max_id FROM (
+         SELECT msg_id FROM messages WHERE owner_zalo_id = ? AND thread_id = ?
+           AND channel = 'telegram_user' AND is_sent = 0 AND status = 'read'
+         ORDER BY timestamp DESC LIMIT ?)`,
+      [accountId, read.chatId, TELEGRAM_READ_SCOPE],
+    );
+    if (Number(lastRead?.max_id || 0) > read.maxId) return result;
+  }
   // Inbox: tin NHẬN tới max_id; Outbox: tin GỬI tới max_id (id tin Telegram chỉ duy nhất trong 1 hội thoại)
   db.run(
     `UPDATE messages SET status = 'read'
@@ -93,7 +113,17 @@ export function applyTelegramReadUpdate(db: TelegramReadDb, accountId: string, r
     [accountId, read.chatId],
   );
   if (!contact) return result;
-  const unread = read.stillUnreadCount ?? 0;
+  // A read event can race a newly arrived message; never clear inbound IDs newer
+  // than maxId just because stillUnreadCount was captured slightly earlier.
+  const newer = db.queryOne<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM (
+       SELECT msg_id, is_sent, status FROM messages WHERE owner_zalo_id = ? AND thread_id = ?
+         AND channel = 'telegram_user' ORDER BY timestamp DESC LIMIT ?
+     ) WHERE is_sent = 0 AND CAST(msg_id AS INTEGER) > ? AND status != 'read'`,
+    [accountId, read.chatId, TELEGRAM_READ_SCOPE, read.maxId],
+  );
+  const unread = Math.max(read.stillUnreadCount ?? 0, Math.max(0, Number(newer?.n || 0)));
+  result.confirmedUnread = unread;
   const unreadChanged = Number(contact.unread_count || 0) !== unread;
   const clearMention = unread === 0 && Number(contact.has_mention || 0) !== 0;
   if (!unreadChanged && !clearMention) return result;

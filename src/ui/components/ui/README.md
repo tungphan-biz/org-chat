@@ -1,4 +1,4 @@
-# Deplao UI kit — tokens + base components
+# Org-Chat Cupertino UI kit — tokens + base components
 
 Mục tiêu: mọi màn dùng chung **một bảng màu ngữ nghĩa** (đổi theme chỉ đổi biến CSS) và
 **một bộ component cơ bản**. Không viết `bg-gray-800`, `text-white`, mã hex trong component mới.
@@ -22,7 +22,7 @@ Mục tiêu: mọi màn dùng chung **một bảng màu ngữ nghĩa** (đổi t
 | Nguy hiểm | `bg-destructive text-destructive-foreground`, `text-destructive` | xoá, lỗi |
 | Trạng thái | `text-success` / `text-warning` / `text-info` (+ `bg-success/10` …) | badge, icon trạng thái |
 | Focus ring | `ring-ring` (hoặc chỉ `ring-2`) | focus-visible |
-| Sidebar (rail) | `bg-sidebar`, `hover:bg-sidebar-hover`, đang chọn `bg-sidebar-active text-sidebar-active-foreground`, icon/chữ nghỉ `text-sidebar-foreground/70` | rail trái: theme sáng nền xanh xám nhạt, ô chọn xanh đặc |
+| Sidebar (rail) | `bg-sidebar`, `hover:bg-sidebar-hover`, đang chọn `bg-sidebar-active text-sidebar-active-foreground`, icon/chữ nghỉ `text-sidebar-foreground/70` | rail trái: theme sáng nền xám trung tính Cupertino, ô chọn xanh hệ thống |
 | Bong bóng tin nhắn | `bg-bubble-in border-bubble-in-border` (nhận) / `bg-bubble-out border-bubble-out-border` (gửi), `rounded-lg`, giờ nhỏ trong bong bóng | chat: trắng / #e4effd, viền #e3e6eb / #c5dcfa ở theme sáng |
 | Pill thời gian / hệ thống | `bg-black/20 text-white dark:bg-white/15` | "Hôm nay", 23:34 giữa khung chat |
 | Dòng đang chọn | `bg-selected hover:bg-selected` (hover thường: `hover:bg-muted`) | hội thoại đang mở, item đang chọn trong list |
@@ -55,7 +55,7 @@ Class có tiền tố `dark:` không đổi.
 
 Tất cả: `forwardRef`, nhận `className` (gộp bằng `cn()` từ `@/lib/cn`), kế thừa props HTML tương ứng,
 `focus-visible:ring-2 ring-ring ring-offset-2 ring-offset-background`, `disabled:opacity-50 disabled:pointer-events-none`,
-chữ `text-sm`, bo góc `rounded-lg`, chiều cao control 36px (`h-9`), `sm` = 32px (`h-8`), `lg` = 40px (`h-10`).
+chữ `text-sm`, bo góc Cupertino `rounded-xl` (card `rounded-2xl`), chiều cao control 36px (`h-9`), `sm` = 32px (`h-8`), `lg` = 40px (`h-10`).
 Không hard-code màu, không `dark:`. Icon lấy từ `@/components/common/icons` (138 icon, `className="w-4 h-4"`).
 
 | File | Export | Props chính |
@@ -65,10 +65,10 @@ Không hard-code màu, không `dark:`. Icon lấy từ `@/components/common/icon
 | `select.tsx` | `Select` | `<select>` native, children là `<option>`; chevron bên phải; `invalid?` |
 | `checkbox.tsx` | `Checkbox`, `Switch` | `checked`, `onCheckedChange(checked: boolean)`, `label?: ReactNode`, `description?`, `disabled?`; `Switch` thêm `size?: 'sm' \| 'md'` |
 | `badge.tsx` | `Badge` | `variant`: `default` (bg-muted) · `primary` · `success` · `warning` · `destructive` · `info` · `outline`; `dot?: boolean` (chấm tròn trước chữ); nền màu dùng `bg-success/15 text-success` kiểu nhạt, không nền đặc |
-| `card.tsx` | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | `Card`: `bg-card border border-border rounded-xl`; `padding?: 'none' \| 'sm' \| 'md'` trên CardContent |
+| `card.tsx` | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | `Card`: `bg-card border border-border/75 rounded-2xl shadow-sm`; `padding?: 'none' \| 'sm' \| 'md'` trên CardContent |
 | `label.tsx` | `Label`, `FormField` | `FormField({ label, hint?, error?, required?, htmlFor?, children })` xếp dọc: label, control, hint/error |
 | `empty-state.tsx` | `EmptyState` | `icon?: ReactNode`, `title`, `description?`, `action?: ReactNode`; căn giữa, icon trong vòng `bg-muted` |
-| `dialog.tsx` | `Dialog`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogFooter`, `DialogClose` | `Dialog({ open, onOpenChange(open: boolean), size?: 'sm' \| 'md' \| 'lg' \| 'xl' \| 'full', closeOnOverlay?: true, children })`: portal vào `document.body`, backdrop `bg-black/60`, Escape đóng, click backdrop đóng, khoá scroll body, focus vào dialog khi mở, trả focus khi đóng, animation `popupIn` có sẵn trong index.css. `DialogClose` = nút X góc phải |
+| `dialog.tsx` | `Dialog`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogFooter`, `DialogClose` | `Dialog({ open, onOpenChange(open: boolean), size?: 'sm' \| 'md' \| 'lg' \| 'xl' \| 'full', closeOnOverlay?: true, children })`: portal vào `document.body`, backdrop `bg-black/45`, Escape đóng, click backdrop đóng, khoá scroll body, focus vào dialog khi mở, trả focus khi đóng, animation `popupIn` có sẵn trong index.css. `DialogClose` = nút X góc phải |
 | `dropdown-menu.tsx` | `DropdownMenu`, `DropdownMenuItem`, `DropdownMenuSeparator`, `DropdownMenuLabel` | `DropdownMenu({ trigger: ReactNode, align?: 'start' \| 'end', side?: 'bottom' \| 'top', children })`: mở/đóng bằng click trigger, đóng khi click ngoài / Escape / chọn item, portal + định vị theo `getBoundingClientRect`, lật lên khi thiếu chỗ dưới; phím ↑↓ Enter di chuyển item. `DropdownMenuItem({ onSelect, icon?, destructive?, disabled?, shortcut? })` |
 | `tabs.tsx` | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` | `Tabs({ value, onValueChange, variant?: 'underline' \| 'pills' })` qua context; `TabsTrigger({ value, icon?, count? })`; `TabsContent({ value })` chỉ render khi active |
 | `tooltip.tsx` | `Tooltip` | `Tooltip({ content, side?: 'top' \| 'bottom' \| 'left' \| 'right', delay?: 300, children })`: hiện khi hover/focus, portal, `bg-popover border text-xs shadow` |

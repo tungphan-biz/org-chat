@@ -428,12 +428,18 @@ export default function GlobalSearchPanel({
   const [addFriendModal, setAddFriendModal] = useState<{ userId: string; displayName: string; avatar: string } | null>(null);
   const [sendingFriendReq, setSendingFriendReq] = useState(false);
 
+  // Searching inside the unified inbox never falls back to an untracked account.
+  // The existing server-side message search supports one account at a time.
+  const searchAccountId = mergedInboxMode
+    ? (mergedInboxAccounts.includes(activeAccountId || '') ? activeAccountId : (mergedInboxAccounts[0] ?? null))
+    : activeAccountId;
+
   // Friends list from DB (includes friends without conversations) — theo tài khoản: lần đọc lỗi (chế độ nhân viên)
   // giữ danh sách cũ của đúng tài khoản đó thay vì thành rỗng
   const [friendsByAccount, setFriendsByAccount] = useState<Record<string, any[]>>({});
   const [friendsFailed, setFriendsFailed] = useState<Record<string, boolean>>({});
   const friendAccountIds = useMemo(
-    () => (mergedInboxMode && mergedInboxAccounts.length > 0 ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : [])),
+    () => (mergedInboxMode ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : [])),
     [mergedInboxMode, mergedInboxAccounts, activeAccountId],
   );
   const friendsList = useMemo(
@@ -515,17 +521,17 @@ export default function GlobalSearchPanel({
 
   useEffect(() => {
     if (contactSearchTimerRef.current) clearTimeout(contactSearchTimerRef.current);
-    if (!isEmployeeMode || !query.trim() || !activeAccountId) {
+    if (!isEmployeeMode || !query.trim() || !searchAccountId) {
       serverSearchSeqRef.current += 1; // bỏ lần tìm đang chạy
       setServerContacts(NO_SERVER_CONTACTS);
       setServerSearchFailed(false);
       return;
     }
-    const accountId = activeAccountId;
+    const accountId = searchAccountId;
     const q = query.trim();
     contactSearchTimerRef.current = setTimeout(() => { void runServerContactSearch(accountId, q); }, 300);
     return () => { if (contactSearchTimerRef.current) clearTimeout(contactSearchTimerRef.current); };
-  }, [query, activeAccountId, isEmployeeMode, runServerContactSearch]);
+  }, [query, searchAccountId, isEmployeeMode, runServerContactSearch]);
 
   // ── Contact filtering with Vietnamese normalization ──────────────────────────
   // Khoá tìm kiếm (đã bỏ dấu, cả đ → d) của từng hội thoại / bạn bè tính MỘT lần khi danh sách đổi; mỗi lần gõ chỉ
@@ -574,7 +580,7 @@ export default function GlobalSearchPanel({
     // 3. Merge server-side results (employee mode) — dedupe by contact_id.
     // Kết quả của từ khoá trước (lần tìm mới đang chờ / vừa lỗi) chỉ giữ những liên hệ vẫn khớp từ khoá hiện tại.
     const seenIds = new Set([...fromContacts.map(c => c.contact_id), ...fromFriends.map(c => c.contact_id)]);
-    const serverItems = serverContacts.accountId !== (activeAccountId || '')
+    const serverItems = serverContacts.accountId !== (searchAccountId || '')
       ? []
       : serverContacts.query === deferredQuery.trim()
         ? serverContacts.items
@@ -585,7 +591,7 @@ export default function GlobalSearchPanel({
 
     return [...fromContacts, ...fromFriends, ...fromServer]
       .filter((c: any) => !isHiddenLocked(String(c.owner_zalo_id || activeAccountId || ''), String(c.contact_id || '')));
-  }, [contactIndex, friendIndex, deferredQuery, activeAccountId, serverContacts, isHiddenLocked]);
+  }, [contactIndex, friendIndex, deferredQuery, activeAccountId, searchAccountId, serverContacts, isHiddenLocked]);
 
   // ── Message search (debounced) ───────────────────────────────────────────────
   const runMessageSearch = useCallback(async (accountId: string, q: string) => {
@@ -624,16 +630,16 @@ export default function GlobalSearchPanel({
     if (timerRef.current) clearTimeout(timerRef.current);
     const isPhone = isPhoneNumber(query);
     const q = query.trim();
-    if (!q || !activeAccountId || isPhone || q.length < MESSAGE_SEARCH_MIN_LENGTH) {
+    if (!q || !searchAccountId || isPhone || q.length < MESSAGE_SEARCH_MIN_LENGTH) {
       msgSearchSeqRef.current += 1; // bỏ lần tìm đang chạy
       msgResultsKeyRef.current = '';
       setMsgResults([]); setSearching(false); setMsgSearchFailed(false); return;
     }
     setSearching(true);
-    const accountId = activeAccountId;
+    const accountId = searchAccountId;
     timerRef.current = setTimeout(() => { void runMessageSearch(accountId, q); }, MESSAGE_SEARCH_DEBOUNCE_MS);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [query, activeAccountId, runMessageSearch]);
+  }, [query, searchAccountId, runMessageSearch]);
 
   /** Thử lại những nguồn vừa lỗi (bạn bè, tìm liên hệ phía BOSS, tìm tin nhắn) — nút "Thử lại", kết nối lại. */
   const retryFailedSources = (opts: { allFriends?: boolean } = {}) => {
@@ -641,9 +647,9 @@ export default function GlobalSearchPanel({
     const friendIds = opts.allFriends ? friendAccountIds : friendAccountIds.filter(id => friendsFailed[id]);
     if (friendIds.length) tasks.push(loadFriends(friendIds));
     const q = query.trim();
-    if (q && activeAccountId) {
-      if (serverSearchFailed && isEmployeeMode) tasks.push(runServerContactSearch(activeAccountId, q));
-      if (msgSearchFailed && !isPhoneNumber(query)) tasks.push(runMessageSearch(activeAccountId, q));
+    if (q && searchAccountId) {
+      if (serverSearchFailed && isEmployeeMode) tasks.push(runServerContactSearch(searchAccountId, q));
+      if (msgSearchFailed && !isPhoneNumber(query)) tasks.push(runMessageSearch(searchAccountId, q));
     }
     return Promise.allSettled(tasks);
   };
@@ -668,7 +674,7 @@ export default function GlobalSearchPanel({
     if (mergedInboxMode && mergedInboxAccounts.length > 1) {
       setPhonePendingAccounts(true); setPhoneResult(null); return;
     }
-    const accId = mergedInboxMode ? (mergedInboxAccounts[0] ?? activeAccountId) : activeAccountId;
+    const accId = mergedInboxMode ? (mergedInboxAccounts[0] ?? null) : activeAccountId;
     const acc = allAccounts.find(a => a.zalo_id === accId);
     if (acc) doPhoneSearch(acc, query);
   // eslint-disable-next-line react-hooks/exhaustive-deps

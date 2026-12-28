@@ -24,6 +24,7 @@ import FileStorageService from '../../../src/services/file/FileStorageService';
 import EventBroadcaster from '../../../src/services/event/EventBroadcaster';
 import Logger from '../../../src/utils/Logger';
 import FacebookService from "../../../src/services/facebook/FacebookService";
+import { FacebookConnectionSafety } from '../../../src/services/facebook/FacebookConnectionSafety';
 import FacebookHistorySyncService from '../../../src/services/facebook/history/FacebookHistorySyncService';
 import { employeeRoutedIpcMain } from '../network/proxyHelper';
 
@@ -177,6 +178,8 @@ export function setFBMainWindow(_win: any) {}
  * ConnectionManager chưa kịp đồng bộ.
  */
 async function getFBServiceOrReconnect(internalId: string): Promise<FacebookService | null> {
+  // A read/sync/Agent call never overrides a deliberate disconnect or risk lock.
+  if (FacebookConnectionSafety.reason(internalId)) return null;
   let service = FacebookConnectionManager.get(internalId);
   if (service) return service;
 
@@ -216,6 +219,10 @@ async function connectFacebookAccount(
   internalId: string,
   source: FacebookConnectSource,
 ): Promise<{ service: FacebookService; listenerConnected: boolean; e2eeConnected: boolean }> {
+  FacebookConnectionSafety.assertAllowed(internalId);
+  if (source === 'startup-retry' && !FacebookConnectionSafety.takeRetry(internalId, 'startup')) {
+    throw new Error('Facebook startup retry budget exhausted');
+  }
   const db = DatabaseService.getInstance();
   const account = db.getFBAccount(internalId);
   if (!account) throw new Error('Account not found');
@@ -235,7 +242,12 @@ async function connectFacebookAccount(
   }
 
   Logger.log(`[facebookIpc] ${source} ${internalId}: starting Facebook session`);
+  const safetyGeneration = FacebookConnectionSafety.generation(internalId);
   const service = await FacebookConnectionManager.getOrCreate(internalId, cookie, proxyId);
+  FacebookConnectionSafety.assertAllowed(internalId);
+  if (!FacebookConnectionSafety.isCurrent(internalId, safetyGeneration)) {
+    throw new Error('Facebook connection paused during startup');
+  }
 
   // FacebookService.connect() starts MQTT asynchronously. Waiting here is what
   // makes automatic reconnect equivalent to dashboard reconnect, instead of
@@ -247,7 +259,11 @@ async function connectFacebookAccount(
     throw new Error('Facebook listener chưa sẵn sàng sau khi kết nối. Hệ thống sẽ tự thử lại.');
   }
 
-  service.resetListenerRetryCount?.();
+  if (!FacebookConnectionSafety.isCurrent(internalId, safetyGeneration)) {
+    throw new Error('Facebook connection paused while checking readiness');
+  }
+  // MQTT retries reset only on a genuine sync acknowledgement in the listener.
+  FacebookConnectionSafety.resetRetry(internalId, 'startup');
   db.setListenerActive(account.facebook_id || internalId, true);
   Logger.log(
     `[facebookIpc] ${source} ${internalId}: ready ` +
@@ -266,7 +282,8 @@ function clearFacebookStartupRetry(accountId: string): void {
 }
 
 function scheduleFacebookStartupRetry(accountId: string, failedAttempt: number): void {
-  if (failedAttempt >= FB_STARTUP_RETRY_DELAYS_MS.length || fbStartupRetryTimers.has(accountId)) return;
+  if (FacebookConnectionSafety.reason(accountId) ||
+      failedAttempt >= FB_STARTUP_RETRY_DELAYS_MS.length || fbStartupRetryTimers.has(accountId)) return;
   const delay = FB_STARTUP_RETRY_DELAYS_MS[failedAttempt];
   Logger.warn(
     `[facebookIpc] startup ${accountId}: retrying in ${Math.round(delay / 1000)}s ` +
@@ -309,6 +326,7 @@ function isFacebookAccountRemoved(facebookId: string | null | undefined): boolea
  * login:removeAccount (Cài đặt → Tài khoản); hàng accounts và việc xoá dữ liệu do nơi gọi quyết định.
  */
 export async function signOutFacebookAccount(internalId: string): Promise<void> {
+  FacebookConnectionSafety.stop(internalId, 'manual');
   clearFacebookStartupRetry(internalId);
   await FacebookConnectionManager.disconnect(internalId).catch((err: any) => {
     Logger.warn(`[facebookIpc] signOut ${internalId}: disconnect failed: ${err?.message || err}`);
@@ -326,6 +344,16 @@ export async function signOutFacebookAccount(internalId: string): Promise<void> 
  */
 export async function reconnectFacebookAccount(accountId: string): Promise<void> {
   const internalId = resolveInternalId(accountId);
+  // A proxy change must not restart a paused/restricted account, and the
+  // caller must NOT report reconnect success when nothing was connected.
+  const stopReason = FacebookConnectionSafety.reason(internalId);
+  if (stopReason) {
+    throw new Error(
+      stopReason === 'manual'
+        ? 'Tài khoản Facebook đang tạm dừng. Proxy đã lưu; chỉ nút Kết nối lại trên máy chủ mới được bật phiên.'
+        : `Tài khoản Facebook bị khóa tự kết nối (${stopReason}). Proxy đã lưu; hãy xử lý trạng thái tài khoản trước.`
+    );
+  }
   clearFacebookStartupRetry(internalId);
   await FacebookConnectionManager.disconnect(internalId);
   await connectFacebookAccount(internalId, 'dashboard');
@@ -389,16 +417,19 @@ export function registerFacebookIpc(): void {
     const accountId = existing?.id || uuid();
     secureSet(fbCookieKey(accountId), storedCookie);
 
+    const { cookieFacebook: _secretCookie, ...sessionWithoutCookie } = sessionData;
     DatabaseService.getInstance().saveFBAccount({
       id: accountId,
       facebook_id: fbId,
       name,
       avatar_url: avatarUrl,
-      // Cookie chỉ nằm trong secure storage (mã hoá); không còn bản thô dự phòng trong fb_accounts
+      // Cookie only lives in safeStorage, never in session_data JSON.
       cookie_encrypted: '',
-      session_data: JSON.stringify(sessionData),
+      session_data: JSON.stringify(sessionWithoutCookie),
       status: 'disconnected',
     });
+    // Explicitly supplied, validated new credentials may clear a previous pause.
+    FacebookConnectionSafety.clearAfterReauthentication(accountId);
 
     // Also sync to unified accounts table - use fbId as zalo_id (for license matching)
     DatabaseService.getInstance()['run'](
@@ -706,8 +737,12 @@ export function registerFacebookIpc(): void {
       );
 
       // Update session + profile
-      DatabaseService.getInstance().updateFBAccountSession(internalId, JSON.stringify(sessionData));
+      const { cookieFacebook: _secretCookie, ...sessionWithoutCookie } = sessionData;
+      DatabaseService.getInstance().updateFBAccountSession(internalId, JSON.stringify(sessionWithoutCookie));
       DatabaseService.getInstance().updateFBAccountProfile(internalId, name, avatarUrl, fbId);
+      // Replace an in-memory service that might still use the old credential.
+      await FacebookConnectionManager.disconnect(internalId);
+      FacebookConnectionSafety.clearAfterReauthentication(internalId);
 
       // Update unified accounts table (zalo_id = fbId)
       DatabaseService.getInstance()['run'](
@@ -729,6 +764,7 @@ export function registerFacebookIpc(): void {
   ipcMain.handle('fb:refreshProfile', async (_event, { accountId }: { accountId: string }) => {
     try {
       const internalId = resolveInternalId(accountId);
+      FacebookConnectionSafety.assertAllowed(internalId);
       const account = DatabaseService.getInstance().getFBAccount(internalId);
       if (!account) return { success: false, error: 'Tài khoản không tồn tại' };
 
@@ -844,6 +880,26 @@ export function registerFacebookIpc(): void {
   ipcMain.handle('fb:connect', async (_event, { accountId }: { accountId: string }) => {
     try {
       const internalId = resolveInternalId(accountId);
+      // Public API and OrgVN cannot undo an owner-selected pause.
+      FacebookConnectionSafety.assertAllowed(internalId);
+      const result = await connectFacebookAccount(internalId, 'dashboard');
+      clearFacebookStartupRetry(internalId);
+      return {
+        success: true,
+        listenerConnected: result.listenerConnected,
+        e2eeConnected: result.e2eeConnected,
+      };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  });
+
+  // Only the local Boss dashboard uses this IPC action to resume a paused
+  // connection. Unlike fb:connect, it is not exposed as an OrgVN API action.
+  ipcMain.handle('fb:resume', async (_event, { accountId }: { accountId: string }) => {
+    try {
+      const internalId = resolveInternalId(accountId);
+      FacebookConnectionSafety.resumeFromDashboard(internalId);
       const result = await connectFacebookAccount(internalId, 'dashboard');
       clearFacebookStartupRetry(internalId);
       return {
@@ -857,11 +913,13 @@ export function registerFacebookIpc(): void {
   });
 
   /**
-   * Disconnect MQTT listener
+   * Disconnect MQTT listener and persist the pause before awaiting teardown.
    */
   ipcMain.handle('fb:disconnect', async (_event, { accountId }: { accountId: string }) => {
     try {
       const internalId = resolveInternalId(accountId);
+      FacebookConnectionSafety.stop(internalId, 'manual');
+      clearFacebookStartupRetry(internalId);
       await FacebookConnectionManager.disconnect(internalId);
       DatabaseService.getInstance().updateFBAccountStatus(internalId, 'disconnected');
       return { success: true };
@@ -877,7 +935,10 @@ export function registerFacebookIpc(): void {
     try {
       const internalId = resolveInternalId(accountId);
       const service = FacebookConnectionManager.get(internalId);
-      if (!service) return { success: true, alive: false, listenerConnected: false, reason: 'not_initialized' };
+      if (!service) return {
+        success: true, alive: false, listenerConnected: false,
+        reason: FacebookConnectionSafety.reason(internalId) || 'not_initialized',
+      };
       const health = await service.checkHealth();
       return { success: true, ...health };
     } catch (err: any) {
@@ -1085,7 +1146,16 @@ export function registerFacebookIpc(): void {
       // that the legacy web GraphQL inbox does not consistently return.
       const service = await getFBServiceOrReconnect(internalId);
       if (service && service.isConnected()) {
+        // Only when there are local unread Messenger threads: recover self-read
+        // watermarks from the lightweight bridge snapshot. GraphQL alone often
+        // omits unread_count, so preserving local counts otherwise traps old badges.
+        // This never sends a mark-read request or replays customer messages.
+        if (params.mailboxOnly && cached.some(thread => Number(thread.unread_count) > 0)) {
+          await service.syncBridgeReadState();
+        }
         const history = params.mailboxOnly ? { messages: 0 } : await service.syncBridgeHistory();
+        // Read snapshot starts here: a later incoming message must survive even if Facebook returns 0.
+        const snapshotStartedAtMs = Date.now();
         const inboxThreads = (await service.getThreadList()).map(thread => ({
           ...thread,
           metadata: { ...thread.metadata, mailbox_folder: 'INBOX' },
@@ -1106,6 +1176,26 @@ export function registerFacebookIpc(): void {
         // newer realtime messages have already been saved.
         if (pendingThreads.length) db.saveFBThreads(internalId, pendingThreads, { preserveUnread: true });
         db.saveFBThreads(internalId, inboxThreads, { preserveUnread: true });
+        // Only an explicit valid GraphQL unread_count can reduce stale local unread.
+        // Bridge history and unknown/missing fields must continue preserving local state.
+        for (const thread of [...inboxThreads, ...pendingThreads]) {
+          // Only reconcile if the inbox supplies both a verified count and a
+          // server activity timestamp. A stale GraphQL page must not erase a
+          // newer inbound message that was already in the local live stream.
+          const lastServerActivityMs = Number(thread.last_message_at || 0);
+          if (!thread.unread_count_verified || !Number.isFinite(lastServerActivityMs) || lastServerActivityMs <= 0) continue;
+          const safeSnapshotWatermarkMs = Math.min(snapshotStartedAtMs, lastServerActivityMs);
+          const state = db.reconcileFacebookUnread(internalId, String(thread.id), {
+            inboxUnread: thread.unread_count, snapshotStartedAtMs: safeSnapshotWatermarkMs,
+          });
+          if (state?.changed) {
+            EventBroadcaster.emit('db:unreadChanged', {
+              zaloId: state.ownerId, contactId: String(thread.id), unread: state.unread,
+              readWatermarkMs: state.unread === 0 ? safeSnapshotWatermarkMs : undefined,
+              source: 'facebook_inbox_reconcile',
+            });
+          }
+        }
         // Correct rows that were previously populated with the account avatar.
         // The repair uses Facebook's ID-bound /picture endpoint and only
         // requests avatars that are blank or match the current account.
@@ -2104,6 +2194,10 @@ export async function reconnectAllFBAccounts(): Promise<void> {
         // nên tài khoản đã gỡ âm thầm kết nối lại mỗi lần mở app và vẫn nhận / lưu tin nhắn.
         if (isFacebookAccountRemoved(acc.facebook_id)) {
           Logger.log(`[facebookIpc] reconnectAllFBAccounts ${acc.id}: removed from the app, skipping`);
+          continue;
+        }
+        if (FacebookConnectionSafety.reason(acc.id)) {
+          Logger.log(`[facebookIpc] reconnectAllFBAccounts ${acc.id}: connection paused, skipping`);
           continue;
         }
         const existing = FacebookConnectionManager.get(acc.id);

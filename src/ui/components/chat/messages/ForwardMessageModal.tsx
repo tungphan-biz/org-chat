@@ -1,5 +1,7 @@
 import { Check as LucideCheck, ChevronDown as LucideChevronDown, Clock as LucideClock, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Tag as LucideTag, User as LucideUser, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import AnchoredPopup from '@/components/ui/AnchoredPopup';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/app/appStore';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -69,7 +71,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
   // the open conversation; changing it reloads only that account's contacts.
   const [selectedAccountId, setSelectedAccountId] = useState(activeAccountId || '');
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
-  const accountDropdownRef = useRef<HTMLDivElement>(null);
+  const accountDropdownRef = useRef<HTMLButtonElement>(null);
 
   // ── Tab + search ──
   const [tab, setTab] = useState<TabKey>('recent');
@@ -339,23 +341,11 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
 
   const grpCache = useMemo(() => groupInfoCache[selectedAccountId] || {}, [selectedAccountId, groupInfoCache]);
 
-  // Close account dropdown on outside click
-  useEffect(() => {
-    if (!showAccountDropdown) return;
-    const handler = (e: MouseEvent) => {
-      if (accountDropdownRef.current && !accountDropdownRef.current.contains(e.target as Node)) {
-        setShowAccountDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [showAccountDropdown]);
-
   const accountName = (account: any) => account?.full_name || account?.display_name || account?.username || account?.zalo_id || '';
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70" onClick={onClose}>
-      <div className="bg-card rounded-2xl shadow-2xl w-[480px] max-h-[85vh] flex flex-col border border-border overflow-hidden"
+  return createPortal(
+    <div className="fixed inset-0 z-[9000] flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Chuyển tiếp tin nhắn" className="bg-card rounded-2xl shadow-2xl w-[480px] max-w-full max-h-[calc(100dvh-24px)] flex flex-col min-h-0 border border-border overflow-hidden"
         onClick={e => e.stopPropagation()}>
 
         {/* Header */}
@@ -386,10 +376,11 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
 
         {/* Sender account selector */}
         {accounts.length > 0 && (
-          <div className="px-4 py-2 border-b border-border flex-shrink-0 relative" ref={accountDropdownRef}>
+          <div className="px-4 py-2 border-b border-border flex-shrink-0 relative">
             <p className="text-[11px] text-muted-foreground mb-1.5 font-medium">Tài khoản gửi:</p>
             {/* Trigger */}
             <button
+              ref={accountDropdownRef}
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
               className="w-full flex items-center gap-2 px-3 py-2 bg-muted border border-input rounded-lg text-sm text-left hover:border-border-strong transition-colors">
               {!selectedAccount ? (
@@ -400,8 +391,9 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
               <LucideChevronDown width="12" height="12" fill="none" strokeWidth="2" className={`ml-auto flex-shrink-0 text-muted-foreground transition-transform ${showAccountDropdown ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             {/* Dropdown */}
-            {showAccountDropdown && (
-              <div className="absolute left-4 right-4 top-full mt-1 bg-muted border border-input rounded-xl shadow-2xl z-50 overflow-hidden max-h-[240px] overflow-y-auto">
+            <AnchoredPopup anchorRef={accountDropdownRef} open={showAccountDropdown}
+              onClose={() => setShowAccountDropdown(false)} width={440} align="start"
+              ariaLabel="Chọn tài khoản gửi" className="bg-muted py-1 max-h-[240px]">
                 {accounts.map(acc => {
                   const isChecked = selectedAccountId === acc.zalo_id;
                   return (
@@ -436,8 +428,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
                     </button>
                   );
                 })}
-              </div>
-            )}
+            </AnchoredPopup>
           </div>
         )}
 
@@ -605,6 +596,7 @@ export default function ForwardMessageModal({ messages, onClose, onForward, mode
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

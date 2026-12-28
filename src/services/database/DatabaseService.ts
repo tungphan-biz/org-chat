@@ -28,6 +28,7 @@ import { contactReplyStateSql } from '../../shared/chat/replyState';
 import { isLinkableUrl, trimUrlEnd } from '../../shared/chat/urlText';
 import { ZALO_TTL_EXPIRY_GRACE_MS, isZaloTtlExpired } from '../../shared/zalo/zaloAutoDelete';
 import { TELEGRAM_TOP_MESSAGE_ID_SQL, telegramTopMessageIdParams } from './telegramTopMessage';
+import { reconcileFacebookUnreadCount } from '../facebook/facebookUnreadPolicy';
 import { currentDbScope, getUiRemoteWorkspace, runWithDbPath, setUiRemoteWorkspace, type UiRemoteWorkspace } from './dbScope';
 import { dbReads } from './read/DbReadClient';
 import { resolveOrgChatDbPath, assertOrgChatAbsoluteDbPath } from '../../utils/app/orgChatDataPaths';
@@ -1260,6 +1261,12 @@ class DatabaseService {
         `);
 
         // ─── Facebook Integration Tables ──────────────────────────────────────────
+        // First upgrade with the safety policy: do not silently reconnect
+        // existing Facebook accounts that may already be under Meta restriction.
+        // Once the owner resumes each account, subsequent launches reconnect normally.
+        const hadFacebookSafety = !!this.queryOne<{ name: string }>(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fb_connection_safety'"
+        );
         this.exec(`
             CREATE TABLE IF NOT EXISTS fb_accounts (
                 id                  TEXT PRIMARY KEY,
@@ -1273,7 +1280,28 @@ class DatabaseService {
                 created_at          INTEGER NOT NULL,
                 updated_at          INTEGER NOT NULL
             );
+            -- Deliberate pause and security lock must survive Electron restarts.
+            -- Store no cookie, FB token or customer information in this table.
+            CREATE TABLE IF NOT EXISTS fb_connection_safety (
+                account_id TEXT PRIMARY KEY,
+                reason TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
         `);
+        if (!hadFacebookSafety) {
+            this.run(`INSERT OR IGNORE INTO fb_connection_safety (account_id, reason, updated_at)
+                SELECT id, 'manual', ? FROM fb_accounts`, [Date.now()]);
+            // Do not keep a stale Online badge while the first-upgrade safety
+            // hold intentionally prevents these transports from starting.
+            this.run("UPDATE fb_accounts SET status = 'disconnected' WHERE id IN (SELECT account_id FROM fb_connection_safety)");
+            // Older databases gain listener_active in a later migration below.
+            const canClearListenerBadge = this.query<any>('PRAGMA table_info(accounts)')
+                .some((col: any) => col.name === 'listener_active');
+            if (canClearListenerBadge) {
+                this.run("UPDATE accounts SET listener_active = 0 WHERE channel = 'facebook'");
+            }
+            Logger.warn('[FacebookSafety] First upgrade: existing Facebook accounts require owner to resume them explicitly');
+        }
 
         this.exec(`
             CREATE TABLE IF NOT EXISTS fb_threads (
@@ -10113,6 +10141,70 @@ class DatabaseService {
     public markFBThreadAsRead(accountId: string, threadId: string): void {
         this.run(`UPDATE fb_threads SET unread_count = 0 WHERE id = ? AND account_id = ?`,
             [threadId, accountId]);
+    }
+
+    /**
+     * Reconcile a verified Facebook read signal without wiping messages that arrived later.
+     * Receipt: own-account watermark from MQTT/bridge. Inbox: explicit GraphQL unread_count,
+     * captured before the request started. E2EE history must never call this method.
+     * Never raise local unread on a delayed/sparse snapshot: live ingress owns increments.
+     */
+    public reconcileFacebookUnread(
+        accountId: string,
+        threadId: string,
+        signal: { watermarkMs: number } | { inboxUnread: number; snapshotStartedAtMs: number },
+    ): { ownerId: string; unread: number; changed: boolean; watermarkMs: number } | null {
+        const watermarkMs = Number('watermarkMs' in signal ? signal.watermarkMs : signal.snapshotStartedAtMs);
+        // Reject seconds-scale, malformed or future timestamps: never mass-clear unread on bad network data.
+        if (!accountId || !threadId || !Number.isFinite(watermarkMs)
+            || watermarkMs < 1_000_000_000_000 || watermarkMs > Date.now() + 300_000) return null;
+        const ownerId = String(this.queryOne<{ facebook_id?: string }>(
+            'SELECT facebook_id FROM fb_accounts WHERE id = ?', [accountId],
+        )?.facebook_id || accountId);
+        const thread = this.queryOne<{ unread_count: number | null }>(
+            'SELECT unread_count FROM fb_threads WHERE id = ? AND account_id = ?', [threadId, accountId],
+        );
+        const contact = this.queryOne<{ unread_count: number | null; has_mention: number | null }>(
+            "SELECT unread_count, has_mention FROM contacts WHERE owner_zalo_id = ? AND contact_id = ? AND channel = 'facebook'",
+            [ownerId, threadId],
+        );
+        if (!thread && !contact) return null;
+
+        // Apply read status ONLY to inbound messages at or before the verified watermark.
+        // A nonzero inbox count gives no read watermark, so do not relabel message rows.
+        if ('watermarkMs' in signal || signal.inboxUnread === 0) {
+            this.run(`UPDATE messages SET status = 'read'
+                WHERE owner_zalo_id = ? AND thread_id = ? AND channel = 'facebook'
+                  AND is_sent = 0 AND timestamp <= ? AND status != 'read'`,
+                [ownerId, threadId, watermarkMs]);
+        }
+
+        const newer = this.queryOne<{ n: number }>(
+            `SELECT COUNT(*) AS n FROM (
+                SELECT timestamp, is_sent, status FROM messages
+                WHERE owner_zalo_id = ? AND thread_id = ? AND channel = 'facebook'
+                ORDER BY timestamp DESC LIMIT 200
+            ) WHERE is_sent = 0 AND timestamp > ? AND status != 'read'`,
+            [ownerId, threadId, watermarkMs],
+        );
+        const laterUnread = Math.max(0, Number(newer?.n || 0));
+        const serverUnread = 'inboxUnread' in signal
+            ? Math.max(0, Math.floor(Number(signal.inboxUnread) || 0)) : 0;
+        const oldThread = Math.max(0, Number(thread?.unread_count || 0));
+        const oldContact = Math.max(0, Number(contact?.unread_count || 0));
+        const unread = reconcileFacebookUnreadCount(oldThread, oldContact, laterUnread, serverUnread);
+        const changed = (thread !== undefined && oldThread !== unread)
+            || (contact !== undefined && oldContact !== unread);
+        if (thread && oldThread !== unread) {
+            this.run('UPDATE fb_threads SET unread_count = ? WHERE id = ? AND account_id = ?',
+                [unread, threadId, accountId]);
+        }
+        if (contact && (oldContact !== unread || (unread === 0 && Number(contact.has_mention || 0) !== 0))) {
+            this.run(`UPDATE contacts SET unread_count = ?, has_mention = CASE WHEN ? = 0 THEN 0 ELSE has_mention END
+                WHERE owner_zalo_id = ? AND contact_id = ? AND channel = 'facebook'`,
+                [unread, unread, ownerId, threadId]);
+        }
+        return { ownerId, unread, changed, watermarkMs };
     }
 
     // ── FB Messages ──

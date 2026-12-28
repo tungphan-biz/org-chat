@@ -26,6 +26,8 @@ const fakeDb = {
   getFBAccount() { return { facebook_id: '111' }; },
   saveFBMessage(row) { persisted.push(row); return 'new'; },
 };
+const mockSafety = { reason: () => null, assertAllowed() {}, isCurrent: () => true,
+  stopForError: () => false, takeRetry: () => true, resetRetry() {} };
 const logger = {
   log() {},
   warn(message) { warnings.push(String(message)); },
@@ -38,6 +40,7 @@ runInNewContext(compiled, {
   exports,
   require(id) {
     if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: mockSafety };
     if (id.includes('EventBroadcaster')) return { __esModule: true, default: { emit(type, data) { broadcasts.push({ type, data }); } } };
     if (id.includes('DatabaseService')) return { __esModule: true, default: { getInstance: () => fakeDb } };
     if (id.includes('routeFacebookInbound')) return routingExports;
@@ -93,15 +96,102 @@ test('Facebook status reports MQTT and E2EE separately without reconnecting', as
     socketConnected: true, syncReady: false, lastSyncAtMs: null, lastMessageAtMs: null,
   });
   const noQueue = await service.checkHealth();
-  assert.equal(noQueue.alive, true);
+  assert.equal(noQueue.alive, false);
   assert.equal(noQueue.listenerConnected, true);
   assert.equal(noQueue.reason, 'message_sync_not_ready');
 
-  service.checkCookieHealth = async () => false;
+  service.status = 'cookie_expired';
   const expired = await service.checkHealth();
   assert.equal(expired.alive, false);
   assert.equal(expired.reason, 'cookie_expired');
   assert.equal(expired.e2ee.connected, false);
+});
+
+test('health snapshot never validates cookie by fetching Facebook', async () => {
+  const service = fixture();
+  service.checkCookieHealth = async () => {
+    throw Error('unexpected homepage GET during health check');
+  };
+  const result = await service.checkHealth();
+  assert.equal(result.alive, true);
+  assert.equal(result.mqtt.syncReady, true);
+});
+
+test('cached Facebook session is reused without loading the homepage', async () => {
+  const service = Object.create(FacebookService.prototype);
+  service.accountId = 'cached-account';
+  service.cookie = 'fixture-not-a-real-cookie';
+  service.dataFB = null;
+  const before = fakeDb.getFBAccount;
+  const persistedSession = {
+    FacebookID: '111', fb_dtsg: 'cached-token', fb_dtsg_ag: 'cached-token2',
+    jazoest: '1', hash: 'hash', sessionID: 'session', clientRevision: 'revision',
+  };
+  fakeDb.getFBAccount = () => ({
+    facebook_id: '111', session_data: JSON.stringify(persistedSession),
+  });
+  try {
+    const session = await service.sessionForConnection();
+    assert.equal(session.FacebookID, '111');
+    assert.equal(session.cookieFacebook, service.cookie);
+    assert.equal(session.fb_dtsg, 'cached-token');
+  } finally {
+    fakeDb.getFBAccount = before;
+  }
+});
+
+test('MQTT Online but missing E2EE child schedules recovery without disconnecting MQTT', async () => {
+  const service = fixture();
+  const recoveries = [];
+  service.status = 'connected';
+  service.dataFB = { FacebookID: '111' };
+  service.e2eeBridge = null;
+  service.listener.isActuallyConnected = () => true;
+  service._e2eeReconnectTimer = null;
+  service.e2eeRetryPromise = null;
+  service._e2eeRecoveryBlockedReason = null;
+  service._scheduleE2EEReconnect = (reason, delay) => recoveries.push({ reason, delay });
+  try {
+    assert.equal(await service.ensureConnected(), true);
+    assert.equal(recoveries.length, 1);
+    assert.match(recoveries[0].reason, /E2EE bridge absent/);
+    assert.equal(recoveries[0].delay, 5000);
+    assert.ok(service._e2eeRecoveryWatchdogTimer, 'watchdog must stay armed even with no bridge process');
+
+    service._e2eeRecoveryBlockedReason = 'state_unavailable';
+    assert.equal(await service.ensureConnected(), true);
+    assert.equal(recoveries.length, 1, 'do not replace a blocked Signal identity');
+    const health = await service.checkHealth();
+    assert.equal(health.e2ee.recoveryBlockedReason, 'state_unavailable');
+
+    service._e2eeRecoveryBlockedReason = null;
+    service.e2eeBridge = { isAlive: () => true };
+    assert.equal(await service.ensureConnected(), true);
+    assert.equal(recoveries.length, 1, 'do not restart an alive bridge while pairing');
+
+    service.e2eeBridge = null;
+    service.e2eeEnabled = false;
+    assert.equal(await service.ensureConnected(), true);
+    assert.equal(recoveries.length, 1, 'manual E2EE disable must be honored');
+  } finally {
+    service._clearE2EERecoveryWatchdog();
+  }
+});
+
+test('E2EE recovery watchdog keeps one timer and cleans up on disable', async () => {
+  const service = fixture();
+  service.status = 'connected';
+  service.dataFB = { FacebookID: '111' };
+  service.e2eeBridge = null;
+  service._scheduleE2EEReconnect = () => {};
+  service._startE2EERecoveryWatchdog();
+  const first = service._e2eeRecoveryWatchdogTimer;
+  service._startE2EERecoveryWatchdog();
+  assert.equal(service._e2eeRecoveryWatchdogTimer, first, 'no duplicate watchdog timers');
+  service.stopE2EEBridge = async () => {};
+  await service.setE2EEEnabled(false);
+  assert.equal(service._e2eeRecoveryWatchdogTimer, null);
+  assert.equal(service.e2eeEnabled, false);
 });
 
 test('transient LightSpeed sync errors never invalidate healthy E2EE', async () => {
@@ -170,6 +260,7 @@ test('MQTT socket alone is not queue readiness and diagnostics never reveal sync
     require(id) {
       if (id === 'events') return requireNode('events');
       if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: mockSafety };
       return new Proxy({}, { get(_target, key) { return key === '__esModule' ? true : undefined; } });
     },
     console, setTimeout, clearTimeout, setInterval, clearInterval, process, Buffer,
@@ -202,6 +293,7 @@ test('MQTT processes messages in a queue acknowledgement and isolates malformed 
     require(id) {
       if (id === 'events') return requireNode('events');
       if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: mockSafety };
       return new Proxy({}, { get(_target, key) { return key === '__esModule' ? true : undefined; } });
     },
     console, setTimeout, clearTimeout, setInterval, clearInterval, process, Buffer,
@@ -251,6 +343,7 @@ test('five queue-not-found responses re-arm MQTT before scheduling reconnect', (
     require(id) {
       if (id === 'events') return requireNode('events');
       if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: mockSafety };
       return new Proxy({}, { get(_target, key) { return key === '__esModule' ? true : undefined; } });
     },
     console, setTimeout, clearTimeout, setInterval, clearInterval, process, Buffer,
@@ -281,6 +374,7 @@ test('repeated MQTT queue overflow backs off instead of disabling inbound perman
     require(id) {
       if (id === 'events') return requireNode('events');
       if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: mockSafety };
       return new Proxy({}, { get(_target, key) { return key === '__esModule' ? true : undefined; } });
     },
     console, setTimeout: (_fn, ms) => { delays.push(ms); return 1; },

@@ -1,4 +1,4 @@
-import { ChevronRight as LucideChevronRight, Ellipsis as LucideEllipsis, EllipsisVertical as LucideEllipsisVertical, Info as LucideInfo, RefreshCw as LucideRefreshCw, Reply as LucideReply, SquarePen as LucideSquarePen, Tag as LucideTag, VolumeX as LucideVolumeX, X as LucideX } from 'lucide-react';
+import { ChevronRight as LucideChevronRight, Ellipsis as LucideEllipsis, EllipsisVertical as LucideEllipsisVertical, Info as LucideInfo, RefreshCw as LucideRefreshCw, Reply as LucideReply, SlidersHorizontal as LucideSlidersHorizontal, SquarePen as LucideSquarePen, Tag as LucideTag, VolumeX as LucideVolumeX, X as LucideX } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compareMessagesChronologically, getMessageCacheKey, useChatStore } from '@/store/chat/chatStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -65,6 +65,7 @@ import { CHANNEL, isFacebook, isZalo, isNonZalo, isTelegram, isTelegramUser } fr
 import { getTelegramMembershipNotice, isTelegramNonMember } from '@/lib/telegram/telegramMembership';
 import { getAdapter } from '@/lib/channels/adapters/registry';
 import ForumTopicsPanel from '../telegram/forum/ForumTopicsPanel';
+import MergedInboxModal from '@/components/dashboard/MergedInboxModal';
 
 interface LabelData { id: number; text: string; color: string; emoji: string; conversations: string[]; textKey?: string; offset?: number; createTime?: number; }
 interface LocalLabelData {
@@ -209,6 +210,13 @@ export default function ConversationList() {
   const hiddenLocked = useCallback((zaloId: string | null | undefined, contactId: string) =>
     !!zaloId && !!hiddenAccounts[zaloId]?.has(contactId) && !hiddenUnlocked[zaloId], [hiddenAccounts, hiddenUnlocked]);
   useHiddenAutoRelock(activeAccountId, mergedInboxMode);
+  // A chat opened in individual view must not linger in the detail pane when
+  // returning to a unified inbox that no longer tracks its account.
+  useEffect(() => {
+    if (mergedInboxMode && activeThreadId && activeAccountId && !mergedInboxAccounts.includes(activeAccountId)) {
+      setActiveThread(null);
+    }
+  }, [mergedInboxMode, mergedInboxAccounts, activeAccountId, activeThreadId, setActiveThread]);
   // Chấm xanh bạn bè Zalo đang online (ZL-01 giai đoạn 2): tài khoản đang xem / các tài khoản Zalo của hộp thư gộp
   useZaloFriendOnlines((mergedInboxMode ? mergedInboxAccounts : [activeAccountId || ''])
     .filter((id) => !!id && isZalo(allAccountsList.find((a) => a.zalo_id === id)?.channel)));
@@ -222,6 +230,7 @@ export default function ConversationList() {
   const isMobile = useIsMobile();
 
   const [search, setSearch] = useState('');
+  const [trackingOpen, setTrackingOpen] = useState(false);
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [phoneResult, setPhoneResult] = useState<any>(null);
@@ -283,6 +292,27 @@ export default function ConversationList() {
   // Gộp trang (không lọc tài khoản): danh sách My Documents của các tài khoản, mở từ dòng "My Documents" chung
   const [myDocsPanelOpen, setMyDocsPanelOpen] = useState(false);
   const ctxRef = useRef<HTMLDivElement>(null);
+  const [ctxPosition, setCtxPosition] = useState<{ top: number; left: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!ctxMenu) {
+      setCtxPosition(null);
+      return;
+    }
+    const reposition = () => {
+      const panel = ctxRef.current;
+      if (!panel) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const menuWidth = Math.min(panel.offsetWidth || 210, Math.max(120, vw - 16));
+      const menuHeight = Math.min(panel.scrollHeight, Math.max(80, vh - 16));
+      const top = Math.max(8, Math.min(ctxMenu.y, vh - 8 - menuHeight));
+      const left = Math.max(8, Math.min(ctxMenu.x, vw - 8 - menuWidth));
+      setCtxPosition(prev => prev?.top === top && prev.left === left ? prev : { top, left });
+    };
+    reposition();
+    window.addEventListener('resize', reposition);
+    return () => window.removeEventListener('resize', reposition);
+  }, [ctxMenu, muteSubmenuId, labelPickerId]);
   const filterRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   // Prevents the activeAccountId useEffect from overriding a manual merged-mode selection
@@ -359,7 +389,11 @@ export default function ConversationList() {
 
     // DataAccessor: Boss / dùng một mình đọc DB máy này (IPC), nhân viên đọc DB Boss (REST) — trước đây gọi thẳng IPC nên
     // ở máy nhân viên mọi bộ lọc ra danh sách trống
-    if (mergedInboxMode && mergedInboxAccounts.length > 0) {
+    if (mergedInboxMode) {
+      if (mergedInboxAccounts.length === 0) {
+        setDbFilteredContacts([]);
+        return;
+      }
       // Merged mode: query DB cho từng account rồi gộp
       Promise.all(
         mergedInboxAccounts.map(zaloId =>
@@ -1263,9 +1297,10 @@ export default function ConversationList() {
     const rawSource = (hasFilter && dbFilteredContactsWithLiveState) ? dbFilteredContactsWithLiveState : mergedContacts;
 
     // Account filter (from sidebar). Không lọc: My Documents của từng tài khoản gom vào 1 dòng chung ở đầu danh sách
+    const included = new Set(mergedInboxAccounts);
     const accountFiltered = mergedInboxFilterAccount
-      ? rawSource.filter(c => c.owner_zalo_id === mergedInboxFilterAccount)
-      : rawSource.filter(c => !isMyDocumentsContact(c, accountOf(c.owner_zalo_id)));
+      ? rawSource.filter(c => included.has(c.owner_zalo_id!) && c.owner_zalo_id === mergedInboxFilterAccount)
+      : rawSource.filter(c => included.has(c.owner_zalo_id!) && !isMyDocumentsContact(c, accountOf(c.owner_zalo_id)));
 
     // Others safety filter
     const source = filter === 'others'
@@ -1321,7 +1356,7 @@ export default function ConversationList() {
     }
 
     return unreadFiltered;
-  }, [mergedContacts, dbFilteredContactsWithLiveState, mergedInboxFilterAccount, channelFilter, search, filter, filterLabelIds, allOthers, hiddenLocked, allLabels, mergedLabels, effectiveFilterLabelSource, filterLabelMode, localLabelThreadMapByAccount, dateRange, accountOf]);
+  }, [mergedContacts, mergedInboxAccounts, dbFilteredContactsWithLiveState, mergedInboxFilterAccount, channelFilter, search, filter, filterLabelIds, allOthers, hiddenLocked, allLabels, mergedLabels, effectiveFilterLabelSource, filterLabelMode, localLabelThreadMapByAccount, dateRange, accountOf]);
 
   const mergedUnreadCount = mergedContacts
     ? mergedContacts.reduce((s, c) => {
@@ -1397,7 +1432,7 @@ export default function ConversationList() {
   // lần tải trước lỗi (trống).
   useEmployeeResync(async () => {
     const accountId = useAccountStore.getState().activeAccountId;
-    const ids = mergedInboxMode && mergedInboxAccounts.length > 0 ? mergedInboxAccounts : (accountId ? [accountId] : []);
+    const ids = mergedInboxMode ? mergedInboxAccounts : (accountId ? [accountId] : []);
     if (ids.length === 0) return;
     const tasks: Promise<unknown>[] = [useAppStore.getState().reloadEmployeeData(ids)];
     for (const id of ids) {
@@ -1987,7 +2022,7 @@ export default function ConversationList() {
 
   // ─── Tự động đánh dấu đã đọc: phạm vi = tài khoản đang xem (hoặc các tài khoản Gộp trang) của kênh đang lọc ──
   const autoReadAccountIds = React.useMemo(() => {
-    const base = mergedInboxMode && mergedInboxAccounts.length ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : []);
+    const base = mergedInboxMode ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : []);
     return base.filter(id => channelFilter === 'all' || (allAccountsList.find(a => a.zalo_id === id)?.channel || CHANNEL.ZALO) === channelFilter);
   }, [mergedInboxMode, mergedInboxAccounts, activeAccountId, channelFilter, allAccountsList]);
   const autoReadScopeLabel = React.useMemo(() => {
@@ -2002,7 +2037,7 @@ export default function ConversationList() {
 
   // ─── Tin đánh dấu ──────────────────────────────────────────────────────────
   const starredAccountIds = React.useMemo(
-    () => (mergedInboxMode && mergedInboxAccounts.length ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : [])),
+    () => (mergedInboxMode ? mergedInboxAccounts : (activeAccountId ? [activeAccountId] : [])),
     [mergedInboxMode, mergedInboxAccounts, activeAccountId],
   );
   // Số tin đánh dấu theo đúng phạm vi panel: gộp trang → mọi tài khoản đang gộp (hoặc tài khoản đang lọc)
@@ -2321,8 +2356,8 @@ export default function ConversationList() {
     // My Documents: Zalo luôn ghim ở đầu, không bỏ ghim / chuyển vào Khác / mời vào nhóm
     const ctxIsMyDocs = isMyDocumentsContact(contact, accountOf(ctxZaloId));
     return (
-      <div ref={ctxRef} className="fixed z-50 bg-card border border-border rounded-xl shadow-2xl py-1 min-w-[190px]"
-        style={{ top: Math.min(ctxMenu.y, window.innerHeight - 320), left: Math.min(ctxMenu.x, window.innerWidth - 210) }}>
+      <div ref={ctxRef} className="fixed z-[9500] bg-card border border-border rounded-xl shadow-2xl py-1 min-w-[190px] max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain"
+        style={{ top: ctxPosition?.top ?? 8, left: ctxPosition?.left ?? 8, visibility: ctxPosition ? 'visible' : 'hidden' }}>
         <CtxItem icon={hasUnread ? <CheckIcon className="w-4 h-4" /> : <CircleIcon className="w-4 h-4" />} label={hasUnread ? 'Đánh dấu đã đọc' : 'Đánh dấu chưa đọc'} onClick={() => handleMarkRead(contact.contact_id, hasUnread, ctxZaloId)} />
         {/* Đã / chưa trả lời (1:1, không gửi tin): khách nhắn tiếp thì tự thành chưa trả lời lại */}
         {threadType === 0 && isUnrepliedConversation(contact) && (
@@ -2342,7 +2377,7 @@ export default function ConversationList() {
             <CtxItem icon={<BellOffIcon className="w-4 h-4" />} label="Tắt thông báo" hasArrow onClick={() => {}} />
           )}
           {!isMuted && muteSubmenuId === contact.contact_id && (
-            <div className="absolute left-full top-0 bg-card border border-border rounded-xl shadow-xl min-w-[200px] py-1 z-50">
+            <div className="ml-4 mr-2 my-1 bg-muted/50 border border-border rounded-lg py-1">
               {MUTE_OPTIONS.map(opt => (
                 <button key={opt.label} onClick={() => handleMute(contact.contact_id, opt.until(), ctxZaloId)}
                   className="w-full flex items-center px-4 py-2 text-sm text-foreground/80 hover:bg-muted hover:text-foreground text-left transition-colors">
@@ -2485,11 +2520,27 @@ export default function ConversationList() {
   );
 
   return (
-    <div className={`flex flex-col h-full bg-card relative w-full`}>
+    <div className="cupertino-conversation-list flex flex-col h-full bg-card relative w-full">
+      {mergedInboxMode && (
+        <div className="px-3 pt-3 pb-2 border-b border-border/65 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-foreground truncate">Hộp thư tổng hợp</div>
+            <div className="text-[11px] text-muted-foreground">
+              Đang theo dõi {mergedInboxAccounts.length} tài khoản
+            </div>
+          </div>
+          <button type="button" onClick={() => setTrackingOpen(true)}
+            title="Chọn tài khoản hiển thị trong Hộp thư tổng hợp"
+            className="flex items-center gap-1.5 text-xs font-medium border border-border rounded-lg px-2.5 py-2 text-foreground hover:bg-muted flex-shrink-0">
+            <LucideSlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+            Theo dõi
+          </button>
+        </div>
+      )}
       {/* Search row - Zalo style */}
-      <div className="px-2 pt-2 pb-1 border-b border-border flex items-center gap-1.5">
+      <div className="px-3 pt-3 pb-2.5 border-b border-border/65 flex items-center gap-1.5">
         {/* Search input wrapper */}
-        <div className={`flex items-center gap-2 bg-muted/60 border rounded-full px-3 py-1.5 transition-all flex-1 min-w-0 ${searchPanelOpen ? 'border-blue-500 bg-muted' : 'border-input hover:border-border-strong'}`}>
+        <div className={`flex items-center gap-2 bg-muted/80 border rounded-xl px-3 py-1.5 transition-all flex-1 min-w-0 ${searchPanelOpen ? 'border-primary bg-muted' : 'border-border/70 hover:border-border-strong'}`}>
           {/* Kính lúp kiêm dấu hội thoại ẩn Zalo (ZL-03): đỏ = có hội thoại ẩn (bấm = đọc lại từ Zalo); đang xem → bấm để ẩn lại */}
           <ZaloHiddenMark accountIds={mergedInboxMode ? mergedInboxAccounts : [activeAccountId]} onFocusSearch={() => searchInputRef.current?.focus()} />
           <input
@@ -3135,8 +3186,12 @@ export default function ConversationList() {
             </div>
           );
         })()}
-        {initialLoading && activeAccountId && accountContacts.length === 0 ? (
+        {!mergedInboxMode && initialLoading && activeAccountId && accountContacts.length === 0 ? (
           <PageLoading variant="skeleton" skeletonVariant="table" />
+        ) : mergedInboxMode && mergedInboxAccounts.length === 0 ? (
+          <EmptyState compact className="h-full" title="Chưa chọn tài khoản theo dõi"
+            description="Hãy chọn tài khoản muốn xem trong Hộp thư tổng hợp. Tin nhắn và kết nối của các tài khoản vẫn hoạt động bình thường."
+            action={<Button variant="outline" size="sm" onClick={() => setTrackingOpen(true)}>Chọn tài khoản</Button>} />
         ) : listItems.length === 0 && showMyDocsRow ? null : listItems.length === 0 ? (
           useChatStore.getState().conversationsLoading[activeAccountId || ''] ? (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-sm gap-2">
@@ -3399,6 +3454,8 @@ export default function ConversationList() {
           syncingLabels={syncingLabels}
         />
       )}
+
+      {trackingOpen && <MergedInboxModal onClose={() => setTrackingOpen(false)} />}
 
       {/* Context menu */}
       {ctxMenuEl}

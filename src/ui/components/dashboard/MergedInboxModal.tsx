@@ -1,8 +1,10 @@
-import { Info as LucideInfo, Users as LucideUsers, X as LucideX } from 'lucide-react';
+import { Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useState } from 'react';
-import { useAccountStore } from '@/store/accounts/accountStore';
+import { createPortal } from 'react-dom';
 import { useAppStore } from '@/store/app/appStore';
-import { FolderIcon } from '@/components/common/icons';
+import { useWorkspaceStore } from '@/store/app/workspaceStore';
+import { useVisibleAccounts } from '@/hooks/accounts/useVisibleAccounts';
+import { readFollowedAccounts, saveFollowedAccounts } from '@/lib/chat/conversations/mergedInboxTracking';
 
 
 interface Props {
@@ -10,12 +12,12 @@ interface Props {
 }
 
 export default function MergedInboxModal({ onClose }: Props) {
-  const { accounts } = useAccountStore();
-  const { enterMergedInbox, mergedInboxMode, mergedInboxAccounts } = useAppStore();
-
-  // Pre-select currently merged accounts if already in merged mode
-  const [selected, setSelected] = useState<string[]>(
-    mergedInboxMode ? mergedInboxAccounts : accounts.map(a => a.zalo_id)
+  const accounts = useVisibleAccounts();
+  const workspaceId = useWorkspaceStore(s => s.activeWorkspaceId);
+  const enterMergedInbox = useAppStore(s => s.enterMergedInbox);
+  const setMergedInboxFilter = useAppStore(s => s.setMergedInboxFilter);
+  const [selected, setSelected] = useState<string[]>(() =>
+    readFollowedAccounts(accounts.map(a => a.zalo_id), workspaceId)
   );
 
   const toggle = (zaloId: string) => {
@@ -25,20 +27,23 @@ export default function MergedInboxModal({ onClose }: Props) {
   };
 
   const handleEnter = () => {
-    if (selected.length < 2) return;
-    enterMergedInbox(selected);
+    // Monitoring is a display preference only; an empty selection is valid.
+    const tracked = saveFollowedAccounts(accounts.map(a => a.zalo_id), selected, workspaceId);
+    setMergedInboxFilter(null);
+    enterMergedInbox(tracked);
     onClose();
   };
 
-  const allSelected = accounts.length > 0 && selected.length === accounts.length;
+  const allSelected = accounts.length > 0 && accounts.every(a => selected.includes(a.zalo_id));
   const toggleAll = () => {
     setSelected(allSelected ? [] : accounts.map(a => a.zalo_id));
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+  return createPortal(
+    <div className="fixed inset-0 z-[9000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3" onClick={onClose}>
       <div
-        className="bg-card border border-border rounded-2xl w-[420px] shadow-2xl"
+        role="dialog" aria-modal="true" aria-label="Tài khoản theo dõi"
+        className="bg-card border border-border rounded-2xl w-[420px] max-w-full max-h-[calc(100dvh-24px)] flex flex-col overflow-hidden shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -48,8 +53,8 @@ export default function MergedInboxModal({ onClose }: Props) {
               <LucideUsers width="20" height="20" fill="none" stroke="#60a5fa" strokeWidth="2" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-foreground">Chế độ Gộp tài khoản</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Xem tất cả hội thoại từ nhiều tài khoản trong 1 nơi</p>
+              <h2 className="text-base font-semibold text-foreground">Tài khoản theo dõi</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">Chỉ chọn tài khoản hiển thị trong Hộp thư tổng hợp</p>
             </div>
             <button onClick={onClose} className="ml-auto text-muted-foreground hover:text-foreground/80 transition-colors">
               <LucideX width="18" height="18" fill="none" strokeWidth="2.5" aria-hidden="true" />
@@ -58,7 +63,7 @@ export default function MergedInboxModal({ onClose }: Props) {
         </div>
 
         {/* Account list */}
-        <div className="px-6 py-4">
+        <div className="px-6 py-4 min-h-0 overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-muted-foreground font-medium">Chọn tài khoản ({selected.length}/{accounts.length})</span>
             <button onClick={toggleAll} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
@@ -112,16 +117,16 @@ export default function MergedInboxModal({ onClose }: Props) {
             })}
           </div>
 
-          {selected.length < 2 && (
-            <p className="text-xs text-yellow-500 mt-2 flex items-center gap-1">
-              <LucideInfo width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
-              Chọn ít nhất 2 tài khoản để gộp
-            </p>
-          )}
+          <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+            {selected.length === 0
+              ? 'Chưa chọn tài khoản. Hộp thư tổng hợp sẽ trống cho đến khi bạn chọn theo dõi.'
+              : `Đang chọn theo dõi ${selected.length} tài khoản.`}
+            {' '}Bỏ chọn chỉ ẩn hội thoại khỏi Tổng hợp; tài khoản vẫn nhận tin và Agent không bị thay đổi.
+          </p>
         </div>
 
         {/* Footer */}
-        <div className="px-6 pb-5 flex gap-2">
+        <div className="px-6 pb-5 pt-2 flex gap-2 flex-shrink-0">
           <button
             onClick={onClose}
             className="flex-1 px-4 py-2.5 text-sm rounded-xl bg-muted text-foreground/80 hover:bg-accent transition-colors font-medium"
@@ -130,15 +135,15 @@ export default function MergedInboxModal({ onClose }: Props) {
           </button>
           <button
             onClick={handleEnter}
-            disabled={selected.length < 2}
-            className="flex-1 px-4 py-2.5 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-medium flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2.5 text-sm rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors font-medium flex items-center justify-center gap-2"
           >
             <LucideUsers width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
-            Vào chế độ gộp ({selected.length})
+            Lưu theo dõi ({selected.length})
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

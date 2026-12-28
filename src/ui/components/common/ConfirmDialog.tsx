@@ -11,6 +11,10 @@ import { Info as LucideInfo, Trash2 as LucideTrash2, TriangleAlert as LucideTria
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
+
+// Only the uppermost confirmation handles keyboard actions.
+const confirmStack: symbol[] = [];
 
 export type ConfirmVariant = 'danger' | 'warning' | 'info';
 
@@ -38,17 +42,57 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogToken = useRef(Symbol('orgchat-confirm'));
+  const confirmActionRef = useRef(onConfirm);
+  const cancelActionRef = useRef(onCancel);
+  confirmActionRef.current = onConfirm;
+  cancelActionRef.current = onCancel;
 
-  // Close on Escape
   useEffect(() => {
     if (!open) return;
+    const token = dialogToken.current;
+    confirmStack.push(token);
+    const previousFocus = document.activeElement as HTMLElement | null;
+    // Focus Cancel by default; capture the previous element before moving focus.
+    dialogRef.current?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({ preventScroll: true });
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-      if (e.key === 'Enter') onConfirm();
+      if (confirmStack[confirmStack.length - 1] !== token || e.defaultPrevented || e.isComposing) return;
+      if (e.key === 'Tab') {
+        const buttons = Array.from(dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])') || []);
+        if (!buttons.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        const focused = document.activeElement;
+        if (e.shiftKey && (focused === first || !dialogRef.current?.contains(focused))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (focused === last || !dialogRef.current?.contains(focused))) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        cancelActionRef.current();
+      } else if (e.key === 'Enter' && !e.repeat) {
+        // A focused button must perform its own action (especially Cancel).
+        // Never confirm destructive actions while entering text or composing IME.
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('button, a, input, textarea, select, [contenteditable="true"], [role="button"]')) return;
+        e.preventDefault();
+        confirmActionRef.current();
+      }
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [open, onCancel, onConfirm]);
+    // Capture before background modals can consume Escape and close too.
+    window.addEventListener('keydown', handler, true);
+    return () => {
+      window.removeEventListener('keydown', handler, true);
+      const index = confirmStack.lastIndexOf(token);
+      if (index >= 0) confirmStack.splice(index, 1);
+      previousFocus?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -76,17 +120,20 @@ export function ConfirmDialog({
     info:    'bg-blue-600 hover:bg-blue-700 text-white',
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[10001]"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[11000] p-3"
       onClick={e => { if (e.target === e.currentTarget) onCancel(); }}
     >
       <div
         ref={dialogRef}
-        className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden"
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={title}
+        className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-sm max-h-[calc(100dvh-24px)] flex flex-col overflow-hidden"
         style={{ animation: 'dialogIn 0.15s ease-out' }}
       >
-        <div className="px-6 pt-6 pb-5 flex items-start gap-4">
+        <div className="px-6 pt-6 pb-5 flex items-start gap-4 min-h-0 overflow-y-auto">
           {iconMap[variant]}
           <div className="flex-1 min-w-0 pt-0.5">
             <h3 className="text-foreground font-semibold text-base leading-snug mb-1">{title}</h3>
@@ -95,7 +142,7 @@ export function ConfirmDialog({
             )}
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border/60">
+        <div className="flex items-center flex-wrap justify-end gap-2 px-6 py-4 border-t border-border/60 flex-shrink-0">
           <button
             onClick={onCancel}
             className="px-4 py-2 rounded-xl text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted transition-colors"
@@ -104,7 +151,6 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            autoFocus
             className={`px-5 py-2 rounded-xl text-sm font-semibold transition-colors ${confirmBtnClass[variant]}`}
           >
             {confirmText}
@@ -118,7 +164,8 @@ export function ConfirmDialog({
           to   { opacity: 1; transform: scale(1) translateY(0); }
         }
       `}</style>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

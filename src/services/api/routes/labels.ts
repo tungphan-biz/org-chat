@@ -6,7 +6,7 @@
  * db:getRecentStickers, db:getStickerPacks, db:getStickersByPackId, db:getKeywordStickers.
  */
 import { s } from '../schema';
-import { ApiContext, route, RouteDef } from '../types';
+import { ApiContext, ApiError, Principal, route, RouteDef } from '../types';
 import { accountParams, notFound, threadParams } from './common';
 
 const labelBody = s.object({
@@ -17,6 +17,20 @@ const labelBody = s.object({
     account_ids: s.array(s.string()).max(200).optional().describe('Chỉ hiện ở các tài khoản này; bỏ trống = mọi tài khoản'),
     shortcut: s.string().max(20).optional(),
 });
+
+/**
+ * Labels are shared objects. A scoped key may use a global label in its own
+ * inbox, but must not edit/delete the global label or one shared with another
+ * account. Restrict writes to labels whose entire scope is allowed.
+ */
+export function requireLocalLabelWriteAccess(principal: Principal, row: { page_ids?: string | null }): void {
+    if (principal.accountIds === null) return;
+    const ids = String(row.page_ids || '').split(',').map(id => id.trim()).filter(Boolean);
+    if (!ids.length || ids.some(id => !principal.accountIds!.includes(id))) {
+        throw new ApiError(403, 'FORBIDDEN_ACCOUNT',
+            'Không được sửa nhãn dùng chung hoặc nhãn ngoài phạm vi tài khoản được cấp');
+    }
+}
 
 function mapLabel(row: any): any {
     if (!row) return null;
@@ -61,6 +75,10 @@ export function labelRoutes(): RouteDef[] {
             body: labelBody,
             handler: async ctx => {
                 const b = ctx.body;
+                if (ctx.principal.accountIds !== null && !b.account_ids?.length) {
+                    throw new ApiError(403, 'FORBIDDEN_ACCOUNT',
+                        'Key giới hạn tài khoản không được tạo nhãn dùng chung cho mọi tài khoản');
+                }
                 for (const id of b.account_ids || []) await ctx.account(id);
                 const res = await ctx.call('db:upsertLocalLabel', {
                     label: {
@@ -80,7 +98,12 @@ export function labelRoutes(): RouteDef[] {
                 const all = await ctx.call('db:getLocalLabels', {});
                 const current = (all?.labels || []).find((l: any) => Number(l.id) === ctx.params.labelId);
                 if (!current) notFound(`nhãn ${ctx.params.labelId}`);
+                requireLocalLabelWriteAccess(ctx.principal, current);
                 const b = ctx.body;
+                if (b.account_ids && ctx.principal.accountIds !== null && !b.account_ids.length) {
+                    throw new ApiError(403, 'FORBIDDEN_ACCOUNT',
+                        'Key giới hạn tài khoản không được chuyển nhãn thành nhãn dùng chung');
+                }
                 for (const id of b.account_ids || []) await ctx.account(id);
                 await ctx.call('db:upsertLocalLabel', {
                     label: {
@@ -103,6 +126,10 @@ export function labelRoutes(): RouteDef[] {
             summary: 'Xoá nhãn (gỡ khỏi mọi hội thoại)',
             params: s.object({ labelId: s.int().min(1) }),
             handler: async ctx => {
+                const all = await ctx.call('db:getLocalLabels', {});
+                const current = (all?.labels || []).find((l: any) => Number(l.id) === ctx.params.labelId);
+                if (!current) notFound(`nhãn ${ctx.params.labelId}`);
+                requireLocalLabelWriteAccess(ctx.principal, current);
                 await ctx.call('db:deleteLocalLabel', { id: ctx.params.labelId });
                 return { deleted: true };
             },

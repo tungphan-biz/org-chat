@@ -1,5 +1,8 @@
 import { Copy as LucideCopy, Ellipsis as LucideEllipsis, LogIn as LucideLogIn, MessageSquare as LucideMessageSquare, QrCode as LucideQrCode, RefreshCw as LucideRefreshCw, Trash2 as LucideTrash2, TriangleAlert as LucideTriangleAlert, User as LucideUser } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
+import AnchoredPopup from '@/components/ui/AnchoredPopup';
+import { needsAccountReconnect, useAccountReconnect } from '@/components/common/accounts/AccountReconnectButton';
+import { accountConnectionStatus, canReconnectWithSavedSession } from '../../../shared/accounts/accountConnectionIssue';
 import { AccountInfo } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -12,7 +15,7 @@ import CopyableText from '../common/inputs/CopyableText';
 import { showConfirm } from '../common/ConfirmDialog';
 import { extractApiError } from '@/lib/app/apiError';
 import ChannelBadge from '../common/avatars/ChannelBadge';
-import { CHANNEL, isZalo, isFacebook, isTelegram, isTelegramUser, isTelegramBot } from '@/lib/channels/channelHelper';
+import { CHANNEL, isZalo, isFacebook, isTelegram, isTelegramUser } from '@/lib/channels/channelHelper';
 import { toLocalMediaUrl } from '@/lib/media/localMedia';
 import { PhoneIcon } from '@/components/common/icons';
 import { Spinner } from '@/components/common/PageLoading';
@@ -22,7 +25,7 @@ import * as channelIpc from '@/lib/channels/channelIpc';
 
 interface AccountCardProps {
   account: AccountInfo;
-  onReconnect?: (acc: AccountInfo) => void;
+  onReconnect?: (acc: AccountInfo) => void | Promise<void>;
   employeeChatOnly?: boolean;
 }
 
@@ -31,26 +34,19 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
   const { setView, showNotification, setAddAccountModalOpen } = useAppStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [updatingInfo, setUpdatingInfo] = useState(false);
+  const { reconnecting, reconnect } = useAccountReconnect(acc, onReconnect);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [facebookRealtime, setFacebookRealtime] = useState<{
     socketConnected: boolean; syncReady: boolean; e2eeConnected: boolean;
     recentUndecryptable: number;
+    recoveryBlockedReason?: 'missing_binary' | 'invalid_cookies' | 'state_unavailable';
   } | null>(null);
   const avatarRetryDone = useRef(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const accountChannel = resolveAccountChannel(acc);
   const isFacebookAcc = isFacebook(accountChannel);
   const isZaloAcc = isZalo(accountChannel);
-
-  // Close menu on outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [menuOpen]);
 
   // The ordinary Online badge only reflects transport connectivity. Check
   // whether the Facebook sync queue has acknowledged this socket, without
@@ -70,6 +66,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
             syncReady: health.mqtt.syncReady,
             e2eeConnected: health.e2ee?.connected === true,
             recentUndecryptable: health.e2ee?.recentUndecryptable ?? 0,
+            recoveryBlockedReason: health.e2ee?.recoveryBlockedReason,
           } : null);
         }
       } catch {
@@ -81,60 +78,37 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
     return () => { active = false; clearInterval(timer); };
   }, [acc.zalo_id, acc.isConnected, employeeChatOnly, isFacebookAcc]);
 
-  // listenerActive: undefined = chưa biết, true = OK, false = chết
-  const listenerDead = acc.listenerActive === false;
+  // An intentionally disconnected account has no listener by design.
+  // Only show "listener failed" when the account still claims to be connected.
+  const listenerDead = acc.isConnected && acc.listenerActive === false;
+  const needsReconnect = needsAccountReconnect(acc);
+  const connectionStatus = accountConnectionStatus(acc);
+  const canReconnect = canReconnectWithSavedSession(acc.connectionIssue);
 
   const handleReconnect = async () => {
-    if (onReconnect && isZaloAcc) { onReconnect(acc); return; }
-    showNotification(`Đang kết nối ${acc.full_name || acc.zalo_id}...`, 'info');
-    try {
-      if (!isZaloAcc) {
-        // Truyền auth phù hợp cho từng loại Telegram
-        // Telegram User: stringSession (lưu trong cookies column)
-        // Telegram Bot: botToken (lưu trong cookies column)
-        const auth = isTelegramUser(accountChannel)
-          ? { stringSession: acc.cookies }
-          : isTelegramBot(accountChannel)
-            ? { botToken: acc.cookies, botName: acc.full_name }
-            : undefined;
-        const res = await channelIpc.connectAccount(accountChannel, { accountId: acc.zalo_id, auth });
-        if (res?.success) {
-          updateAccountStatus(acc.zalo_id, true, true);
-          updateListenerActive(acc.zalo_id, true);
-          showNotification(`Kết nối ${getChannelLabel(accountChannel)} thành công!`, 'success');
-        } else {
-          updateListenerActive(acc.zalo_id, false);
-          showNotification(res?.error || `Kết nối ${getChannelLabel(accountChannel)} thất bại`, 'error');
-        }
-        return;
-      }
-      const auth = buildZaloAuth(acc);
-      const res = await ipc.login?.connectAccount(auth);
-      if (res?.success) {
-        updateAccountStatus(acc.zalo_id, true, true);
-        updateListenerActive(acc.zalo_id, true);
-        showNotification('Kết nối thành công!', 'success');
-      } else {
-        updateListenerActive(acc.zalo_id, false);
-        showNotification(res?.error || 'Kết nối thất bại', 'error');
-      }
-    } catch (err: any) {
-      updateListenerActive(acc.zalo_id, false);
-      showNotification(err.message, 'error');
-    }
+    if (reconnecting || disconnecting) return;
+    await reconnect();
   };
 
   const handleDisconnect = async () => {
+    if (disconnecting || reconnecting) return;
+    setDisconnecting(true);
     try {
-      if (!isZaloAcc) {
-        await channelIpc.disconnectAccount(accountChannel, { accountId: acc.zalo_id });
-      } else {
-        await ipc.login?.disconnectAccount(acc.zalo_id);
+      const res = !isZaloAcc
+        ? await channelIpc.disconnectAccount(accountChannel, { accountId: acc.zalo_id })
+        : await ipc.login?.disconnectAccount(acc.zalo_id);
+      if (!res?.success) {
+        showNotification(res?.error || 'Không thể ngắt kết nối', 'error');
+        return;
       }
       updateAccountStatus(acc.zalo_id, false, false);
+      updateListenerActive(acc.zalo_id, false);
+      useAccountStore.getState().updateAccount(acc.zalo_id, { connectionIssue: 'manual' });
       showNotification('Đã ngắt kết nối', 'info');
     } catch (err: any) {
-      showNotification(err.message, 'error');
+      showNotification(err?.message || 'Không thể ngắt kết nối', 'error');
+    } finally {
+      setDisconnecting(false);
     }
   };
 
@@ -262,13 +236,26 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
 
   // Trạng thái badge
   const statusBadge = (() => {
-    if (listenerDead) {
-      return { label: '⚠ Listener chết', cls: 'bg-red-900/40 text-red-400 border border-red-700/50', dot: 'bg-red-400 animate-pulse' };
+    if (connectionStatus.tone !== 'online') {
+      const danger = connectionStatus.tone === 'danger';
+      const warning = connectionStatus.tone === 'warning';
+      return { label: connectionStatus.label, cls: danger ? 'bg-red-900/40 text-red-400 border border-red-700/50' : warning ? 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50' : 'bg-muted/50 text-muted-foreground border border-input/50', dot: danger ? 'bg-red-400' : warning ? 'bg-yellow-400' : 'bg-muted-foreground' };
     }
     if (isFacebookAcc && acc.isConnected && facebookRealtime && !facebookRealtime.syncReady) {
       const label = !facebookRealtime.socketConnected ? '⚠ MQTT mất kết nối'
         : facebookRealtime.e2eeConnected ? '⚠ MQTT chưa đồng bộ'
         : '⚠ Chưa sẵn sàng nhận tin';
+      return { label, cls: 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50',
+        dot: 'bg-yellow-400 animate-pulse' };
+    }
+    // MQTT can be healthy while the E2EE child has exited. A green Online
+    // badge must not imply that encrypted Messenger inboxes are being received.
+    if (isFacebookAcc && acc.isConnected && facebookRealtime && !facebookRealtime.e2eeConnected) {
+      const reason = facebookRealtime.recoveryBlockedReason;
+      const label = reason === 'missing_binary' ? '⚠ Không tìm thấy E2EE bridge'
+        : reason === 'invalid_cookies' ? '⚠ E2EE cần đăng nhập lại'
+        : reason === 'state_unavailable' ? '⚠ E2EE không đọc được Keychain'
+        : '⚠ Messenger E2EE mất kết nối';
       return { label, cls: 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50',
         dot: 'bg-yellow-400 animate-pulse' };
     }
@@ -319,7 +306,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
             </div>
           )}
           {/* Status dot */}
-          <span className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-border ${statusBadge.dot}`} />
+          <span title={connectionStatus.hint} className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-border ${statusBadge.dot}`} />
           {/* Channel badge */}
           <div className="absolute -top-0.5 -left-0.5 z-10">
             <ChannelBadge channel={accountChannel} size="md" />
@@ -328,14 +315,7 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-foreground truncate flex items-center gap-1.5">
             {acc.full_name || `${getChannelLabel(accountChannel)} Account`}
-            {listenerDead && (
-              <span className="relative group flex-shrink-0">
-                <LucideTriangleAlert width="14" height="14" fill="none" strokeWidth="2" className="text-red-400" aria-hidden="true" />
-                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-card border border-input rounded-lg text-[10px] text-red-300 whitespace-nowrap z-50 hidden group-hover:block shadow-lg">
-                  Listener bị ngắt - Thử kết nối lại hoặc quét QR mới
-                </span>
-              </span>
-            )}
+            {listenerDead && <LucideTriangleAlert width="14" height="14" fill="none" strokeWidth="2" className="text-red-400 flex-shrink-0" aria-hidden="true" />}
           </p>
           <p className="text-xs text-muted-foreground truncate">
             <CopyableText value={isFacebookAcc ? `${acc.facebook_id || acc.zalo_id}` : acc.zalo_id} title="Click để copy UID" />
@@ -351,8 +331,9 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
 
         {/* 3-dot menu */}
         {!employeeChatOnly && (
-        <div className="relative flex-shrink-0" ref={menuRef}>
+        <div className="relative flex-shrink-0">
           <button
+            ref={menuButtonRef}
             onClick={() => setMenuOpen(v => !v)}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Tùy chọn"
@@ -360,8 +341,9 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
             <LucideEllipsis width="14" height="14" aria-hidden="true" />
           </button>
 
-          {menuOpen && (
-            <div className="absolute right-0 top-8 w-52 bg-card border border-input rounded-xl shadow-xl z-50 py-1 overflow-hidden">
+          <AnchoredPopup anchorRef={menuButtonRef} open={menuOpen}
+            onClose={() => setMenuOpen(false)} ariaLabel="Tùy chọn tài khoản"
+            width={208} align="end" className="py-1">
               {isFacebookAcc ? (
                 <button
                   onClick={handleUpdateFBInfo}
@@ -425,12 +407,15 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
                 <LucideTrash2 width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
                 Xóa tài khoản
               </button>
-            </div>
-          )}
+          </AnchoredPopup>
         </div>
         )}
       </div>
 
+      <div className="mb-3" title={connectionStatus.tone === 'online' ? statusBadge.label : connectionStatus.hint}>
+        <span className={`inline-flex max-w-full rounded-md px-2 py-1 text-[11px] font-medium ${statusBadge.cls}`}>{reconnecting ? 'Đang kết nối...' : statusBadge.label}</span>
+        {needsReconnect && !reconnecting && <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{connectionStatus.hint}</p>}
+      </div>
       {/* Actions */}
       <div className="flex flex-col gap-2">
         {/* Row 1: Chat + Connect/Disconnect - ẩn Chat khi listener chết */}
@@ -445,46 +430,47 @@ export default function AccountCard({ account: acc, onReconnect, employeeChatOnl
           )}
 
           {/* Chỉ hiện nút connect/disconnect khi listener KHÔNG chết */}
-          {!employeeChatOnly && !listenerDead && (acc.isConnected ? (
+          {!employeeChatOnly && !listenerDead && (!needsReconnect && !reconnecting ? (
             <button
               title="Ngắt kết nối sẽ dừng nghe tin nhắn và đánh dấu tài khoản offline."
               onClick={handleDisconnect}
-              className="flex-1 bg-muted hover:bg-accent text-foreground/80 text-xs py-1.5 rounded-lg transition-colors font-medium"
+              disabled={disconnecting || reconnecting}
+              className="flex-1 bg-muted hover:bg-accent text-foreground/80 text-xs py-1.5 rounded-lg transition-colors font-medium disabled:opacity-60"
             >
-              Ngắt kết nối
+              {disconnecting ? 'Đang ngắt...' : 'Ngắt kết nối'}
             </button>
-          ) : (
+          ) : canReconnect ? (
             <button
               title="Kết nối lại để tiếp tục nhận tin nhắn."
               onClick={handleReconnect}
-              className="flex-1 bg-orange-700 text-white-important hover:bg-accent text-foreground/80 text-xs py-1.5 rounded-lg transition-colors font-medium"
+              disabled={reconnecting || disconnecting}
+              className="flex-1 bg-orange-700 text-white-important hover:bg-accent text-foreground/80 text-xs py-1.5 rounded-lg transition-colors font-medium disabled:opacity-60"
             >
-              Kết nối lại
+              {reconnecting ? 'Đang kết nối...' : 'Kết nối lại'}
             </button>
-          ))}
+          ) : null)}
         </div>
 
-        {/* Row 2: chỉ hiện khi listener chết - 2 nút Reconnect + Quét QR mới (Zalo) / Đăng nhập lại (FB, Telegram) */}
-        {!employeeChatOnly && listenerDead && (
+        {/* Recovery options: a stopped account may also require fresh credentials. */}
+        {!employeeChatOnly && (needsReconnect || reconnecting) && (
           <div className="flex gap-2">
-            <button
+            {listenerDead && canReconnect && <button
               onClick={handleReconnect}
-              className="flex-1 bg-orange-700 hover:bg-orange-600 text-white-important text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
+              disabled={reconnecting || disconnecting}
+              className="flex-1 bg-orange-700 hover:bg-orange-600 text-white-important text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-60"
             >
-              <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" />
-              Reconnect
-            </button>
+              <LucideRefreshCw width="12" height="12" fill="none" strokeWidth="2.5" aria-hidden="true" className={reconnecting ? 'animate-spin' : ''} />
+              {reconnecting ? 'Đang kết nối...' : 'Kết nối lại'}
+            </button>}
             <button
               onClick={() => {
-                if (isZaloAcc) {
-                  setAddAccountModalOpen(true);
-                } else {
-                  // Facebook / Telegram hết phiên: mở popup đăng nhập lại từ đầu (như thêm tài khoản mới).
-                  // Facebook chọn sẵn proxy đang dùng; đăng nhập đúng tài khoản cũ thì hội thoại/tin nhắn được giữ.
-                  setAddAccountModalOpen(true, accountChannel, isFacebookAcc ? acc.proxy_id ?? null : null);
-                }
+                // Always select the account's real channel in the re-login
+                // dialog. This also fixes Zalo QR relogin opening on "Add account".
+                setAddAccountModalOpen(true, accountChannel, acc.proxy_id ?? null);
               }}
-              className="flex-1 bg-blue-800 hover:bg-blue-700 text-white text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
+              title={connectionStatus.hint}
+              disabled={reconnecting || disconnecting}
+              className="flex-1 bg-blue-800 hover:bg-blue-700 text-white text-xs py-1.5 rounded-lg transition-colors font-medium flex items-center justify-center gap-1 disabled:opacity-60"
             >
               {isZaloAcc
                 ? <LucideQrCode width="12" height="12" strokeWidth="2.5" aria-hidden="true" />

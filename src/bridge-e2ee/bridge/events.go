@@ -82,11 +82,19 @@ type InitialData struct {
 
 // Thread represents a conversation thread
 type Thread struct {
-	ID                      int64  `json:"id"`
-	Type                    int    `json:"type"`
-	Name                    string `json:"name"`
-	LastActivityTimestampMs int64  `json:"lastActivityTimestampMs"`
-	Snippet                 string `json:"snippet"`
+	ID                           int64  `json:"id"`
+	Type                         int    `json:"type"`
+	Name                         string `json:"name"`
+	LastActivityTimestampMs      int64  `json:"lastActivityTimestampMs"`
+	LastReadWatermarkTimestampMs int64  `json:"lastReadWatermarkTimestampMs,omitempty"`
+	Snippet                      string `json:"snippet"`
+}
+
+// ThreadReadState is a read-only snapshot of the authenticated account's
+// inbox read watermark. It deliberately contains no message/customer text.
+type ThreadReadState struct {
+	ThreadID                 int64 `json:"threadId"`
+	ReadWatermarkTimestampMs int64 `json:"readWatermarkTimestampMs"`
 }
 
 // Attachment represents a media attachment
@@ -310,8 +318,29 @@ func (c *Client) handleEvent(ctx context.Context, evt any) {
 
 // handleTable processes a table from publish response
 func (c *Client) handleTable(tbl *table.LSTable) {
-	for _, thread := range tbl.LSDeleteThenInsertThread {
-		c.cacheThread(convertThread(thread))
+	for _, raw := range tbl.LSDeleteThenInsertThread {
+		if raw == nil {
+			continue
+		}
+		thread := convertThread(raw)
+		// Messenger also updates the self-read watermark inside refreshed thread rows.
+		// An external-device read may arrive this way without LSMarkThreadReadV2.
+		// Emit only a newer, valid marker, never infer read state from an empty row.
+		c.mu.RLock()
+		old := c.threadCache[thread.ID]
+		oldWatermark := int64(0)
+		if old != nil {
+			oldWatermark = old.LastReadWatermarkTimestampMs
+		}
+		c.mu.RUnlock()
+		if thread.LastReadWatermarkTimestampMs > 0 && thread.LastReadWatermarkTimestampMs > oldWatermark {
+			c.emitEvent(EventTypeReadReceipt, &ReadReceiptEvent{
+				ThreadID: thread.ID, ReaderID: c.FBID,
+				ReadWatermarkTimestampMs: thread.LastReadWatermarkTimestampMs,
+				TimestampMs:              timeNowMs(),
+			})
+		}
+		c.cacheThread(thread)
 	}
 
 	// Process wrapped messages (includes attachments info)
@@ -1019,6 +1048,7 @@ func (c *Client) handleE2EEEvent(evt interface{}) {
 			"type":       string(e.Type),
 			"chat":       e.Chat.String(),
 			"sender":     e.Sender.String(),
+			"isFromMe":   e.IsFromMe,
 			"messageIds": e.MessageIDs,
 		})
 

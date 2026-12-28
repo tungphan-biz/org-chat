@@ -269,7 +269,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 p-3"
       onMouseDown={(e) => {
         pressedOnBackdrop.current = e.target === e.currentTarget;
       }}
@@ -287,7 +287,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
         aria-describedby={hasDescription ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-[90vh] w-full flex-col rounded-2xl border border-border bg-popover text-foreground shadow-2xl outline-none',
+          'cupertino-panel relative flex max-h-[calc(100dvh-24px)] w-full flex-col rounded-[20px] border border-border/75 bg-popover text-foreground shadow-2xl outline-none',
           SIZE_CLASSES[size],
           className,
         )}

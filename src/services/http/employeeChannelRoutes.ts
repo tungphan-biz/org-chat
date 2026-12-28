@@ -65,6 +65,7 @@ export const FACEBOOK_CHANNEL_ROUTES: Readonly<Record<string, EmployeeChannelSpe
   'fb:refreshProfile': BOSS_ONLY, // tên / ảnh CỦA tài khoản (thẻ tài khoản trên Boss)
   'fb:getAccounts': BOSS_ONLY, // bản ghi fb_accounts kèm cookie — nhân viên nhận danh sách tài khoản qua snapshot
   'fb:connect': BOSS_ONLY,
+  'fb:resume': BOSS_ONLY,
   'fb:disconnect': BOSS_ONLY,
   'fb:checkHealth': BOSS_ONLY, // trạng thái: snapshot (listener_active) + fb:onConnectionStatus relay
   'fb:getE2EEStatus': BOSS_ONLY,

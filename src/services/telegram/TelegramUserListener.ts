@@ -4311,6 +4311,13 @@ async function connectListenerNow(listener: ActiveListener): Promise<void> {
         const readUpdate = parseTelegramReadUpdate(update, getCanonicalChatId);
         if (readUpdate) {
           try {
+            if (readUpdate.direction === 'inbox' && readUpdate.topicId) {
+              // Forum read is scoped to one topic: refresh topic badges, never clear the whole chat.
+              EventBroadcaster.emit('event:forumTopicsChanged', {
+                zaloId: account.accountId, threadId: readUpdate.chatId,
+              });
+              return;
+            }
             const result = applyTelegramReadUpdate(db, account.accountId, readUpdate);
             if (readUpdate.direction === 'outbox') {
               // Mốc "đã xem tới tin số…" của hội thoại → dấu ✓✓ cạnh giờ các tin mình gửi (services/receipts)
@@ -4326,11 +4333,12 @@ async function connectListenerNow(listener: ActiveListener): Promise<void> {
               });
             } else {
               // Có contactId + unread: renderer chỉ sửa đúng hội thoại (unread 0) thay vì tải lại cả danh sách
-              if (result.unread !== undefined) {
+              if (result.confirmedUnread !== undefined) {
                 EventBroadcaster.emit('db:unreadChanged', {
                   zaloId: account.accountId,
                   contactId: readUpdate.chatId,
-                  unread: result.unread,
+                  unread: result.confirmedUnread,
+                  readMaxId: readUpdate.maxId,
                   source: 'telegram_read_inbox',
                 });
               }

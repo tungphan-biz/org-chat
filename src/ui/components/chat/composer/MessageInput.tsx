@@ -14,8 +14,6 @@ import { openTelegramMiniApp } from '@/lib/chat/telegram/telegramMiniApp';
 import DataAccessor, { isReadFailure, readFailureMessage } from '@/lib/data/DataAccessor';
 import { useEmployeeResync } from '@/hooks/accounts/useEmployeeResync';
 import { useMentionMembers } from '@/hooks/chat/useMentionMembers';
-import { useAiReplySuggestions } from '@/hooks/chat/useAiReplySuggestions';
-import { aiSuggestKindOf } from '@/lib/chat/composer/aiReplySuggestions';
 import {
   EMPTY_THREAD_LOCAL_LABELS, nextThreadLocalLabels, sortActiveLocalLabels, threadLabelsKey, toLabelIdSet,
   type ThreadLocalLabelsState,
@@ -24,7 +22,6 @@ import { relayEventAccount, THREAD_LABELS_CHANGED_EVENT, threadLabelsEventTouche
 import { messageQueue, generateTempId, extractMsgIdFromResponse } from '@/lib/chat/send/MessageQueue';
 import { Spinner } from '@/components/common/PageLoading';
 import AccountAssignmentPopup from './AccountAssignmentPopup';
-import AiSuggestionMenu from './AiSuggestionMenu';
 import {SendCardModal} from '../groups/GroupModals';
 import {CreatePollDialog} from '../polls/CreatePollDialog';
 import {NoteViewModal} from '../groups/NoteViewModal';
@@ -51,7 +48,7 @@ import { EMOJI_CATEGORIES, QUICK_EMOJIS } from '@/lib/chat/messages/emojiUtils';
 import PluginComposerButtons from '@/components/plugins/contributions/PluginComposerButtons';
 import { TelegramMediaPicker, lastTelegramPickerTab } from '../telegram/stickers/TelegramMediaPicker';
 import { sendTelegramStickerItem, type TelegramStickerItem } from '@/lib/chat/telegram/telegramStickerStore';
-import { AlertIcon, AwardIcon, BellIcon, BookmarkIcon, BotIcon, ChartIcon, ChatIcon, CheckIcon, ClipboardListIcon, ClockIcon, CreditCardIcon, DollarIcon, EditIcon, FileTextIcon, FolderIcon, GiftIcon, GlobeIcon, KeyIcon, LightbulbIcon, LightningIcon, LinkIcon, PackageIcon, PinIcon, PluginIcon, RefreshIcon, SearchIcon, SettingsIcon, ShoppingCartIcon, SmartphoneIcon, SmileIcon, SparklesIcon, StarIcon, StoreIcon, TagIcon, TargetIcon, TrashIcon, TrendingUpIcon, TruckIcon, UserIcon } from '@/components/common/icons';
+import { AlertIcon, AwardIcon, BellIcon, BookmarkIcon, ChartIcon, ChatIcon, CheckIcon, ClipboardListIcon, ClockIcon, CreditCardIcon, DollarIcon, EditIcon, FileTextIcon, FolderIcon, GiftIcon, GlobeIcon, KeyIcon, LightbulbIcon, LightningIcon, LinkIcon, PackageIcon, PinIcon, PluginIcon, RefreshIcon, SearchIcon, SettingsIcon, ShoppingCartIcon, SmartphoneIcon, SmileIcon, StarIcon, StoreIcon, TagIcon, TargetIcon, TrashIcon, TrendingUpIcon, TruckIcon, UserIcon } from '@/components/common/icons';
 import PeerInitials from '@/components/common/avatars/PeerInitials';
 import { ComposerTargetContext } from './composerTarget';
 
@@ -152,9 +149,6 @@ export default function MessageInput() {
   const [pinnedEditIconId, setPinnedEditIconId] = useState<string | null>(null);
   // Pinned shortcut: id of shortcut whose right-click context menu is open
   const [pinnedCtxMenu, setPinnedCtxMenu] = useState<string | null>(null);
-  // AI suggestions dropdown menu
-  const [showAiMenu, setShowAiMenu] = useState(false);
-  const [showAiAssignmentPopup, setShowAiAssignmentPopup] = useState(false);
   // Inline sticker suggestions (above input area)
   const [inlineStickerSuggestions, setInlineStickerSuggestions] = useState<any[]>([]);
   const inlineStickerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -174,7 +168,6 @@ export default function MessageInput() {
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const stickerToolbarRef = useRef<HTMLDivElement>(null);
   const moreMenuBtnRef = useRef<HTMLButtonElement>(null);
-  const aiMenuRef = useRef<HTMLDivElement>(null);
   // Track IME composition state (Vietnamese, Chinese, etc.) to avoid
   // clearing input before compositionend on macOS
   const isComposingRef = useRef(false);
@@ -205,15 +198,11 @@ export default function MessageInput() {
   const activeThreadId = composerTarget ? composerTarget.threadId : storeThreadId;
   const activeThreadType = composerTarget ? composerTarget.threadType : storeThreadType;
   const activeTopicId = composerTarget ? composerTarget.topicId : storeTopicId;
-  const { showNotification, setGroupInfo, mergedInboxMode, toggleIntegrationQuickPanel, pinnedIntegrationShortcuts, unpinIntegrationShortcut, editPinnedShortcutIcon, openIntegrationPanelTo, isAiSuggestDisabled, aiSuggestKinds, aiSuggestCount } = useAppStore(useShallow(s => ({
+  const { showNotification, setGroupInfo, mergedInboxMode, toggleIntegrationQuickPanel, pinnedIntegrationShortcuts, unpinIntegrationShortcut, editPinnedShortcutIcon, openIntegrationPanelTo } = useAppStore(useShallow(s => ({
     showNotification: s.showNotification, setGroupInfo: s.setGroupInfo, mergedInboxMode: s.mergedInboxMode,
     toggleIntegrationQuickPanel: s.toggleIntegrationQuickPanel, pinnedIntegrationShortcuts: s.pinnedIntegrationShortcuts,
     unpinIntegrationShortcut: s.unpinIntegrationShortcut, editPinnedShortcutIcon: s.editPinnedShortcutIcon,
     openIntegrationPanelTo: s.openIntegrationPanelTo,
-    isAiSuggestDisabled: s.isAiSuggestDisabled, aiSuggestKinds: s.aiSuggestKinds, aiSuggestCount: s.aiSuggestCount,
-    // Không dùng trực tiếp: bật / tắt gợi ý (toàn bộ, theo hội thoại / tài khoản) → render lại để isAiSuggestDisabled tính lại
-    aiSuggestionsEnabled: s.aiSuggestionsEnabled, aiSuggestDisabledThreads: s.aiSuggestDisabledThreads,
-    aiSuggestDisabledAccounts: s.aiSuggestDisabledAccounts,
   })));
   // Thông tin nhóm đang mở (thành viên để @mention): không render lại khi nhóm khác cập nhật
   const threadGroupInfo = useAppStore(s => (
@@ -343,30 +332,6 @@ export default function MessageInput() {
       window.removeEventListener(THREAD_LABELS_CHANGED_EVENT, handleThreadLabels);
     };
   }, [activeAccountId, activeThreadId, loadLocalLabelsForThread]);
-
-  // ─── AI: listen for insert-to-chat events from AIQuickPanel ──────────────
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const text = (e as CustomEvent).detail?.text;
-      if (text && textareaRef.current) {
-        textareaRef.current.innerText = text;
-        setText(text);
-      }
-    };
-    window.addEventListener('ai:insertToChat', handler);
-    return () => window.removeEventListener('ai:insertToChat', handler);
-  }, []);
-
-  // ─── Gợi ý trả lời AI (hooks/chat/useAiReplySuggestions) ─────────────────
-  // Thanh chỉ hiện khi đã có gợi ý từ trợ lý "Gợi ý" của tài khoản; đang gọi AI → xoay nhỏ ở nút AI trên thanh công cụ
-  // (trước đây thanh "Đang gợi ý…" hiện rồi mất / đổi chiều cao mỗi tin mới → khung chat nhảy).
-  // Cài ở menu nút AI: loại hội thoại được gợi ý (cá nhân / nhóm; Telegram thêm chủ đề / kênh / bot), số câu, trợ lý.
-  const aiSuggestKind = aiSuggestKindOf(activeContact, activeThreadType, activeTopicId);
-  const aiSuggestOn = !commentMode && !!activeAccountId && !!activeThreadId
-    && !isAiSuggestDisabled(activeAccountId, activeThreadId) && aiSuggestKinds[aiSuggestKind];
-  const aiSuggest = useAiReplySuggestions({
-    accountId: activeAccountId, threadId: activeThreadId, topicId: activeTopicId, enabled: aiSuggestOn, count: aiSuggestCount,
-  });
 
   // ─── Outgoing typing event (debounced) ────────────────────────────────────
   // Theo chuẩn các nền tảng lớn (WhatsApp/Telegram):
@@ -1141,11 +1106,6 @@ export default function MessageInput() {
           e.preventDefault();
           e.stopPropagation();
           setShowCreateNote(true);
-          return;
-        case 's': // Toggle AI Quick Panel
-          e.preventDefault();
-          e.stopPropagation();
-          useAppStore.getState().toggleAIQuickPanel();
           return;
         case 'i': // Toggle conversation info panel
           e.preventDefault();
@@ -2509,27 +2469,6 @@ export default function MessageInput() {
     };
   }, [activeThreadId]);
 
-  useEffect(() => {
-    if (!showAiMenu) return;
-
-    const handlePointerDownOutside = (e: MouseEvent) => {
-      if (aiMenuRef.current && !aiMenuRef.current.contains(e.target as Node)) {
-        setShowAiMenu(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowAiMenu(false);
-    };
-
-    document.addEventListener('mousedown', handlePointerDownOutside, true);
-    document.addEventListener('keydown', handleEscape);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDownOutside, true);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [showAiMenu]);
-
   // Close bot menu when clicking outside
   useEffect(() => {
     if (!showBotMenu) return;
@@ -2551,7 +2490,6 @@ export default function MessageInput() {
 
   const handleSendSticker = () => {
     setShowEmojiPicker(false);
-    setShowAiMenu(false);
     setShowStickerPicker((v) => !v);
   };
 
@@ -3065,7 +3003,7 @@ export default function MessageInput() {
 
   return (
     <div
-      className="border-t border-border bg-card flex-shrink-0 relative"
+      className="cupertino-composer border-t border-border/70 bg-card flex-shrink-0 relative"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -3085,33 +3023,6 @@ export default function MessageInput() {
             <p className="text-blue-400 font-medium text-sm">Thả file / ảnh để gửi</p>
             <p className="text-muted-foreground text-xs">Hỗ trợ ảnh, video, file</p>
           </div>
-        </div>
-      )}
-
-      {/* Gợi ý AI: chỉ khi đã có gợi ý (đang gọi AI → xoay ở nút AI); gọi lại khi có tin mới thì giữ gợi ý cũ, mờ đi */}
-      {aiSuggest.suggestions.length > 0 && (
-        <div className="ai-suggestion-bar border-b overflow-x-auto">
-          <span className="ai-suggestion-badge">
-            <SparklesIcon className="w-3 h-3" />
-            <span>Gợi ý AI</span>
-          </span>
-          {aiSuggest.suggestions.map((s, i) => (
-            <button
-              key={i}
-              onClick={() => { setText(s); if (textareaRef.current) textareaRef.current.innerText = s; aiSuggest.dismiss(); }}
-              className={`ai-suggestion-chip group${aiSuggest.refreshing ? ' opacity-60' : ''}`}
-              title={s}
-            >
-              <span className="ai-suggestion-chip-text line-clamp-2 break-words">{s}</span>
-            </button>
-          ))}
-          <button
-            onClick={aiSuggest.dismiss}
-            className="ai-suggestion-close"
-            title="Ẩn gợi ý"
-          >
-            ✕
-          </button>
         </div>
       )}
 
@@ -3564,33 +3475,6 @@ export default function MessageInput() {
             ))}
           </>
         )}
-
-        {/* AI Suggestions toggle with dropdown */}
-        {!commentMode && <div ref={aiMenuRef} className="relative">
-          <ToolbarBtn
-            onClick={() => {
-              setShowStickerPicker(false);
-              setShowAiMenu(v => !v);
-            }}
-            title={aiSuggest.loading ? 'Gợi ý AI: đang gợi ý câu trả lời…'
-              : aiSuggest.error ? `Gợi ý AI: không gọi được AI (${aiSuggest.error})` : 'Gợi ý AI'}
-            active={aiSuggestOn}
-          >
-            <span className="leading-none relative">
-              <BotIcon className="w-5 h-5" />
-              {/* Đang gọi AI: ngôi sao thành vòng xoay nhỏ ở góc nút; lần gọi gần nhất lỗi: ngôi sao đỏ */}
-              {aiSuggest.loading ? (
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-spin rounded-full border-[1.5px] border-current border-t-transparent" aria-hidden="true" />
-              ) : (
-                <SparklesIcon className={`absolute bottom-4 left-2 w-3 h-3${aiSuggest.error ? ' ai-tool-sparkle-error' : ''}`} />
-              )}
-            </span>
-          </ToolbarBtn>
-          {showAiMenu && (
-            <AiSuggestionMenu accountId={activeAccountId} threadId={activeThreadId} channel={activeContact?.channel}
-              kind={aiSuggestKind} onAssistantChanged={aiSuggest.refresh} />
-          )}
-        </div>}
 
         {/* Thêm tính năng - nhóm: poll/note/nhắc hẹn; user: chỉ nhắc hẹn (phần bình luận: không có) */}
         {!commentMode && <div className="relative">
@@ -5026,7 +4910,6 @@ function ShortcutsPopup({ onClose }: { onClose: () => void }) {
     { key: 'Ctrl + K', desc: 'Tìm kiếm hội thoại' },
     { key: 'Ctrl + F', desc: 'Tìm kiếm tin nhắn trong hội thoại' },
     { key: 'Ctrl + N', desc: 'Tạo ghi chú nội bộ' },
-    { key: 'Ctrl + S', desc: 'Mở trợ lý AI' },
     { key: 'Ctrl + I', desc: 'Mở thông tin hội thoại' },
     { key: 'Ctrl + T', desc: 'Ẩn / hiện danh sách tag nhanh' },
   ] as const;

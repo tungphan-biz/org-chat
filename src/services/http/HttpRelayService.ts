@@ -43,6 +43,7 @@ import {
 import { canAccessLibraryOwner, checkMediaAccess, classifyMediaPath } from './bossFileAccess';
 import ApiPlatform from '../api/ApiPlatform';
 import { getApiSettingBool } from '../api/settings';
+import { getAgentAutoReplyEnabled } from '../api/agentReplyPolicy';
 
 /**
  * Cloudflare tự động (src/services/cloudflare/tunnel): chế độ 'cloudflare_auto' → tunnel của relay là dịch vụ 'relay'
@@ -1660,6 +1661,13 @@ class HttpRelayService {
             if (method === 'GET' && pathname === '/api/query/conversations/filtered') {
                 return this.json(res, 200, restHandlers.getConversationsFiltered(employee, params));
             }
+            // Operator policy for the currently selected conversation (assigned-account scoped).
+            if (method === 'GET' && pathname === '/api/query/conversations/agent-reply') {
+                const zaloId = String(params.zaloId || '');
+                const threadId = String(params.threadId || '');
+                if (!zaloId || !threadId) return this.json(res, 400, { success: false, error: 'Thiếu tài khoản/hội thoại' });
+                return this.json(res, 200, { success: true, data: { enabled: getAgentAutoReplyEnabled(zaloId, threadId) } });
+            }
             // ⚠️ Route cụ thể /api/query/conversations/<tên> phải đặt TRƯỚC regex catch-all này (employeeRestContract.test)
             if (method === 'GET' && pathname.match(/^\/api\/query\/conversations\/[^/]+$/)) {
                 const contactId = pathname.split('/').pop() || '';
@@ -2350,6 +2358,14 @@ class HttpRelayService {
         const isDelete = httpMethod === 'DELETE';
         const accountRequired = HttpRelayService.commandAccountRequired;
 
+        // Bật/tắt Agent theo hội thoại. Phạm vi tài khoản được checkEmployeeAccess kiểm tra trước đó.
+        if (pathname === '/api/command/conversations/agent-reply') {
+            if (!zaloId) return accountRequired();
+            if (typeof params.threadId !== 'string' || !params.threadId.trim() || typeof params.enabled !== 'boolean') {
+                return { success: false, error: 'Thiếu ID hội thoại hoặc trạng thái Agent không hợp lệ' };
+            }
+            return this.invokeBossIpc('db:setAgentReplyPolicy', { zaloId, threadId: params.threadId, enabled: params.enabled });
+        }
         // ── Hội thoại: cờ (tắt thông báo / mục Khác / @) + biệt danh ──
         const flagsPath = commandPathParams(pathname, /^\/api\/command\/conversations\/([^/]+)\/flags$/);
         if (flagsPath) {

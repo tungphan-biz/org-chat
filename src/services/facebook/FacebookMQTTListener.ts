@@ -13,6 +13,7 @@ import {
   generateSessionId, generateClientId
 } from './FacebookUtils';
 import Logger from '../../utils/Logger';
+import { FacebookConnectionSafety } from './FacebookConnectionSafety';
 
 const FB_MQTT_ENDPOINT = 'wss://edge-chat.facebook.com/chat';
 const FB_TOPICS = ['/t_ms', '/thread_typing', '/orca_typing_notifications', '/orca_presence'];
@@ -140,6 +141,8 @@ export class FacebookMQTTListener extends EventEmitter {
    * Kết nối MQTT WebSocket
    */
   public connect(): void {
+    // No socket may revive an account paused by its owner or by a Meta risk response.
+    if (FacebookConnectionSafety.reason(this.accountId)) return;
     if (this.isConnecting || (this.client && this.client.connected)) {
       Logger.log(`[FBMqtt:${this.accountId}] Already connecting/connected`);
       return;
@@ -247,6 +250,11 @@ export class FacebookMQTTListener extends EventEmitter {
     if (!this.client) return;
 
     this.client.on('connect', (connack: any) => {
+      // A delayed handshake cannot revive a manually stopped or restricted account.
+      if (FacebookConnectionSafety.reason(this.accountId)) {
+        this.disconnect();
+        return;
+      }
       Logger.log(`[FBMqtt:${this.accountId}] MQTT connected! connack=${JSON.stringify(connack)}`);
       this.isConnecting = false;
       this.clearConnectTimeout();
@@ -305,6 +313,11 @@ export class FacebookMQTTListener extends EventEmitter {
     });
 
     this.client.on('error', (err: Error) => {
+      if (FacebookConnectionSafety.stopForError(this.accountId, err)) {
+        this.disconnect();
+        this.emit('connectionStatus', 'error' as FBConnectionStatus);
+        return;
+      }
       // Facebook's MQTT server sends non-standard puback flags - ignore parse errors
       if (err.message?.includes('header flag bits')) {
         Logger.log(`[FBMqtt:${this.accountId}] Ignoring non-standard packet header: ${err.message}`);
@@ -414,6 +427,7 @@ export class FacebookMQTTListener extends EventEmitter {
     if (j.syncToken && j.firstDeltaSeqId) {
       this.syncToken = j.syncToken;
       this.syncReady = true;
+      FacebookConnectionSafety.resetRetry(this.accountId, 'mqtt');
       this.lastSyncAtMs = Date.now();
       this.lastSeqId = String(j.firstDeltaSeqId);
       this.overflowRetryCount = 0; // Queue created successfully
@@ -426,14 +440,22 @@ export class FacebookMQTTListener extends EventEmitter {
     // Update last seq ID
     if (j.lastIssuedSeqId) {
       this.syncReady = true;
+      FacebookConnectionSafety.resetRetry(this.accountId, 'mqtt');
       this.lastSyncAtMs = Date.now();
       this.lastSeqId = String(j.lastIssuedSeqId);
       this.emit('seqId', this.lastSeqId); // Cache fallback in FacebookService
     }
 
-    // Error codes
+    // Error codes: checkpoint and rate-limit are terminal for automatic recovery.
     if (j.errorCode) {
       const code = j.errorCode;
+      if (FacebookConnectionSafety.stopForError(
+        this.accountId, String(code) + ' ' + String(j.errorMessage || j.errorDescription || ''),
+      )) {
+        this.disconnect();
+        this.emit('connectionStatus', 'error' as FBConnectionStatus);
+        return;
+      }
       Logger.warn(`[FBMqtt:${this.accountId}] MQTT errorCode: ${code}`);
 
       if (code === 'ERROR_QUEUE_OVERFLOW') {
@@ -462,6 +484,11 @@ export class FacebookMQTTListener extends EventEmitter {
           this.emit('connectionStatus', 'disconnected' as FBConnectionStatus);
         }
         Logger.log(`[FBMqtt:${this.accountId}] Will refetch seqId and reconnect after ${Math.round(delay / 1000)}s`);
+        if (!FacebookConnectionSafety.takeRetry(this.accountId, 'mqtt')) {
+          this.disconnect();
+          this.emit('connectionStatus', 'max_retries' as FBConnectionStatus);
+          return;
+        }
         this._reconnectPending = true;
         this.reconnectTimer = setTimeout(async () => {
           this._reconnectPending = false;
@@ -866,11 +893,16 @@ export class FacebookMQTTListener extends EventEmitter {
   }
 
   private scheduleReconnect(fullReset: boolean = false): void {
-    if (!this.shouldReconnect) return;
+    if (!this.shouldReconnect || FacebookConnectionSafety.reason(this.accountId)) return;
 
     // ── BUG #1 fix: Guard chống double-schedule từ offline+close cascade ──
     if (this._reconnectPending) {
       Logger.log(`[FBMqtt:${this.accountId}] Reconnect already pending - skipping duplicate`);
+      return;
+    }
+    if (!FacebookConnectionSafety.takeRetry(this.accountId, 'mqtt')) {
+      this.disconnect();
+      this.emit('connectionStatus', 'max_retries' as FBConnectionStatus);
       return;
     }
     this._reconnectPending = true;

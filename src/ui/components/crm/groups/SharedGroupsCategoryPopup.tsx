@@ -1,5 +1,6 @@
 import { Check as LucideCheck, ChevronLeft as LucideChevronLeft, ChevronRight as LucideChevronRight, Copy as LucideCopy, LoaderCircle as LucideLoaderCircle, Search as LucideSearch, Share2 as LucideShare2, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   getSharedGroups,
   DEFAULT_CATEGORIES,
@@ -138,13 +139,13 @@ export default function SharedGroupsCategoryPopup({ pageId, onClose, onShareGrou
   const selectedCategory = categories.find(c => c.id === selectedCategoryId);
   const totalGroups = totalCount || categories.reduce((sum, c) => sum + (c.count ?? 0), 0);
 
-  return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-card border border-input rounded-2xl w-[720px] h-[540px] shadow-2xl flex overflow-hidden"
+  return createPortal(
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[9000] p-3" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Nhóm chung" className="bg-card border border-input rounded-2xl w-[720px] max-w-full h-[540px] max-h-[calc(100dvh-24px)] shadow-2xl flex overflow-hidden"
         onClick={e => e.stopPropagation()}>
 
         {/* ── Left: Category List ─────────────────────────────────────── */}
-        <div className="w-52 flex-shrink-0 border-r border-border flex flex-col">
+        <div className="w-[min(13rem,34%)] min-w-0 flex-shrink-0 border-r border-border flex flex-col">
           {/* Header */}
           <div className="px-4 py-3 border-b border-border flex items-center justify-between">
             <div>
@@ -361,6 +362,7 @@ export default function SharedGroupsCategoryPopup({ pageId, onClose, onShareGrou
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

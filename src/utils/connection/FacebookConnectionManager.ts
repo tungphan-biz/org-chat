@@ -5,36 +5,49 @@
  */
 
 import { FacebookService } from '../../services/facebook/FacebookService';
+import { FacebookConnectionSafety } from '../../services/facebook/FacebookConnectionSafety';
 import Logger from '../Logger';
 
 class FacebookConnectionManager {
   private static connections = new Map<string, FacebookService>();
+  private static pending = new Map<string, Promise<FacebookService>>();
 
   /**
    * Lấy hoặc tạo FacebookService instance
    * Nếu đã có instance với accountId này → trả về instance cũ
    */
   public static async getOrCreate(accountId: string, cookie: string, proxyId?: number | null): Promise<FacebookService> {
-    if (this.connections.has(accountId)) {
-      const existing = this.connections.get(accountId)!;
-      if (proxyId !== undefined) existing.setProxy(proxyId);
-      // The status flag can remain `connected` after MQTT has gone away. Always
-      // drive a reused instance through its real transport check; callers must
-      // never receive a stale service that only becomes usable after a manual
-      // dashboard reconnect.
-      try {
+    FacebookConnectionSafety.assertAllowed(accountId);
+    const generation = FacebookConnectionSafety.generation(accountId);
+    const pending = this.pending.get(accountId);
+    if (pending) return pending;
+
+    const task = (async (): Promise<FacebookService> => {
+      const existing = this.connections.get(accountId);
+      if (existing) {
+        if (proxyId !== undefined) existing.setProxy(proxyId);
+        // A missing socket may be restored, but a user pause always wins.
         const ready = await existing.ensureConnected();
-        if (!ready) {
-          Logger.warn(`[FacebookConnectionManager] transport not ready for ${accountId}`);
+        if (!FacebookConnectionSafety.isCurrent(accountId, generation)) {
+          throw new Error('Facebook connection was paused while reconnecting');
         }
-      } catch (err: any) {
-        Logger.warn(`[FacebookConnectionManager] ensureConnected failed for ${accountId}: ${err?.message || err}`);
+        if (!ready) Logger.warn(`[FacebookConnectionManager] transport not ready for ${accountId}`);
+        return existing;
       }
-      return existing;
-    }
-    const service = await FacebookService.getInstance(accountId, cookie, proxyId);
-    this.connections.set(accountId, service);
-    return service;
+
+      const service = await FacebookService.getInstance(accountId, cookie, proxyId);
+      if (!FacebookConnectionSafety.isCurrent(accountId, generation)) {
+        await service.disconnect().catch(() => {});
+        await FacebookService.removeInstance(accountId).catch(() => {});
+        throw new Error('Facebook connection was paused while starting');
+      }
+      this.connections.set(accountId, service);
+      return service;
+    })().finally(() => {
+      if (this.pending.get(accountId) === task) this.pending.delete(accountId);
+    });
+    this.pending.set(accountId, task);
+    return task;
   }
 
   /**
@@ -49,12 +62,12 @@ class FacebookConnectionManager {
    */
   public static async disconnect(accountId: string): Promise<void> {
     const service = this.connections.get(accountId);
-    if (service) {
-      await service.disconnect();
-      await FacebookService.removeInstance(accountId);
-      this.connections.delete(accountId);
-      Logger.log(`[FacebookConnectionManager] Disconnected: ${accountId}`);
-    }
+    // Remove visibility before awaiting cleanup; no stale caller can reuse it.
+    this.connections.delete(accountId);
+    if (service) await service.disconnect();
+    await FacebookService.removeInstance(accountId);
+    // In-flight creation is checked against the safety generation before publish.
+    Logger.log(`[FacebookConnectionManager] Disconnected: ${accountId}`);
   }
 
   /**

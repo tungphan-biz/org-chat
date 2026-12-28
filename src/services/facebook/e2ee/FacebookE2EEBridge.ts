@@ -86,6 +86,7 @@ export const BRIDGE_METHODS = [
   'connect',
   'connectE2EE',
   'syncHistory',
+  'syncReadState',
   'getUserInfo',
   'isConnected',
   'disconnect',
@@ -145,6 +146,7 @@ export interface BridgeInitialData {
     type?: number;
     name?: string;
     lastActivityTimestampMs?: number;
+    lastReadWatermarkTimestampMs?: number;
     snippet?: string;
   }>;
   messages?: Array<{
@@ -881,6 +883,13 @@ export class FacebookE2EEBridge extends EventEmitter {
   /** Reload recent bridge history without treating it as live traffic. */
   public async syncHistory(timeout: number = 60000): Promise<BridgeInitialData> {
     return this.call('syncHistory', undefined, timeout);
+  }
+
+  /** Fetch read positions only; no message bodies are transferred to Electron. */
+  public async syncReadState(timeout: number = 30000): Promise<{
+    threads?: Array<{ threadId: string | number; readWatermarkTimestampMs: number }>;
+  }> {
+    return this.call('syncReadState', undefined, timeout);
   }
 
   /**

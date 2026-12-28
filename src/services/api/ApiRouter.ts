@@ -8,7 +8,7 @@
  * `invoke()` chạy cùng pipeline (từ bước scope) cho plugin, không qua HTTP.
  */
 import type { IncomingMessage, ServerResponse } from 'http';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import {
     AccountInfo, ApiContext, ApiError, HttpMethod, IpcCallOptions, Paged, Principal, RESPONSE_HANDLED,
     RouteDef, principalLogId,
@@ -95,40 +95,74 @@ function isPaged(v: any): v is Paged {
 
 // ─── Idempotency ─────────────────────────────────────────────────────────────
 
-interface StoredResponse { status: number; payload: any; at: number; }
+interface StoredResponse {
+    status: number;
+    payload: any;
+    at: number;
+    fingerprint: string;
+    /** A send timed out while the channel handler could still finish. */
+    outcomeUnknown?: boolean;
+}
+
+/** Keep equivalent JSON requests equivalent even when clients reorder object keys. */
+function idempotencyFingerprint(method: string, path: string, query: string, body: unknown): string {
+    const search = new URLSearchParams(query);
+    search.sort();
+    const ordered = JSON.stringify(body, (_key, value) => {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+        }
+        return value;
+    });
+    // Store only the digest, never the customer's message text.
+    return createHash('sha256').update(JSON.stringify([method, path, search.toString(), ordered])).digest('hex');
+}
+
+function assertSameIdempotencyRequest(expected: string, actual: string): void {
+    if (expected !== actual) {
+        throw new ApiError(409, 'IDEMPOTENCY_CONFLICT',
+            'Idempotency-Key đã được sử dụng cho yêu cầu khác. Một yêu cầu mới phải sử dụng khóa mới.');
+    }
+}
 
 class IdempotencyCache {
     private done = new Map<string, StoredResponse>();
-    private inflight = new Map<string, Promise<StoredResponse>>();
+    private inflight = new Map<string, { fingerprint: string; promise: Promise<StoredResponse> }>();
     private static TTL = 24 * 3600_000;
     private static MAX = 10_000;
 
-    get(key: string): StoredResponse | undefined {
+    get(key: string, fingerprint: string): StoredResponse | undefined {
         const hit = this.done.get(key);
         if (hit && Date.now() - hit.at > IdempotencyCache.TTL) {
             this.done.delete(key);
             return undefined;
         }
+        if (hit) assertSameIdempotencyRequest(hit.fingerprint, fingerprint);
         return hit;
     }
 
-    pending(key: string): Promise<StoredResponse> | undefined {
-        return this.inflight.get(key);
+    pending(key: string, fingerprint: string): Promise<StoredResponse> | undefined {
+        const hit = this.inflight.get(key);
+        if (hit) assertSameIdempotencyRequest(hit.fingerprint, fingerprint);
+        return hit?.promise;
     }
 
-    track(key: string, p: Promise<StoredResponse>): void {
-        this.inflight.set(key, p);
+    track(key: string, p: Promise<StoredResponse>, fingerprint: string): void {
+        this.inflight.set(key, { fingerprint, promise: p });
         p.then(r => {
-            this.inflight.delete(key);
-            // Không cache lỗi tạm thời (offline, rate limit, 5xx) để client retry được.
-            if (r.status < 500 && r.status !== 409 && r.status !== 429) {
+            if (this.inflight.get(key)?.promise === p) this.inflight.delete(key);
+            // Ordinary transient errors remain retryable. A chat send that timed
+            // out is different: the upstream handler may still have sent it.
+            if ((r.status < 500 && r.status !== 409 && r.status !== 429) || r.outcomeUnknown) {
                 this.done.set(key, r);
                 if (this.done.size > IdempotencyCache.MAX) {
                     const first = this.done.keys().next().value;
                     if (first !== undefined) this.done.delete(first);
                 }
             }
-        }, () => this.inflight.delete(key));
+        }, () => {
+            if (this.inflight.get(key)?.promise === p) this.inflight.delete(key);
+        });
     }
 }
 
@@ -287,14 +321,42 @@ export class ApiRouter {
             }
 
             // ── Idempotency (POST) ──
+            // Preserve existing behavior for raw upload endpoints; their
+            // stream body is not accessible here, so only path/query are scoped.
             const idemHeader = req.headers['idempotency-key'];
-            const idemKey = method === 'POST' && principal && typeof idemHeader === 'string' && idemHeader.length > 0 && idemHeader.length <= 200
+            const idemKey = method === 'POST' && principal &&
+                typeof idemHeader === 'string' && idemHeader.length > 0 && idemHeader.length <= 200
                 ? `${principalLogId(principal)}:${routeLabel}:${idemHeader}`
                 : null;
-            if (idemKey) {
-                const hit = this.idempotency.get(idemKey) || (await this.idempotency.pending(idemKey)?.catch(() => undefined));
+            const queryString = qIndex >= 0 ? url.slice(qIndex + 1) : '';
+            const fingerprint = idemKey ? idempotencyFingerprint(method, pathname, queryString,
+                route.def.rawBody ? undefined : body) : null;
+            const sendWithKey = !!idemKey && route.def.scope === 'chat:send';
+            if (idemKey && fingerprint) {
+                // A cached response must never bypass permissions changed since the original request.
+                requireScope(principal!, route.def.scope);
+                if (params.accountId) requireAccount(principal!, String(params.accountId));
+                let hit = this.idempotency.get(idemKey, fingerprint);
+                if (!hit) {
+                    const pending = this.idempotency.pending(idemKey, fingerprint);
+                    // Do not await undefined: that microtask gap lets two concurrent
+                    // requests both execute before either registers its inflight key.
+                    if (pending) hit = await pending;
+                }
                 if (hit) {
+                    if (hit.outcomeUnknown) {
+                        // The previous timed-out handler may still have completed.
+                        // Re-running a send would risk a second customer message.
+                        const uncertain = new ApiError(409, 'OUTCOME_UNKNOWN',
+                            'Lệnh gửi trước đã quá thời gian nhưng có thể vẫn hoàn tất. Kiểm tra hội thoại trước khi gửi một yêu cầu mới.');
+                        status = uncertain.status;
+                        errorCode = uncertain.code;
+                        sendJson(res, status, errorEnvelope(uncertain, requestId),
+                            { 'Idempotent-Replayed': 'true', 'X-Outcome-Unknown': 'true' });
+                        return;
+                    }
                     status = hit.status;
+                    errorCode = hit.payload?.error?.code || null;
                     sendJson(res, hit.status, hit.payload, { 'Idempotent-Replayed': 'true' });
                     return;
                 }
@@ -303,18 +365,25 @@ export class ApiRouter {
             const exec = this.execute(route, {
                 principal: principal || anonymousPrincipal(),
                 params,
-                query: parseQuery(qIndex >= 0 ? url.slice(qIndex + 1) : ''),
+                query: parseQuery(queryString),
                 body,
                 requestId,
                 ip,
                 raw: { req, res },
             });
-            if (idemKey) this.idempotency.track(idemKey, exec.then(r => ({ status: r.status, payload: r.payload, at: Date.now() })));
+            if (idemKey && fingerprint) {
+                this.idempotency.track(idemKey, exec.then(r => ({
+                    status: r.status, payload: r.payload, at: Date.now(),
+                    fingerprint, outcomeUnknown: sendWithKey && r.status === 504,
+                })), fingerprint);
+            }
             const out = await exec;
             status = out.status;
             errorCode = out.payload?.error?.code || null;
             if (out.handled) return;
-            sendJson(res, out.status, out.payload, out.headers);
+            sendJson(res, out.status, out.payload,
+                sendWithKey && out.status === 504
+                    ? { ...out.headers, 'X-Outcome-Unknown': 'true' } : out.headers);
         } catch (err: any) {
             const apiErr = err instanceof ApiError ? err : new ApiError(500, 'INTERNAL_ERROR', 'Lỗi không mong đợi');
             if (!(err instanceof ApiError)) this.deps.onError?.(err, routeLabel);

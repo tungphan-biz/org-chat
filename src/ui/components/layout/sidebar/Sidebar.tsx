@@ -16,6 +16,8 @@ import { toLocalMediaUrl } from '@/lib/media/localMedia';
 import { BellIcon, BookIcon, BotIcon, BrainIcon, CampaignIcon, ChartIcon, ChatIcon, CheckIcon, CloudIcon, CreditCardIcon, DiamondIcon, DollarIcon, EditIcon, FileTextIcon, FolderIcon, GlobeIcon, HelpCircleIcon, LightningIcon, LinkIcon, LightbulbIcon, MailIcon, MessageCircleIcon, PackageIcon, RefreshIcon, SaveIcon, SearchIcon, SettingsIcon, ShoppingCartIcon, SmartphoneIcon, StoreIcon, SunIcon, TagIcon, TrendingUpIcon, TruckIcon, UserIcon, UsersIcon, WaveIcon, PluginIcon } from '@/components/common/icons';
 import { CHANNEL } from '@/lib/channels/channelHelper';
 import { useFeatureVisibilityStore } from '@/store/app/featureVisibilityStore';
+import { useWorkspaceStore } from '@/store/app/workspaceStore';
+import { readFollowedAccounts } from '@/lib/chat/conversations/mergedInboxTracking';
 
 
 interface SidebarProps {
@@ -74,10 +76,10 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
   const canErpAccess = canErp('erp.access');
   // Use visible (filtered) accounts for rendering
   const accounts = visibleAccounts;
-  const { view, setView, mergedInboxMode, mergedInboxAccounts, mergedInboxFilterAccount, setMergedInboxFilter, exitMergedInbox, sidebarExpanded, toggleSidebarExpanded } = useAppStore(useShallow(s => ({
+  const { view, setView, mergedInboxMode, mergedInboxAccounts, mergedInboxFilterAccount, setMergedInboxFilter, enterMergedInbox, exitMergedInbox, sidebarExpanded, toggleSidebarExpanded } = useAppStore(useShallow(s => ({
     view: s.view, setView: s.setView, mergedInboxMode: s.mergedInboxMode,
     mergedInboxAccounts: s.mergedInboxAccounts, mergedInboxFilterAccount: s.mergedInboxFilterAccount,
-    setMergedInboxFilter: s.setMergedInboxFilter, exitMergedInbox: s.exitMergedInbox,
+    setMergedInboxFilter: s.setMergedInboxFilter, enterMergedInbox: s.enterMergedInbox, exitMergedInbox: s.exitMergedInbox,
     sidebarExpanded: s.sidebarExpanded, toggleSidebarExpanded: s.toggleSidebarExpanded,
   })));
   const featureVisibility = useFeatureVisibilityStore(state => state.enabled);
@@ -94,6 +96,33 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [showToolsGuide, setShowToolsGuide] = useState(false);
   const hasNewCRMRequests = Object.values(crmRequestUnseenByAccount || {}).some(Boolean);
+  const workspaceId = useWorkspaceStore(s => s.activeWorkspaceId);
+  const workspaceSwitching = useWorkspaceStore(s => s.isSwitching);
+  const restoredWorkspaceRef = useRef<string | null>(null);
+  const visibleAccountIds = accounts.map(account => account.zalo_id).join('\u0000');
+  useEffect(() => {
+    if (workspaceSwitching) return;
+    const ids = visibleAccountIds ? visibleAccountIds.split('\u0000') : [];
+    // Only the monitored subset is shown. Reconcile with the visible ACL
+    // when accounts appear/disappear without overwriting the saved selection.
+    const tracked = readFollowedAccounts(ids, workspaceId);
+    const current = useAppStore.getState();
+    if (restoredWorkspaceRef.current !== workspaceId) {
+      restoredWorkspaceRef.current = workspaceId;
+      current.enterMergedInbox(tracked);
+    } else if (current.mergedInboxMode) {
+      const previous = current.mergedInboxAccounts;
+      if (previous.length !== tracked.length || tracked.some(id => !previous.includes(id))) {
+        current.enterMergedInbox(tracked);
+      }
+    }
+  }, [visibleAccountIds, workspaceId, workspaceSwitching, enterMergedInbox]);
+  const showAllConversations = () => {
+    localStorage.setItem('orgchat:inbox-view', 'all');
+    setMergedInboxFilter(null);
+    enterMergedInbox(readFollowedAccounts(accounts.map(account => account.zalo_id), workspaceId));
+    setView('chat');
+  };
 
   // Red dot cho CRM → Nhóm → Quét thành viên (chưa xem)
   const hasScanNewDot = (() => {
@@ -141,7 +170,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
   const showExpanded = sidebarExpanded && view === 'chat';
 
   return (
-    <div className="flex flex-col w-16 bg-sidebar border-r border-sidebar-foreground/15 h-full">
+    <div className="cupertino-sidebar flex flex-col w-16 bg-sidebar border-r border-border/70 h-full">
       {/* ─── Toggle expand/collapse - chỉ hiện ở màn hình Chat ─── */}
       {view === 'chat' && (
         <div className="pt-2 pb-1 flex justify-center">
@@ -186,7 +215,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
             </button>
             {/* Exit button - góc trên phải */}
             <button
-              onClick={exitMergedInbox}
+              onClick={() => { localStorage.setItem('orgchat:inbox-view', 'single'); exitMergedInbox(); }}
               title="Thoát chế độ Gộp tài khoản"
               className="absolute -top-2 -right-3 w-5 h-5 rounded-full bg-sidebar-foreground/15 flex items-center justify-center text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground transition-colors z-10"
             >
@@ -194,10 +223,11 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
             </button>
           </div>
 
-          {/* Account filter avatars */}
-          {mergedInboxAccounts.map(zaloId => {
-            const account = accounts.find(a => a.zalo_id === zaloId);
-            if (!account) return null;
+          {/* Every account stays available for individual viewing. Monitoring
+              only controls whether it participates in the unified inbox. */}
+          {accounts.map(account => {
+            const zaloId = account.zalo_id;
+            const isTracked = mergedInboxAccounts.includes(zaloId);
             const accountContacts = contacts[zaloId] || [];
             const acctOthers = allOthers[zaloId] || new Set();
             const unreadConvCount = accountContacts.reduce((s, c) => {
@@ -210,14 +240,26 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
               <div key={zaloId} className="relative flex-shrink-0">
                 {isSelected && <span className="absolute -left-3 top-0.5 bottom-0.5 w-[3px] rounded-r-full bg-sidebar-active pointer-events-none" />}
                 <button
-                  onClick={() => setMergedInboxFilter(isSelected ? null : zaloId)}
-                  title={`${account.full_name || zaloId}${account.isConnected ? '' : ' · Chưa kết nối'}${isSelected ? ' - đang lọc' : ' - nhấn để lọc'}`}
+                  onClick={() => {
+                    if (isTracked) {
+                      setMergedInboxFilter(isSelected ? null : zaloId);
+                    } else {
+                      if (activeAccountId && activeThreadId) saveAccountThread(activeAccountId, activeThreadId, activeThreadType);
+                      localStorage.setItem('orgchat:inbox-view', 'single');
+                      exitMergedInbox();
+                      setActiveAccount(zaloId);
+                      setView('chat');
+                    }
+                  }}
+                  title={`${account.full_name || zaloId}${account.isConnected ? '' : ' · Chưa kết nối'}${isTracked ? (isSelected ? ' · Đang lọc' : ' · Theo dõi · Nhấn để lọc') : ' · Chưa theo dõi · Nhấn để xem riêng'}`}
                   className={`w-10 h-10 rounded-full overflow-hidden ring-2 transition-all flex-shrink-0 ${
                     isSelected
                       ? 'ring-[3px] ring-sidebar-active scale-110'
-                      : isAllMode
-                        ? 'ring-transparent opacity-90 hover:ring-sidebar-foreground/60'
-                        : 'ring-transparent opacity-40 hover:opacity-80 hover:ring-sidebar-foreground/60'
+                      : !isTracked
+                        ? 'ring-transparent opacity-40 hover:opacity-90 hover:ring-sidebar-foreground/60'
+                        : isAllMode
+                          ? 'ring-transparent opacity-90 hover:ring-sidebar-foreground/60'
+                          : 'ring-transparent opacity-60 hover:opacity-90 hover:ring-sidebar-foreground/60'
                   }`}
                 >
                   {account.avatar_url ? (
@@ -271,6 +313,11 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
       ) : (
         /* ── Collapsed / non-chat: danh sách avatar thu gọn ── */
         <div className="flex-1 overflow-y-auto py-2 flex flex-col items-center gap-2">
+          {view === 'chat' && (
+            <button type="button" onClick={showAllConversations} title="Tổng hợp tin nhắn từ tất cả tài khoản" aria-label="Tổng hợp tin nhắn" className="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-sidebar-foreground/15 text-sidebar-foreground hover:bg-sidebar-hover transition-colors">
+              <LucideUsers width="18" height="18" aria-hidden="true" />
+            </button>
+          )}
           {accounts.map((account, index) => {
             const accountContacts = contacts[account.zalo_id] || [];
             const acctOthers = allOthers[account.zalo_id] || new Set();
@@ -304,6 +351,8 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
                     if (activeAccountId && activeThreadId) {
                       saveAccountThread(activeAccountId, activeThreadId, activeThreadType);
                     }
+                    localStorage.setItem('orgchat:inbox-view', 'single');
+                    if (mergedInboxMode) exitMergedInbox();
                     setActiveAccount(account.zalo_id);
                     setView('chat');
                   }}
@@ -403,7 +452,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
 
       {/* Org-Chat is a communications client; OrgVN owns operations. */}
       <div className="border-t border-sidebar-foreground/15 py-2 flex flex-col items-center gap-1">
-        {hasPerm('chat') && <NavBtn icon="chat" label="Hộp thư" active={view === 'chat'} onClick={() => setView('chat')} />}
+        {hasPerm('chat') && <NavBtn icon="chat" label="Hộp thư" active={view === 'chat'} onClick={showAllConversations} />}
         {hasPerm('crm') && <NavBtn icon="crm" label="Khách hàng" active={view === 'crm'} onClick={() => {
           useCRMStore.getState().setTab('contacts');
           setView('crm');

@@ -28,6 +28,7 @@ import { AlertIcon, BellOffIcon, KeyIcon, MonitorIcon, PluginIcon, RefreshIcon, 
 import { useInAppNotifyStore } from '@/store/chat/inAppNotifyStore';
 import { summarizeInAppNotify } from '@/lib/chat/notifications/inAppNotify';
 import FeatureLauncherPanel from './FeatureLauncherPanel';
+import AnchoredPopup from '@/components/ui/AnchoredPopup';
 import MobileSyncButton from './MobileSyncButton';
 import FacebookSyncButton from './FacebookSyncButton';
 import { isTelegram, isTelegramBot, isTelegramUser } from '@/lib/channels/channelHelper';
@@ -61,7 +62,7 @@ export default function TopBar() {
 
   // More dropdown (guide + bug report + font size)
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   // Font size slider: local temp value, only applies on release
   const [fontTemp, setFontTemp] = useState(fontSizeScale);
 
@@ -97,6 +98,7 @@ export default function TopBar() {
   /** Main đang giữ mật khẩu đã lưu (mã hoá safeStorage) cho workspace đang mở — renderer không bao giờ thấy mật khẩu. */
   const [hasSavedPassword, setHasSavedPassword] = useState(false);
   const activeWorkspaceId = useWorkspaceStore(s => s.activeWorkspaceId);
+  const reconnectAnchorRef = useRef<HTMLButtonElement>(null);
   const bossUrlRef = useRef<HTMLInputElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -347,7 +349,7 @@ export default function TopBar() {
   const loadUnreadCount = useErpNotificationStore(s => s.loadUnreadCount);
   const loadTodayAttendance = useErpEmployeeStore(s => s.loadTodayAttendance);
   const [bellOpen, setBellOpen] = useState(false);
-  const bellRef = useRef<HTMLDivElement>(null);
+  const bellButtonRef = useRef<HTMLButtonElement>(null);
   // Thông báo tin nhắn trong app đang tắt cho mọi tài khoản → chuông gạch chéo (trạng thái trên chính nút, không thêm icon)
   const inAppNotifyAllOff = useInAppNotifyStore(s => summarizeInAppNotify(s.prefs, accounts.map(a => a.zalo_id)).allOff);
   // Lịch sắp tới (nhắc trước): chuông rung + "15 phút nữa tới lịch hẹn" ngay trên nút chuông, đếm ngược tới giờ hẹn
@@ -393,27 +395,6 @@ export default function TopBar() {
     loadUnreadCount(erpEid);
     loadTodayAttendance();
   });
-
-  useEffect(() => {
-    if (!bellOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (bellRef.current && !bellRef.current.contains(e.target as Node)) setBellOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [bellOpen]);
-
-  // Đóng more dropdown khi click ra ngoài
-  useEffect(() => {
-    if (!moreOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
-        setMoreOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [moreOpen]);
 
   // Sync fontTemp when fontSizeScale changes externally
   useEffect(() => {
@@ -573,12 +554,12 @@ export default function TopBar() {
         }
       `}</style>
     <div
-      className="flex items-center justify-between h-9 bg-card border-b border-border flex-shrink-0"
+      className="cupertino-titlebar flex items-center justify-between h-11 border-b border-border flex-shrink-0"
       style={{ WebkitAppRegion: 'drag' } as any}
     >
       <div className="flex items-center gap-2 px-3" style={{ WebkitAppRegion: 'no-drag', paddingLeft: isMac ? 72 : 12 } as any}>
         <img src={orgChatIcon} alt="" aria-hidden="true" className="h-5 w-5 rounded-[5px] object-contain" />
-        <span className="text-blue-400 font-bold text-sm">Org-Chat</span>
+        <span className="text-foreground font-semibold tracking-tight text-sm">Org-Chat</span>
         <span className="text-muted-foreground text-xs">v{APP_VERSION}</span>
         {updateInfo && (updateStatus === 'available' || updateStatus === 'downloading' || updateStatus === 'downloaded') && (
           <button onClick={openUpdatePopup}
@@ -654,6 +635,7 @@ export default function TopBar() {
             {/* Nút Kết nối lại riêng biệt — khi Offline / phiên hết hạn (đăng nhập lại) */}
             {!bossLinked && (
               <button
+                ref={reconnectAnchorRef}
                 onClick={() => setReconnectOpen(v => !v)}
                 title={deadAddress ? 'Địa chỉ BOSS có thể đã đổi — bấm để nhập địa chỉ mới' : undefined}
                 className="employee-badge reconnect-btn relative flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-700/90 text-white text-[11px] font-semibold transition-all duration-300 hover:bg-green-700 hover:shadow-green-400/50 overflow-hidden border border-green-500/40"
@@ -668,8 +650,9 @@ export default function TopBar() {
             )}
 
             {/* Reconnect popup */}
-            {reconnectOpen && (
-              <div className={`reconnect-popup absolute left-0 top-full mt-2 ${deadAddress || announcedHint ? 'w-80' : 'w-72'} bg-card border border-input rounded-xl shadow-2xl z-[9999] p-4`}>
+            <AnchoredPopup anchorRef={reconnectAnchorRef} open={reconnectOpen && !bossLinked}
+              onClose={() => setReconnectOpen(false)} width={deadAddress || announcedHint ? 320 : 288}
+              align="start" ariaLabel="Kết nối lại với BOSS" className="reconnect-popup p-4">
                 <p className="text-xs text-muted-foreground font-medium mb-2"><PluginIcon className="w-4 h-4 inline" /> Kết nối lại với BOSS</p>
 
                 {/* Địa chỉ tạm của BOSS đã chết / BOSS vừa báo địa chỉ mới → dán địa chỉ mới, giữ phiên đăng nhập */}
@@ -777,8 +760,7 @@ export default function TopBar() {
                     ) : '🔌 Kết nối lại'}
                   </button>
                 </div>
-              </div>
-            )}
+              </AnchoredPopup>
           </div>
         )}
 
@@ -854,8 +836,9 @@ export default function TopBar() {
         {/*)}*/}
 
         {/* ── Chuông thông báo: cập nhật, ERP (khi có quyền), ⚙ cài đặt thông báo tin nhắn trong app ── */}
-        <div className="relative" ref={bellRef}>
+        <div className="relative">
           <button
+            ref={bellButtonRef}
             onClick={() => { setBellOpen(v => !v); useErpReminderAttention.getState().acknowledge(); }}
             className={`h-9 flex items-center justify-center transition-colors relative ${nextReminder
               ? `gap-2.5 px-2.5 text-amber-500 hover:bg-amber-500/10 ${bellOpen ? 'bg-amber-500/10' : ''}`
@@ -882,11 +865,10 @@ export default function TopBar() {
             </span>
             {nextReminder && <span className="max-w-[190px] truncate text-[11px] font-semibold">{reminderLead}</span>}
           </button>
-          {bellOpen && (
-            <div className="absolute right-0 top-full mt-1 z-[9999]">
-              <NotificationCenter onClose={() => setBellOpen(false)} initialTab={nextReminder ? 'upcoming' : 'inbox'} />
-            </div>
-          )}
+          <AnchoredPopup anchorRef={bellButtonRef} open={bellOpen}
+            onClose={() => setBellOpen(false)} width={320} align="end" ariaLabel="Trung tâm thông báo">
+            <NotificationCenter onClose={() => setBellOpen(false)} initialTab={nextReminder ? 'upcoming' : 'inbox'} />
+          </AnchoredPopup>
         </div>
 
         {/* GitHub Star button */}
@@ -932,8 +914,9 @@ export default function TopBar() {
         </button>
 
         {/* ── More dropdown (guide + bug report + font size) ── */}
-        <div className="relative" ref={moreRef}>
+        <div className="relative">
           <button
+            ref={moreButtonRef}
             onClick={() => setMoreOpen(v => !v)}
             className="w-9 h-9 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors relative"
             title="Thêm (cỡ chữ, hướng dẫn, báo lỗi)"
@@ -944,8 +927,9 @@ export default function TopBar() {
             <LucidePlus width="14" height="14" fill="none" strokeWidth="2" aria-hidden="true" />
           </button>
 
-          {moreOpen && (
-            <div className="absolute right-0 top-full mt-1 w-64 bg-card border border-input rounded-xl shadow-2xl z-[9999] overflow-hidden">
+          <AnchoredPopup anchorRef={moreButtonRef} open={moreOpen}
+            onClose={() => setMoreOpen(false)} width={256} align="end"
+            ariaLabel="Cỡ chữ, hướng dẫn và báo lỗi">
               {/* Font size slider */}
               <div className="px-4 py-3 border-b border-border">
                 <div className="flex items-center justify-between mb-2">
@@ -1009,8 +993,7 @@ export default function TopBar() {
               </button>
 
               {/* Org-Chat: removed links to original vendor support/donation. */}
-            </div>
-          )}
+          </AnchoredPopup>
         </div>
 
         {!isMac && (

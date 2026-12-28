@@ -72,6 +72,8 @@ export interface FBThread {
   last_message_preview?: string;
   last_message_at?: number;
   unread_count: number;
+  /** Only true when the inbox response explicitly supplied a valid unread count. */
+  unread_count_verified?: boolean;
   is_muted: boolean;
   metadata?: Record<string, any>;
   synced_at?: number;

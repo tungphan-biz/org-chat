@@ -330,7 +330,7 @@ function MenuPanel({ id, triggerRef, align, side, className, initialFocus, onClo
       tabIndex={-1}
       data-side={position?.placement}
       className={cn(
-        'fixed z-[60] max-h-[calc(100vh-1rem)] min-w-[10rem] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-sm text-foreground shadow-xl outline-none',
+        'cupertino-panel fixed z-[10020] max-h-[calc(100dvh-1rem)] min-w-[10rem] overflow-y-auto rounded-xl border border-border/70 bg-popover p-1.5 text-sm text-foreground shadow-xl outline-none',
         className,
       )}
       style={{
@@ -384,7 +384,7 @@ export const DropdownMenuItem = forwardRef<HTMLButtonElement, DropdownMenuItemPr
         tabIndex={-1}
         disabled={disabled}
         className={cn(
-          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-foreground hover:bg-muted focus:bg-muted focus:outline-none disabled:pointer-events-none disabled:opacity-50',
+          'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-foreground hover:bg-muted focus:bg-muted focus:outline-none disabled:pointer-events-none disabled:opacity-50',
           destructive && 'text-destructive hover:bg-destructive/10 focus:bg-destructive/10',
           className,
         )}

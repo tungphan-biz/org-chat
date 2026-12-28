@@ -311,6 +311,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     setLocalQMActive: (params: any) => ipcRenderer.invoke('db:setLocalQMActive', params),
     setLocalQMOrder: (params: any) => ipcRenderer.invoke('db:setLocalQMOrder', params),
 
+    // Owner-controlled automatic Agent replies per conversation
+    getAgentReplyPolicy: (params: { zaloId: string; threadId: string }) => ipcRenderer.invoke('db:getAgentReplyPolicy', params),
+    setAgentReplyPolicy: (params: { zaloId: string; threadId: string; enabled: boolean }) => ipcRenderer.invoke('db:setAgentReplyPolicy', params),
+
     // Local Labels
     getLocalLabels: (params: any) => ipcRenderer.invoke('db:getLocalLabels', params),
     upsertLocalLabel: (params: any) => ipcRenderer.invoke('db:upsertLocalLabel', params),
@@ -661,7 +665,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     updateCookie:        (params: { accountId: string; cookie: string }) => ipcRenderer.invoke('fb:updateCookie', params),
     refreshProfile:      (params: { accountId: string }) => ipcRenderer.invoke('fb:refreshProfile', params),
     getAccounts:         () => ipcRenderer.invoke('fb:getAccounts'),
-    connect:             (params: { accountId: string }) => ipcRenderer.invoke('fb:connect', params),
+    connect:             (params: { accountId: string }) => ipcRenderer.invoke('fb:resume', params),
     disconnect:          (params: { accountId: string }) => ipcRenderer.invoke('fb:disconnect', params),
     checkHealth:         (params: { accountId: string }) => ipcRenderer.invoke('fb:checkHealth', params),
     sendMessage:         (params: any) => ipcRenderer.invoke('fb:sendMessage', params),

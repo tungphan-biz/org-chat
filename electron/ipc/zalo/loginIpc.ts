@@ -4,6 +4,8 @@ import LoginService from '../../../src/services/login/LoginService';
 import DatabaseService from '../../../src/services/database/DatabaseService';
 import ConnectionManager from '../../../src/utils/connection/ConnectionManager';
 import FacebookConnectionManager from '../../../src/utils/connection/FacebookConnectionManager';
+import { FacebookConnectionSafety } from '../../../src/services/facebook/FacebookConnectionSafety';
+import { normalizeConnectionIssue, connectionIssueFromError } from '../../../src/shared/accounts/accountConnectionIssue';
 import EventBroadcaster from '../../../src/services/event/EventBroadcaster';
 import Logger from '../../../src/utils/Logger';
 import ZaloLoginHelper from '../../../src/utils/zalo/ZaloLoginHelper';
@@ -181,7 +183,7 @@ export function registerLoginIpc(mainWindow: BrowserWindow | null) {
             Logger.error(`[loginIpc] connect error: ${error.message}`);
             if (zaloId) {
                 DatabaseService.getInstance().setListenerActive(zaloId, false);
-                EventBroadcaster.broadcastListenerDead(zaloId, 'connect_error');
+                EventBroadcaster.broadcastListenerDead(zaloId, connectionIssueFromError(error));
             }
             return { success: false, error: error.message };
         }
@@ -243,6 +245,10 @@ export function registerLoginIpc(mainWindow: BrowserWindow | null) {
                     send2me_id: DatabaseService.getInstance().resolveMyDocumentsId(acc),
                     proxy_id: (acc as any).proxy_id ?? null,
                     listenerActive: !!(acc as any).listener_active,
+                    connectionIssue: isFB && fbUuid
+                        ? normalizeConnectionIssue(FacebookConnectionSafety.reason(fbUuid))
+                        : isTelegramBot && TelegramBotChannelService.isBotPollingConflict(acc.zalo_id)
+                            ? 'bot_poll_conflict' : undefined,
                     isOnline: isFB
                         ? !!(fbUuid && FacebookConnectionManager.get(fbUuid)?.isConnected())
                         : isTelegramUser

@@ -332,6 +332,77 @@ func TestHandleTableKeepsRequestedHistoryOutOfLiveEvents(t *testing.T) {
 	}
 }
 
+func TestE2EEReadReceiptPropagatesOwnDeviceFlag(t *testing.T) {
+	client := newEventPipelineTestClient(t, 0)
+	client.handleE2EEEvent(&events.Receipt{
+		MessageSource: waTypes.MessageSource{
+			Chat:     waTypes.JID{User: "100", Server: waTypes.MessengerServer},
+			IsFromMe: true,
+		},
+		Type:       waTypes.ReceiptTypeRead,
+		MessageIDs: []string{"900"},
+	})
+	if len(client.eventChan) != 2 {
+		t.Fatalf("receipt produced %d events, want raw + receipt", len(client.eventChan))
+	}
+	<-client.eventChan // raw
+	out := <-client.eventChan
+	if out.Type != EventTypeE2EEReceipt {
+		t.Fatalf("unexpected event type: %s", out.Type)
+	}
+	data, ok := out.Data.(map[string]any)
+	if !ok || data["isFromMe"] != true || data["type"] != "read" {
+		t.Fatalf("own device flag not forwarded: %#v", data)
+	}
+}
+
+func TestMessengerOwnReadWatermarkSurvivesThreadSnapshots(t *testing.T) {
+	const watermark = int64(1_795_097_000_000)
+	tableData := &table.LSTable{
+		LSDeleteThenInsertThread: []*table.LSDeleteThenInsertThread{{
+			ThreadKey: 100, ThreadName: "Test", LastReadWatermarkTimestampMs: watermark,
+		}},
+	}
+	client := newEventPipelineTestClient(t, 0)
+	initial := client.collectInitialData(tableData)
+	if len(initial.Threads) != 1 || initial.Threads[0].LastReadWatermarkTimestampMs != watermark {
+		t.Fatalf("missing initial read watermark: %#v", initial.Threads)
+	}
+	states := readStatesFromTable(tableData)
+	if len(states) != 1 || states[0].ThreadID != 100 || states[0].ReadWatermarkTimestampMs != watermark {
+		t.Fatalf("missing recovery state: %#v", states)
+	}
+}
+
+func TestMessengerThreadUpdateEmitsOnlyNewerOwnRead(t *testing.T) {
+	client := newEventPipelineTestClient(t, 0)
+	client.FBID = 77
+	client.cacheThread(&Thread{ID: 100, LastReadWatermarkTimestampMs: 1_795_097_000_000})
+	client.handleTable(&table.LSTable{
+		LSDeleteThenInsertThread: []*table.LSDeleteThenInsertThread{{
+			ThreadKey: 100, LastReadWatermarkTimestampMs: 1_795_097_000_100,
+		}},
+	})
+	if len(client.eventChan) != 1 {
+		t.Fatalf("read events = %d, want 1", len(client.eventChan))
+	}
+	event := <-client.eventChan
+	receipt, ok := event.Data.(*ReadReceiptEvent)
+	if !ok || event.Type != EventTypeReadReceipt || receipt.ReaderID != 77 ||
+		receipt.ThreadID != 100 || receipt.ReadWatermarkTimestampMs != 1_795_097_000_100 {
+		t.Fatalf("unexpected self-read event: %#v", event)
+	}
+	// Same watermark must not generate another notification.
+	client.handleTable(&table.LSTable{
+		LSDeleteThenInsertThread: []*table.LSDeleteThenInsertThread{{
+			ThreadKey: 100, LastReadWatermarkTimestampMs: 1_795_097_000_100,
+		}},
+	})
+	if len(client.eventChan) != 0 {
+		t.Fatal("duplicate self-read event")
+	}
+}
+
 func TestCollectInitialDataPreservesHistoryWithoutLiveEvent(t *testing.T) {
 	client := newEventPipelineTestClient(t, timeNowMs()-1_000)
 	data := client.collectInitialData(&table.LSTable{

@@ -200,10 +200,29 @@ export async function requestOrgChat(name, args = {}, env = process.env, fetcher
       ...(target.body ? { body: JSON.stringify(target.body) } : {}),
     });
   } catch {
+    if (name === 'orgchat_send_text') {
+      // An aborted HTTP request does not cancel a send already running on the server.
+      throw new Error('Không xác định được tin đã gửi hay chưa. KHÔNG gửi lại bằng khóa mới; kiểm tra hội thoại Org-Chat trước.');
+    }
     throw new Error('Không kết nối được Org-Chat API localhost; hãy kiểm tra API/cổng đã bật');
   }
-  const body = await limitedText(response, 512000);
-  if (!response.ok) throw new Error('Org-Chat API từ chối (HTTP ' + response.status + ')');
+  let body;
+  try {
+    body = await limitedText(response, 512000);
+  } catch (err) {
+    if (name === 'orgchat_send_text') {
+      throw new Error('Không đọc được phản hồi gửi tin; kết quả chưa xác định. KHÔNG gửi lại bằng khóa mới; kiểm tra hội thoại Org-Chat trước.');
+    }
+    throw err;
+  }
+  if (!response.ok) {
+    if (name === 'orgchat_send_text' &&
+        (response.status === 504 || response.headers.get('X-Outcome-Unknown') === 'true')) {
+      throw new Error('Kết quả gửi tin chưa xác định (HTTP ' + response.status +
+        '). KHÔNG gửi lại bằng khóa mới; kiểm tra hội thoại Org-Chat trước.');
+    }
+    throw new Error('Org-Chat API từ chối (HTTP ' + response.status + ')');
+  }
   let parsed;
   try { parsed = JSON.parse(body); } catch { throw new Error('Org-Chat API không trả JSON hợp lệ'); }
   if (parsed?.success === false) throw new Error('Org-Chat API trả lỗi nghiệp vụ');

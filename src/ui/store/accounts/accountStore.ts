@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Channel } from '@/../configs/channels/channelConfig';
 import { CHANNEL } from '@/lib/channels/channelHelper';
+import type { AccountConnectionIssue } from '../../../shared/accounts/accountConnectionIssue';
 
 export interface AccountInfo {
   display_name: string | undefined;
@@ -18,6 +19,7 @@ export interface AccountInfo {
   isOnline?: boolean;
   isConnected?: boolean;
   listenerActive?: boolean;
+  connectionIssue?: AccountConnectionIssue;
   channel?: Channel;
   facebook_id?: string;
   proxy_id?: number | null;
@@ -64,6 +66,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
           && a.isOnline === b?.isOnline
           && a.isConnected === b?.isConnected
           && a.listenerActive === b?.listenerActive
+          && a.connectionIssue === b?.connectionIssue
           && a.channel === b?.channel
           // proxy đổi / bị xoá ở Cài đặt → nạp lại danh sách phải thấy proxy mới
           && (a.proxy_id ?? null) === (b?.proxy_id ?? null);
@@ -90,7 +93,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
   addAccount: (account) =>
     set((state) => ({
       accounts: state.accounts.some((a) => a.zalo_id === account.zalo_id)
-        ? state.accounts.map((a) => (a.zalo_id === account.zalo_id ? { ...a, ...account } : a))
+        ? state.accounts.map((a) => (a.zalo_id === account.zalo_id ? { ...a, ...account, connectionIssue: account.isOnline && account.isConnected && account.listenerActive !== false ? undefined : account.connectionIssue ?? a.connectionIssue } : a))
         : [...state.accounts, account],
     })),
 
@@ -103,7 +106,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
   updateAccountStatus: (zaloId, isOnline, isConnected) =>
     set((state) => ({
       accounts: state.accounts.map((a) =>
-        a.zalo_id === zaloId ? { ...a, isOnline, isConnected } : a
+        a.zalo_id === zaloId ? { ...a, isOnline, isConnected, ...(isOnline && isConnected ? { connectionIssue: undefined } : {}) } : a
       ),
     })),
 

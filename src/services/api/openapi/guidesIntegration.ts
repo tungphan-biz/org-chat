@@ -313,7 +313,8 @@ const out = await res.json();
 if (!out.success) console.error(out.error.code, out.error.message);
 \`\`\`
 
-- \`Idempotency-Key\` được nhớ 24 giờ (cho tới khi app khởi động lại). Gửi lại cùng key trả nguyên kết quả lần đầu.
+- \`Idempotency-Key\` được nhớ tối đa 24 giờ trong cùng phiên app. Mỗi nội dung/hội thoại mới phải dùng key mới, dùng lại key cũ với nội dung khác trả \`409 IDEMPOTENCY_CONFLICT\`.
+- Nếu gửi tin gặp \`504 TIMEOUT\` hoặc \`409 OUTCOME_UNKNOWN\`, **không tự gửi lại bằng key khác**: kiểm tra hội thoại và log trước, vì tác vụ có thể hoàn tất sau timeout. Cache không tồn tại qua lần khởi động lại Org-Chat.
 - Nhóm chat: \`"thread_type": "group"\`.
 
 ### Sinh SDK và công cụ

@@ -32,7 +32,7 @@ export default function NotificationCenter({ onClose, initialTab = 'inbox' }: Pr
   const [tab, setTab] = useState<NotificationTab>(initialTab);
   if (view === 'settings') {
     return (
-      <div className="w-80 max-h-[520px] bg-card border border-input rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full min-w-0 max-h-[min(520px,calc(100dvh-32px))] bg-card rounded-xl overflow-hidden flex flex-col">
         <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
           <button onClick={() => setView('list')} className="text-muted-foreground hover:text-foreground" title="Quay lại" aria-label="Quay lại">
             <ArrowLeftIcon className="w-4 h-4" />
@@ -145,7 +145,7 @@ function NotificationList({ onClose, onOpenSettings, tab, onTabChange }: Pick<Pr
   };
 
   return (
-    <div className="w-80 max-h-[520px] bg-card border border-input rounded-xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="w-full min-w-0 max-h-[min(520px,calc(100dvh-32px))] bg-card rounded-xl overflow-hidden flex flex-col">
       {/* Header: tab Thông báo / Lịch sắp tới (khi được xem lịch), ⚙, đóng */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border">
         {onTabChange ? (

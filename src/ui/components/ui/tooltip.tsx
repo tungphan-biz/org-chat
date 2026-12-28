@@ -206,7 +206,7 @@ function TooltipBubble({ id, triggerRef, side, className, children }: TooltipBub
       role="tooltip"
       data-side={position?.side}
       className={cn(
-        'pointer-events-none fixed z-[70] max-w-xs rounded-md border border-border bg-popover px-2 py-1 text-xs text-foreground shadow-md',
+        'pointer-events-none fixed z-[10030] max-w-xs rounded-lg border border-border/70 bg-popover px-2.5 py-1.5 text-xs text-foreground shadow-lg',
         className,
       )}
       style={{

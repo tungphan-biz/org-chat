@@ -16,7 +16,6 @@ import IntegrationQuickPanel from './components/integration/IntegrationQuickPane
 import PluginPagesHost from './components/plugins/runtime/PluginPagesHost';
 import PluginChatPanel from './components/plugins/contributions/PluginChatPanel';
 import { initPluginStore } from './store/plugins/pluginStore';
-import AIQuickPanel from './components/integration/ai/AIQuickPanel';
 import ReminderNotification, { type ReminderData } from './components/chat/reminders/ReminderNotification';
 import {
   ERP_EVENT_EMOJI, erpReminderHeading, erpReminderNote, erpReminderWhen, isErpReminderForMe, isMissedErpReminder,
@@ -35,6 +34,7 @@ import TelegramIncomingCall from './components/chat/telegram/quick/TelegramIncom
 import { UpdateNotification } from './components/common/notifications/UpdateNotification';
 import { useAppStore } from './store/app/appStore';
 import { useAccountStore } from './store/accounts/accountStore';
+import { normalizeConnectionIssue } from '../shared/accounts/accountConnectionIssue';
 import { useChatStore } from './store/chat/chatStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useCRMStore } from './store/crm/crmStore';
@@ -231,7 +231,6 @@ export default function App() {
     showConversationInfo, toggleConversationInfo,
     showGroupBoard, setShowGroupBoard,
     showIntegrationQuickPanel, toggleIntegrationQuickPanel,
-    showAIQuickPanel, toggleAIQuickPanel,
     openQuickChat, quickChatOpen, theme, fontSizeScale,
     sidebarExpanded
   } = useAppStore(useShallow(s => ({
@@ -241,8 +240,8 @@ export default function App() {
     showConversationInfo: s.showConversationInfo, toggleConversationInfo: s.toggleConversationInfo,
     showGroupBoard: s.showGroupBoard, setShowGroupBoard: s.setShowGroupBoard,
     showIntegrationQuickPanel: s.showIntegrationQuickPanel,
-    toggleIntegrationQuickPanel: s.toggleIntegrationQuickPanel, showAIQuickPanel: s.showAIQuickPanel,
-    toggleAIQuickPanel: s.toggleAIQuickPanel, openQuickChat: s.openQuickChat, quickChatOpen: s.quickChatOpen,
+    toggleIntegrationQuickPanel: s.toggleIntegrationQuickPanel,
+    openQuickChat: s.openQuickChat, quickChatOpen: s.quickChatOpen,
     theme: s.theme, fontSizeScale: s.fontSizeScale, sidebarExpanded: s.sidebarExpanded,
   })));
   const activePluginPanel = useAppStore(s => s.activePluginPanel);
@@ -739,7 +738,9 @@ export default function App() {
       const ws = data.workspace;
       console.log(`[App] Workspace switched to: ${ws.name} (${ws.id}) type=${ws.type}`);
 
-      // Update workspace store FIRST - so all subsequent checks use the correct activeWorkspaceId
+      // Pause inbox account reconciliation during the switch; old account IDs
+      // must not be stored as the new workspace's monitoring preference.
+      useWorkspaceStore.getState().setIsSwitching(true);
       useWorkspaceStore.getState().setActiveWorkspaceId(ws.id);
 
       // ── Clear init-checked set so account init re-runs for the new workspace ──
@@ -750,7 +751,9 @@ export default function App() {
       useAccountStore.getState().setActiveAccount(null);
 
       const appState = useAppStore.getState();
-      if (appState.mergedInboxMode) appState.exitMergedInbox();
+      // A new workspace opens on the unified inbox. Sidebar will restore only
+      // the accounts followed in that workspace after its account list loads.
+      appState.enterMergedInbox([]);
       useAppStore.setState({ groupInfoCache: {} } as any);
 
       // ── Setup employee mode or clear it ────────────────────────
@@ -1510,8 +1513,10 @@ export default function App() {
               for (const fbAcc of fbAccounts) {
                 try {
                   const health = await ipc.fb?.checkHealth({ accountId: fbAcc.zalo_id });
-                  if (health?.success && health.alive) {
-                    useAccountStore.getState().updateAccountStatus(fbAcc.zalo_id, true, true);
+                  if (health?.success) {
+                    const issue = normalizeConnectionIssue(health.reason);
+                    if (health.alive) useAccountStore.getState().updateAccountStatus(fbAcc.zalo_id, true, true);
+                    else if (issue) useAccountStore.getState().updateAccount(fbAcc.zalo_id, { connectionIssue: issue });
                   }
                 } catch {}
               }
@@ -1678,15 +1683,14 @@ export default function App() {
     };
   }, [reconnectAfterNetworkRestore]);
 
-  const pluginPanelOpen = !!activePluginPanel && !showGroupBoard && !showConversationInfo && !showIntegrationQuickPanel && !showAIQuickPanel;
+  const pluginPanelOpen = !!activePluginPanel && !showGroupBoard && !showConversationInfo && !showIntegrationQuickPanel;
   const rightInfoOverlayOpen =
-      showGroupBoard || showConversationInfo || showIntegrationQuickPanel || showAIQuickPanel || pluginPanelOpen;
+      showGroupBoard || showConversationInfo || showIntegrationQuickPanel || pluginPanelOpen;
 
   const closeRightInfoOverlay = () => {
     if (showGroupBoard) setShowGroupBoard(false);
     if (showConversationInfo) toggleConversationInfo();
     if (showIntegrationQuickPanel) toggleIntegrationQuickPanel();
-    if (showAIQuickPanel) toggleAIQuickPanel();
     if (activePluginPanel) setActivePluginPanel(null);
   };
 
@@ -1710,7 +1714,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden">
+    <div className="cupertino-app h-screen flex flex-col bg-background overflow-hidden">
       <TopBar />
       <EmployeeConnectionBanner />
 
@@ -1730,7 +1734,7 @@ export default function App() {
               {/* Responsive: On small screens, show either list OR chat (Telegram-style) */}
               {(!isMobile || !mobileShowChat) && (
                 <>
-                  <div data-sidebar data-sidebar-width={sidebarWidth} style={{ width: sidebarWidth, flexShrink: 0 }} className="relative">
+                  <div data-sidebar data-sidebar-width={sidebarWidth} style={{ width: sidebarWidth, flexShrink: 0 }} className="cupertino-conversations relative">
                     <ConversationList />
                   </div>
                   {/* Resizable divider */}
@@ -1819,15 +1823,6 @@ export default function App() {
                                 return c?.alias || c?.display_name || '';
                               })()}
                           />
-                        </div>
-                    )}
-                    {/* Right panel: AI quick panel */}
-                    {showAIQuickPanel && (
-                        <div
-                            className="absolute inset-y-0 right-0 z-40 max-w-[92vw] overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                          <AIQuickPanel onClose={toggleAIQuickPanel} />
                         </div>
                     )}
                     {/* Right panel: plugin (contributes.chatPanels) */}

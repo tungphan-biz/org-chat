@@ -539,6 +539,8 @@ declare global {
         uploadProductPhoto: (params: { auth: any; photoPath: string }) => Promise<{ success: boolean; error?: string; response?: { url: string; thumbUrl: string } }>;
       };
       db: {
+        getAgentReplyPolicy: (params: { zaloId: string; threadId: string }) => Promise<{ success: boolean; enabled?: boolean; error?: string }>;
+        setAgentReplyPolicy: (params: { zaloId: string; threadId: string; enabled: boolean }) => Promise<{ success: boolean; enabled?: boolean; error?: string }>;
         getMessages: (params: any) => Promise<any>;
         getMessagesAround: (params: { zaloId: string; threadId: string; timestamp: number; limit?: number }) => Promise<any>;
         getContacts: (zaloId: string) => Promise<any>;
@@ -1005,7 +1007,8 @@ declare global {
           success: boolean; alive: boolean; listenerConnected: boolean; reason?: string;
           mqtt?: { socketConnected: boolean; syncReady: boolean; lastSyncAtMs: number | null; lastMessageAtMs: number | null };
           e2ee?: { status: string; connected: boolean; available: boolean;
-            recentUndecryptable?: number; lastDecryptFailureAtMs?: number | null };
+            recentUndecryptable?: number; lastDecryptFailureAtMs?: number | null;
+            recoveryBlockedReason?: 'missing_binary' | 'invalid_cookies' | 'state_unavailable' };
         }>;
         sendMessage:          (params: { accountId: string; threadId: string; body: string; options?: any }) => Promise<{ success: boolean; messageId?: string; error?: string }>;
         sendAttachment:       (params: { accountId: string; threadId: string; filePath: string; body?: string; typeChat?: 'user' | null; fileType?: 'image' | 'video' | 'audio' | 'file'; _libraryUuid?: string }) => Promise<{ success: boolean; error?: string }>;

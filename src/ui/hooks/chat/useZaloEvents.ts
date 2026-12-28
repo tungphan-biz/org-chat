@@ -18,7 +18,7 @@ import { channelSupports, type Channel } from '@/../configs/channels/channelConf
 import { installLiveReadPresence, isChatPaneVisible, liveReadSync } from '@/lib/chat/read/liveReadSync';
 import { installTelegramDownloadFocus } from '@/lib/media/telegramDownloadFocus';
 import { CHANNEL, isZalo, isFacebook, isTelegram, isTelegramForumGeneral } from '@/lib/channels/channelHelper';
-import { playNotificationSound, showDesktopNotification, requestNotificationPermission } from '../../lib/notifications/NotificationService';
+import { playNotificationSound, showDesktopNotification, dismissReadNotifications, requestNotificationPermission } from '../../lib/notifications/NotificationService';
 import { inAppToastAllowed, useInAppNotifyStore } from '@/store/chat/inAppNotifyStore';
 import { getFilteredUnreadCount, queueBadgeRefresh } from '@/lib/notifications/badgeUtils';
 import { createCatchUpBatcher, isDeferrableCatchUpMessage } from '@/lib/chat/realtime/catchUpEventBatcher';
@@ -31,6 +31,7 @@ import { zaloReactionIconToEmoji } from '../../../shared/zalo/zaloReactions';
 import { replyStateForIncoming } from '../../../shared/chat/replyState';
 import { zinstantPreviewText } from '../../../shared/zalo/zaloZinstant';
 import { botDisconnectMessage } from '../../../shared/telegram/telegramBotStatus';
+import { normalizeConnectionIssue, accountConnectionStatus } from '../../../shared/accounts/accountConnectionIssue';
 
 // ─── Contact fetch cache (7 ngày) ────────────────────────────────────────────
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1509,6 +1510,7 @@ export function useZaloEvents() {
                   threadId,
                   threadType: isGroup ? 1 : 0,
                   msgId: String(message.data?.msgId || ''),
+                  ...(isTelegram(msgChannel) ? { timestamp: Number(timestamp) || undefined } : {}),
                   conversation: contactName,
                   sender: isGroup ? (aliasMap.get(`${zaloId}__${uidFrom}`) || dName || memberName || '') : '',
                   text: fullPreview,
@@ -1525,7 +1527,10 @@ export function useZaloEvents() {
                 notifTitle,
                 msgText,
                 contactAvatar,
-                { zaloId, threadId, threadType: isGroup ? 1 : 0 }
+                { zaloId, threadId, threadType: isGroup ? 1 : 0,
+                  ...(isTelegram(msgChannel) ? {
+                    messageId: String(message.data?.msgId || ''), messageTimestampMs: Number(timestamp) || undefined,
+                  } : {}) }
               );
             };
 
@@ -1945,6 +1950,40 @@ export function useZaloEvents() {
 
     const unsubUnreadChanged = afterCatchUp.on('db:unreadChanged', (data: any) => {
       const zaloId = data?.zaloId;
+      const externalRead = data?.source === 'facebook_read_elsewhere'
+        || data?.source === 'facebook_inbox_reconcile'
+        || data?.source === 'telegram_read_inbox';
+      if (externalRead && zaloId && data?.contactId && Number.isFinite(Number(data.unread))
+        && Number(data.unread) >= 0) {
+        const contactId = String(data.contactId);
+        const accountId = String(zaloId);
+        const cutoff = {
+          readWatermarkMs: Number(data.readWatermarkMs) || undefined,
+          readMaxId: Number(data.readMaxId) || undefined,
+        };
+        const chat = useChatStore.getState();
+        const cached = chat.messages[getMessageCacheKey(accountId, contactId)] || [];
+        // An older read event may arrive after a new live message. Do not clear that message's badge.
+        const newerLocal = cached.filter((message) => {
+          if (Number(message.is_sent) !== 0 || message.status === 'read') return false;
+          if (cutoff.readMaxId && /^\d+$/.test(String(message.msg_id))) {
+            return Number(message.msg_id) > cutoff.readMaxId;
+          }
+          return !!cutoff.readWatermarkMs && Number(message.timestamp) > cutoff.readWatermarkMs;
+        }).length;
+        const unread = Math.max(Number(data.unread), newerLocal);
+        const contact = (chat.contacts[accountId] || []).find(item => item.contact_id === contactId);
+        if (contact && Number(contact.unread_count || 0) !== unread) {
+          chat.updateContact(accountId, { contact_id: contactId, unread_count: unread });
+        } else if (!contact) {
+          void reloadAccountContacts(accountId).then(() => ipc.app?.setBadge(getFilteredUnreadCount())).catch(() => {});
+        }
+        // Only dismiss old notices; keep any new message after the read watermark.
+        useInAppNotifyStore.getState().dismissRead(accountId, contactId, cutoff);
+        dismissReadNotifications(accountId, contactId, cutoff);
+        ipc.app?.setBadge(getFilteredUnreadCount());
+        return;
+      }
       // Đã đọc ở máy khác (lệnh REST mark-read của nhân viên phát { zaloId, contactId, unread: 0 }): số chưa đọc là
       // dữ liệu chung trên DB Boss → xoá ở đây luôn. Chỉ đổi state khi đang có số chưa đọc (không render lại thừa).
       if (zaloId && data?.contactId && Number(data?.unread) === 0) {
@@ -1990,6 +2029,7 @@ export function useZaloEvents() {
             // Lỗi đọc (employee: mất kết nối BOSS) → giữ danh sách, không thay bằng rỗng
             if (!isReadFailure(result) && Array.isArray(result?.items)) {
               useChatStore.getState().setContacts(zaloId, result.items);
+              ipc.app?.setBadge(getFilteredUnreadCount());
               useAppStore.getState().loadFlags(zaloId).catch(() => {});
             }
           })
@@ -2019,6 +2059,11 @@ export function useZaloEvents() {
 
     const unsubDisconnected = afterCatchUp.on('event:disconnected', (data: any) => {
       updateAccountStatus(data.zaloId, false, false);
+      const issue = normalizeConnectionIssue(data?.reason);
+      const currentIssue = useAccountStore.getState().accounts.find(a => a.zalo_id === data.zaloId)?.connectionIssue;
+      if (issue && (issue !== 'transport_disconnected' || !currentIssue)) {
+        useAccountStore.getState().updateAccount(data.zaloId, { connectionIssue: issue });
+      }
       if (data?.reason === 'session_invalid') {
         // The provider rejected the login itself (e.g. Telegram AUTH_KEY_DUPLICATED):
         // reconnecting cannot help, only a new login can.
@@ -2047,8 +2092,13 @@ export function useZaloEvents() {
       const { zaloId, reason } = data;
       updateAccountStatus(zaloId, false, false);
       updateListenerActive(zaloId, false);
-      const reasonText = reason === 'max_retries' ? 'Không thể tự kết nối lại' : `Lỗi: ${reason}`;
-      showNotification(`⚠️ Tài khoản ${zaloId} mất kết nối. ${reasonText}. Vui lòng kết nối lại thủ công.`, 'error');
+      const issue = normalizeConnectionIssue(reason);
+      const currentIssue = useAccountStore.getState().accounts.find(a => a.zalo_id === zaloId)?.connectionIssue;
+      if (issue && (issue !== 'transport_disconnected' || !currentIssue)) {
+        useAccountStore.getState().updateAccount(zaloId, { connectionIssue: issue });
+      }
+      const status = accountConnectionStatus({ connectionIssue: issue === 'transport_disconnected' && currentIssue ? currentIssue : issue ?? currentIssue });
+      showNotification(`Tài khoản ${zaloId}: ${status.label}. ${status.hint}`, 'error');
     });
 
     // ─── Typing events ────────────────────────────────────────────────────

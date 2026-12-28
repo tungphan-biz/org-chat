@@ -23,6 +23,7 @@ import { blockUser, unblockUser } from './actions/FacebookBlock';
 import { changeThreadTheme } from './actions/FacebookChangeTheme';
 import { createNote } from './actions/FacebookCreateNotes';
 import { FacebookMQTTListener } from './FacebookMQTTListener';
+import { FacebookConnectionSafety } from './FacebookConnectionSafety';
 import { routeFacebookInbound } from './inbound/routeFacebookInbound';
 import { FacebookE2EEBridge, BridgeInitialData, type BridgeHistoryPage } from './e2ee/FacebookE2EEBridge';
 import {
@@ -38,6 +39,7 @@ import { parseE2EECookies, resolveE2EEBinaryPath, normalizeChatJid } from './Fac
 import { FacebookE2EEStateStore } from './e2ee/FacebookE2EEStateStore';
 import { resolveThreadKind } from './FacebookThreadKind';
 import { FacebookEventPipeline, EventPriority, bridgeEventKey } from './FacebookEventPipeline';
+import { isOwnFacebookE2EEReadReceipt } from './facebookUnreadPolicy';
 import { createRepeatFilter, reactionRepeat, unsendRepeat, type RepeatFilter } from './FacebookEventRepeats';
 import { metricInc } from './FacebookMetrics';
 import EventBroadcaster from '../event/EventBroadcaster';
@@ -134,6 +136,12 @@ export class FacebookService {
   private _e2eeReconnectTimer: ReturnType<typeof setTimeout> | null = null;
   /** Consecutive automatic reconnects; prevents a failed handshake from churning every 5s. */
   private _e2eeReconnectAttempts: number = 0;
+  /** Bounded on-demand recovery too: simultaneous Agents cannot restart E2EE forever. */
+  private _e2eeOnDemandAttempts: number = 0;
+  /** Independent of bridge heartbeat: recovers a bridge that never finished startup. */
+  private _e2eeRecoveryWatchdogTimer: ReturnType<typeof setInterval> | null = null;
+  /** Terminal setup errors require user intervention; never replace stored Signal identity. */
+  private _e2eeRecoveryBlockedReason: 'missing_binary' | 'invalid_cookies' | 'state_unavailable' | 'retry_exhausted' | null = null;
   /** Đếm số lần heartbeat fail liên tiếp - sau 2 lần → kill + respawn */
   private _e2eeHeartbeatFailCount: number = 0;
   /** Track message IDs sent locally via this service instance.
@@ -206,6 +214,8 @@ export class FacebookService {
   public static async getInstance(accountId: string, cookie?: string, proxyId?: number | null): Promise<FacebookService> {
     // Luôn resolve về internal UUID để tránh duplicate instance
     const instanceKey = FacebookService.resolveInstanceKey(accountId);
+    FacebookConnectionSafety.assertAllowed(instanceKey);
+    const safetyGeneration = FacebookConnectionSafety.generation(instanceKey);
 
     const existing = FacebookService.instances.get(instanceKey);
     if (existing) return existing;
@@ -233,6 +243,9 @@ export class FacebookService {
         // Tự động kết nối. Only publish the instance once connect() has
         // finished; a thrown connect leaves nothing behind to poison the map.
         await service.connect();
+        if (!FacebookConnectionSafety.isCurrent(instanceKey, safetyGeneration)) {
+          throw new Error('Facebook connection paused while opening');
+        }
       } catch (err) {
         await service.disconnect().catch(() => {});
         throw err;
@@ -282,6 +295,7 @@ export class FacebookService {
     EventBroadcaster.emit('fb:onConnectionStatus', {
       fbAccountId: this.getFacebookId(),
       status,
+      reason: FacebookConnectionSafety.reason(this.accountId) || (status === 'cookie_expired' ? 'auth_rejected' : undefined),
     });
     this.statusChangeCallback?.(status);
 
@@ -312,6 +326,7 @@ export class FacebookService {
    * Kết nối: init session + start MQTT listener
    */
   public async connect(): Promise<void> {
+    FacebookConnectionSafety.assertAllowed(this.accountId);
     // Nếu đang kết nối, trả về promise đang chạy
     if (this._connectPromise) return this._connectPromise;
     if (this.status === 'connected') return;
@@ -330,6 +345,7 @@ export class FacebookService {
       return;
     }
 
+    FacebookConnectionSafety.assertAllowed(this.accountId);
     this.setStatus('connecting');
     Logger.log(`[FacebookService:${this.accountId}] Connecting...`);
 
@@ -342,20 +358,21 @@ export class FacebookService {
     }
 
     try {
-      // 1. Init session (with proxy support)
-      // initSession() now validates REQUIRED_SESSION_FIELDS + FacebookID là số
-      // và throw error nếu thiếu - không cần check thủ công
-      this.dataFB = await initSession(this.cookie, this.httpsAgent);
+      // 1. Reuse validated session data and the saved cookie. A socket drop
+      // must not GET the Facebook homepage again just to recover transport.
+      this.dataFB = await this.sessionForConnection();
+      FacebookConnectionSafety.assertAllowed(this.accountId);
 
       // 2. Fetch latest seqId via GraphQL to avoid ERROR_QUEUE_OVERFLOW
       // Sending seq=0 asks Facebook to sync ALL messages → overflow on accounts with many messages
       let seqId = this._lastGoodSeqId || '0';
       try {
         const { getLastSeqId } = await import('./FacebookThreadManager');
-        seqId = await getLastSeqId(this.dataFB, this.httpsAgent);
+        if (seqId === '0') seqId = await getLastSeqId(this.dataFB, this.httpsAgent);
         if (seqId && seqId !== '0') this._lastGoodSeqId = seqId;
         Logger.log(`[FacebookService:${this.accountId}] Got lastSeqId=${seqId}`);
       } catch (seqErr: any) {
+        if (FacebookConnectionSafety.stopForError(this.accountId, seqErr)) throw seqErr;
         Logger.warn(`[FacebookService:${this.accountId}] Failed to get lastSeqId, using cached seqId=${seqId}: ${seqErr.message}`);
       }
 
@@ -392,8 +409,12 @@ export class FacebookService {
       });
 
       this.listener.on('readReceipt', (data: any) => {
-        // Người kia đã đọc tới mốc → dấu ✓✓ (đã xem) cạnh giờ tin mình gửi
-        if (!data?.threadId || !data?.actorFbId || String(data.actorFbId) === this.getFacebookId()) return;
+        if (!data?.threadId || !data?.actorFbId) return;
+        if (String(data.actorFbId) === this.getFacebookId()) {
+          // Chính tài khoản xem trên Messenger ở thiết bị khác: giảm unread, không phải peer receipt.
+          this.handleOwnReadReceipt(String(data.threadId), Number(data.watermarkTimestampMs) || 0);
+          return;
+        }
         recordPeerReceipt(this.getFacebookId(), String(data.threadId), { readTs: Number(data.watermarkTimestampMs) || 0 });
       });
 
@@ -437,6 +458,9 @@ export class FacebookService {
       });
 
       this.listener.on('connectionStatus', (s: FBAccountStatus) => {
+        if (FacebookConnectionSafety.reason(this.accountId) && (s === 'error' || s === 'max_retries')) {
+          void this.stopE2EEBridge().catch(() => {});
+        }
         switch (s) {
           case 'connected':
             this.setStatus('connected');
@@ -446,7 +470,10 @@ export class FacebookService {
             this.setStatus('disconnected');
             break;
           case 'cookie_expired':
-            Logger.warn(`[FacebookService:${this.accountId}] MQTT health check - cookie expired`);
+            Logger.warn(`[FacebookService:${this.accountId}] MQTT rejected authentication; stopping all automatic retries`);
+            FacebookConnectionSafety.stop(this.accountId, 'auth_rejected');
+            this.listener?.disconnect();
+            void this.stopE2EEBridge().catch(() => {});
             this.setStatus('cookie_expired');
             try {
               const fbId = this.getFacebookId();
@@ -511,7 +538,10 @@ export class FacebookService {
         }
       });
 
+      FacebookConnectionSafety.assertAllowed(this.accountId);
       this.listener.connect();
+      // A bridge that fails before heartbeat registration still needs monitoring.
+      this._startE2EERecoveryWatchdog();
 
       const fbId = this.dataFB.FacebookID;
       Logger.log(`[FacebookService:${this.accountId}] Connected (fbId=${fbId})`);
@@ -526,6 +556,10 @@ export class FacebookService {
       }
     } catch (err: any) {
       Logger.error(`[FacebookService:${this.accountId}] Connect error: ${err.message}`);
+      if (FacebookConnectionSafety.stopForError(this.accountId, err)) {
+        this.listener?.disconnect();
+        await this.stopE2EEBridge().catch(() => {});
+      }
       if (this.status !== 'cookie_expired') {
         this.setStatus('error');
       }
@@ -534,9 +568,47 @@ export class FacebookService {
   }
 
   /**
+   * Only a first login or missing/invalid cached session reads the Facebook
+   * homepage. MQTT/E2EE reconnects reuse the same validated session fields.
+   * A saved session is bound to this account and the cookie from safeStorage.
+   */
+  private async sessionForConnection(): Promise<FBSessionData> {
+    if (this.dataFB?.cookieFacebook === this.cookie && this.dataFB?.FacebookID) {
+      return this.dataFB;
+    }
+    const db = DatabaseService.getInstance();
+    const account = db.getFBAccount(this.accountId);
+    if (account?.session_data) {
+      try {
+        const cached = JSON.parse(account.session_data) as Partial<FBSessionData>;
+        const fields: Array<keyof FBSessionData> = [
+          'fb_dtsg', 'fb_dtsg_ag', 'jazoest', 'hash', 'sessionID', 'FacebookID', 'clientRevision',
+        ];
+        if (cached.FacebookID === account.facebook_id &&
+            fields.every(field => typeof cached[field] === 'string' && !!cached[field])) {
+          if (cached.cookieFacebook) {
+            const { cookieFacebook: _secretCookie, ...withoutCookie } = cached;
+            db.updateFBAccountSession(this.accountId, JSON.stringify(withoutCookie));
+          }
+          return { ...cached, cookieFacebook: this.cookie } as FBSessionData;
+        }
+      } catch {
+        // Missing/corrupt cache: a single bounded bootstrap below is needed.
+      }
+    }
+    const initialized = await initSession(this.cookie, this.httpsAgent);
+    FacebookConnectionSafety.assertAllowed(this.accountId);
+    // Never persist the raw cookie as part of session_data.
+    const { cookieFacebook: _cookie, ...withoutCookie } = initialized;
+    db.updateFBAccountSession(this.accountId, JSON.stringify(withoutCookie));
+    return initialized;
+  }
+
+  /**
    * Ngắt kết nối
    */
   public async disconnect(): Promise<void> {
+    this._clearE2EERecoveryWatchdog();
     // Disconnect E2EE bridge first
     await this.stopE2EEBridge();
     this.e2eeStateStore = null;
@@ -557,7 +629,8 @@ export class FacebookService {
     listenerConnected: boolean;
     reason?: string;
     e2ee: { status: FBE2EEStatus; connected: boolean; available: boolean;
-      recentUndecryptable: number; lastDecryptFailureAtMs: number | null };
+      recentUndecryptable: number; lastDecryptFailureAtMs: number | null;
+      recoveryBlockedReason?: 'missing_binary' | 'invalid_cookies' | 'state_unavailable' | 'retry_exhausted' };
     mqtt: ReturnType<FacebookMQTTListener['getRealtimeStatus']>;
   }> {
     const mqtt = this.listener?.getRealtimeStatus() ?? {
@@ -575,52 +648,26 @@ export class FacebookService {
       available: this.isE2EEAvailable(),
       recentUndecryptable: failures.length,
       lastDecryptFailureAtMs: failures.length ? Math.max(...failures) : null,
+      ...(this._e2eeRecoveryBlockedReason ? { recoveryBlockedReason: this._e2eeRecoveryBlockedReason } : {}),
     };
-    try {
-      const cookieAlive = await this.checkCookieHealth();
-      const listenerConnected = mqtt.socketConnected;
-
-      if (!cookieAlive) {
-        return { alive: false, listenerConnected, reason: 'cookie_expired', e2ee, mqtt };
-      }
-      return {
-        alive: true, listenerConnected,
-        ...(!listenerConnected ? { reason: 'transport_disconnected' } :
-          !mqtt.syncReady && !e2ee.connected ? { reason: 'message_sync_not_ready' } : {}),
-        e2ee, mqtt,
-      };
-    } catch (err: any) {
-      return { alive: false, listenerConnected: mqtt.socketConnected, reason: err.message, e2ee, mqtt };
-    }
+    // This is a local transport snapshot, never a Facebook HTTP request.
+    // "alive" means messaging is usable, NOT that a cookie was just verified.
+    const blocked = FacebookConnectionSafety.reason(this.accountId);
+    const listenerConnected = mqtt.socketConnected;
+    const alive = !blocked && this.status !== 'cookie_expired' && (mqtt.syncReady || e2ee.connected);
+    const reason = blocked || (this.status === 'cookie_expired' ? 'cookie_expired' :
+      !listenerConnected && !e2ee.connected ? 'transport_disconnected' :
+      !mqtt.syncReady && !e2ee.connected ? 'message_sync_not_ready' : undefined);
+    return { alive, listenerConnected, ...(reason ? { reason } : {}), e2ee, mqtt };
   }
 
   /**
-   * Kiểm tra riêng cookie health (không check listener).
-   * Dùng cho health check callback trong FacebookMQTTListener. Network failure
-   * is deliberately *not* treated as an expired cookie: during an offline
-   * period that would permanently stop the listener's own reconnect loop.
+   * Compatibility hook for the MQTT retry coordinator. This is ONLY the
+   * locally-known authentication state, not a network cookie validation.
+   * Server-side authentication errors independently trip the circuit breaker.
    */
   public async checkCookieHealth(): Promise<boolean> {
-    try {
-      await initSession(this.cookie, this.httpsAgent);
-      return true;
-    } catch (err: any) {
-      const message = String(err?.message || err || '');
-      // FB-04: only an authentication rejection may be read as "cookie
-      // expired". DNS/socket/timeout and server-side 429/5xx (including a
-      // captive portal or a proxy error page) are transient — reporting them
-      // as expired permanently stops the listener as if the user had logged out.
-      const transientNetworkError =
-        /\b(?:ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|ECONNABORTED|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH)\b|\b(?:network|socket|fetch failed|timeout)\b/i.test(message)
-        || /\b(?:status code\s*429|status code\s*5\d\d|too many requests|service unavailable|bad gateway|gateway timeout)\b/i.test(message)
-        || /\b(?:429|500|502|503|504)\b/.test(message) && /\b(?:status|http|code)\b/i.test(message);
-      if (transientNetworkError) {
-        Logger.warn(`[FacebookService:${this.accountId}] Cookie health check deferred because network is unavailable: ${message}`);
-        return true;
-      }
-      Logger.warn(`[FacebookService:${this.accountId}] Cookie health check rejected session: ${message}`);
-      return false;
-    }
+    return this.status !== 'cookie_expired' && !FacebookConnectionSafety.reason(this.accountId);
   }
 
   /**
@@ -628,6 +675,7 @@ export class FacebookService {
    */
   public async updateCookie(newCookie: string): Promise<void> {
     this.cookie = newCookie;
+    this.dataFB = null;
     await this.disconnect();
     await this.connect();
   }
@@ -1037,6 +1085,24 @@ export class FacebookService {
     }
   }
 
+  /** Same-account read on another Messenger device: update both unread tables and relay one precise UI event. */
+  private handleOwnReadReceipt(threadId: string, watermarkMs: number, emitOnUnchanged = true): boolean {
+    if (!threadId || !Number.isFinite(watermarkMs) || watermarkMs <= 0) return false;
+    try {
+      const result = DatabaseService.getInstance().reconcileFacebookUnread(this.accountId, threadId, { watermarkMs });
+      if (result && (result.changed || emitOnUnchanged)) {
+        EventBroadcaster.emit('db:unreadChanged', {
+          zaloId: result.ownerId, contactId: threadId, unread: result.unread,
+          readWatermarkMs: result.watermarkMs, source: 'facebook_read_elsewhere',
+        });
+      }
+      return !!result?.changed;
+    } catch (err: any) {
+      Logger.warn(`[FacebookService:${this.accountId}] own read receipt: ${err?.message || err}`);
+      return false;
+    }
+  }
+
   /** Handle delivery receipt (seen) from MQTT delta */
   private handleDeliveryReceipt(data: any): void {
     if (!data?.threadId || !data?.actorFbId) return;
@@ -1084,6 +1150,7 @@ export class FacebookService {
    * NON-FATAL: nếu binary không tồn tại → groups vẫn hoạt động bình thường.
    */
   private async startE2EEBridge(fbId: string): Promise<void> {
+    if (FacebookConnectionSafety.reason(this.accountId) || this._e2eeRecoveryBlockedReason === 'retry_exhausted') return;
     if (!this.e2eeEnabled) {
       Logger.log(`[FacebookService:${this.accountId}] E2EE disabled - skipping bridge`);
       return;
@@ -1097,9 +1164,12 @@ export class FacebookService {
       Logger.warn(`[FacebookService:${this.accountId}] → 1:1 encrypted messages will NOT be available.`);
       Logger.warn(`[FacebookService:${this.accountId}] → Group messages still work via MQTT.`);
       this.e2eeEnabled = false;
+      this._e2eeRecoveryBlockedReason = 'missing_binary';
+      this.setE2EEStatus('error');
       return;
     }
 
+    this._e2eeRecoveryBlockedReason = null;
     this.setE2EEStatus('connecting');
 
     try {
@@ -1117,8 +1187,9 @@ export class FacebookService {
         Logger.error(`[FacebookService:${this.accountId}] E2EE: ${err.message}`);
         this.e2eeBridge.close().catch(() => {});
         this.e2eeBridge = null;
+        this._e2eeRecoveryBlockedReason = 'invalid_cookies';
         this.setE2EEStatus('error');
-        // Still non-fatal - groups work
+        // Invalid credentials need reauthentication, not an endless retry.
         return;
       }
 
@@ -1132,6 +1203,7 @@ export class FacebookService {
         this.e2eeBridge.close().catch(() => {});
         this.e2eeBridge = null;
         this.setE2EEStatus('error');
+        this._scheduleE2EEReconnect('bridge hello failed', 5_000);
         return;
       }
 
@@ -1157,7 +1229,9 @@ export class FacebookService {
         Logger.error(`[FacebookService:${this.accountId}] E2EE state unavailable; preserving identity and stopping encrypted connection: ${err.message}`);
         await this.e2eeBridge?.close().catch(() => {});
         this.e2eeBridge = null;
+        this._e2eeRecoveryBlockedReason = 'state_unavailable';
         this.setE2EEStatus('error');
+        // Preserve the current Signal identity; do not auto-bootstrap replacement keys.
         return;
       }
 
@@ -1177,6 +1251,7 @@ export class FacebookService {
         ...(deviceData ? { deviceData } : {}),
       }, 25_000);
       Logger.log(`[FacebookService:${this.accountId}] E2EE startup: newClient ready`);
+      FacebookConnectionSafety.assertAllowed(this.accountId);
       if (newClientResult?.deviceData) {
         this.e2eeStateStore.save(newClientResult.deviceData);
         await this.e2eeStateStore.flushPending();
@@ -1209,15 +1284,18 @@ export class FacebookService {
       });
 
       // Timeout ngắn để không block group messaging nếu bridge không respond
+      FacebookConnectionSafety.assertAllowed(this.accountId);
       Logger.log(`[FacebookService:${this.accountId}] E2EE startup: connect`);
       const info = await this.e2eeBridge.connect(30000);
       Logger.log(`[FacebookService:${this.accountId}] E2EE bridge connected: user=${JSON.stringify((info as any)?.user?.id ?? '?')}`);
 
+      FacebookConnectionSafety.assertAllowed(this.accountId);
       Logger.log(`[FacebookService:${this.accountId}] E2EE startup: connectE2EE`);
       // Pairing may need to restore encrypted session state after a desktop
       // restart. The bridge's supported timeout is 60s; the old 20s deadline
       // killed a healthy in-progress connection and forced a manual toggle.
       await this.e2eeBridge.connectE2EE(60_000);
+      FacebookConnectionSafety.assertAllowed(this.accountId);
       const readiness = await bridgeInstance.call('isConnected', {}, 5_000) as {
         connected?: boolean;
         e2eeConnected?: boolean;
@@ -1235,8 +1313,10 @@ export class FacebookService {
       // bridge inbox on every failed attempt; on large databases that creates
       // constant writes and log traffic while no encrypted socket is usable.
       this.persistBridgeHistory(info.initialData);
+      this._e2eeRecoveryBlockedReason = null;
       this.setE2EEStatus('connected');
       this._e2eeReconnectAttempts = 0;
+      this._e2eeOnDemandAttempts = 0;
       this._clearE2EEReconnect();
 
       // 5. Create sender (reuses bridge)
@@ -1264,6 +1344,10 @@ export class FacebookService {
 
     } catch (err: any) {
       Logger.error(`[FacebookService:${this.accountId}] E2EE bridge start failed: ${err.message}`);
+      if (FacebookConnectionSafety.stopForError(this.accountId, err)) {
+        this.listener?.disconnect();
+        this.setStatus('error');
+      }
       this._clearE2EEHeartbeat();
       if (this.e2eeBridge) {
         this.e2eeBridge.close().catch(() => {});
@@ -1362,10 +1446,46 @@ export class FacebookService {
     this._e2eeHeartbeatFailCount = 0;
   }
 
+  /**
+   * MQTT can remain Online after the encrypted child exits or never passes hello.
+   * Heartbeat only starts after successful pairing; this independent watchdog
+   * repairs that blind spot without restarting a healthy or still-starting child.
+   */
+  private _startE2EERecoveryWatchdog(): void {
+    if (this._e2eeRecoveryWatchdogTimer) return;
+    this._e2eeRecoveryWatchdogTimer = setInterval(() => {
+      this._ensureE2EEAutoRecovery('bridge missing while MQTT connected');
+    }, 60_000);
+    this._e2eeRecoveryWatchdogTimer.unref?.();
+  }
+
+  private _clearE2EERecoveryWatchdog(): void {
+    if (this._e2eeRecoveryWatchdogTimer) {
+      clearInterval(this._e2eeRecoveryWatchdogTimer);
+      this._e2eeRecoveryWatchdogTimer = null;
+    }
+  }
+
+  private _ensureE2EEAutoRecovery(reason: string): void {
+    if (!this.e2eeEnabled || this._e2eeRecoveryBlockedReason ||
+        FacebookConnectionSafety.reason(this.accountId) || !this.dataFB ||
+        this.status !== 'connected' || this.isE2EEConnected() ||
+        this.e2eeBridge?.isAlive() || this.e2eeRetryPromise || this._e2eeReconnectTimer) return;
+    this._scheduleE2EEReconnect(reason, 5_000);
+  }
+
   /** Restart a stale E2EE transport once; all paths share retryE2EE serialization. */
   private _scheduleE2EEReconnect(reason: string, delayMs: number): void {
-    if (!this.e2eeEnabled || (!this.isConnected() && this.status !== 'connecting')) return;
+    if (!this.e2eeEnabled || this._e2eeRecoveryBlockedReason ||
+        FacebookConnectionSafety.reason(this.accountId) ||
+        (!this.isConnected() && this.status !== 'connecting')) return;
     if (this._e2eeReconnectTimer) return;
+    if (this._e2eeReconnectAttempts >= 5) {
+      this._e2eeRecoveryBlockedReason = 'retry_exhausted';
+      this.setE2EEStatus('error');
+      Logger.warn(`[FacebookService:${this.accountId}] E2EE auto-retry budget exhausted; manual intervention required`);
+      return;
+    }
 
     const scheduledGeneration = this.e2eeBridgeGen;
     const attempt = this._e2eeReconnectAttempts++;
@@ -1374,11 +1494,14 @@ export class FacebookService {
     metricInc('fb_bridge_restart', this.accountId);
     this._e2eeReconnectTimer = setTimeout(() => {
       this._e2eeReconnectTimer = null;
-      if (!this.e2eeEnabled || this.isE2EEConnected() || this.e2eeBridgeGen !== scheduledGeneration) return;
+      if (!this.e2eeEnabled || this._e2eeRecoveryBlockedReason ||
+          FacebookConnectionSafety.reason(this.accountId) ||
+          this.isE2EEConnected() || this.e2eeBridgeGen !== scheduledGeneration) return;
       this.retryE2EE().catch((err: any) => {
         Logger.warn(`[FacebookService:${this.accountId}] Scheduled E2EE reconnect failed: ${err.message}`);
       });
     }, retryDelayMs);
+    this._e2eeReconnectTimer.unref?.();
   }
 
   private _clearE2EEReconnect(): void {
@@ -1594,6 +1717,13 @@ export class FacebookService {
     }
 
     const savedMessages = this.persistBridgeMessages(messages).stored;
+    // LSDeleteThenInsertThread carries this account's last-read watermark.
+    // It was previously discarded, so a missed live receipt remained unread forever.
+    // Apply AFTER saving history so only genuinely later inbound messages stay unread.
+    for (const thread of threads) {
+      const watermarkMs = Number(thread?.lastReadWatermarkTimestampMs || 0);
+      if (watermarkMs > 0) this.handleOwnReadReceipt(String(thread.id), watermarkMs, false);
+    }
 
     if (threads.length || savedMessages) {
       Logger.log(`[FacebookService:${this.accountId}] Persisted bridge history: ${threads.length} threads, ${savedMessages} messages`);
@@ -1795,12 +1925,33 @@ export class FacebookService {
       }
 
       case 'e2eeReceipt': {
-        // Tin mã hoá đầu cuối (whatsmeow Receipt): type '' = đã nhận, 'read' / 'played' = đã xem, theo id tin.
-        // 'read-self' / 'sender' (máy khác của chính mình) bỏ qua.
+        // Whatsmeow: a self-device read is "read-self" (privacy disabled)
+        // OR a regular "read" with IsFromMe=true (privacy enabled).
+        // Peer read receipts must never clear our local inbox.
         const userOf = (jid: unknown) => String(jid || '').replace(/@.*$/, '').replace(/[.:].*$/, '');
         const threadId = String(data?.chat || '').replace(/@.*$/, '');
         const receiptType = String(data?.type ?? '');
         const owner = this.getFacebookId();
+        if (isOwnFacebookE2EEReadReceipt(receiptType, data?.isFromMe === true)
+            && threadId && Array.isArray(data?.messageIds)) {
+          // An E2EE self-device read is usable only if its IDs resolve to inbound
+          // messages in this exact account/thread. Never infer a watermark from Date.now().
+          const ids = data.messageIds.map(String).filter((id: string) => id.length > 0 && id.length < 200).slice(0, 50);
+          if (ids.length) {
+            const row = DatabaseService.getInstance().queryOne<{ ts: number | null }>(
+              `SELECT MAX(timestamp) AS ts FROM messages WHERE owner_zalo_id = ? AND thread_id = ?
+                AND channel = 'facebook' AND is_sent = 0 AND msg_id IN (${ids.map(() => '?').join(',')})`,
+              [owner, threadId, ...ids],
+            );
+            if (Number(row?.ts) > 0) {
+              this.handleOwnReadReceipt(threadId, Number(row!.ts));
+            } else {
+              // Identity-free diagnostics: no message IDs, customer content or tokens.
+              Logger.warn('[FacebookService] Own E2EE read receipt received but no matching inbound message IDs');
+            }
+          }
+          break;
+        }
         if (!threadId || userOf(data?.sender) === owner) break;
         const isDelivered = receiptType === '' || receiptType === 'delivered';
         const isRead = receiptType === 'read' || receiptType === 'played';
@@ -1811,12 +1962,13 @@ export class FacebookService {
       }
 
       case 'readReceipt': {
-        // Bridge (LightSpeed, tin thường): người đọc + mốc thời điểm đã đọc. Chính mình đọc (máy khác) bỏ qua.
+        // Bridge LightSpeed: phân biệt chính mình đọc với người khác đọc tin gửi.
         const readerId = String(data?.readerId ?? '');
         const threadId = String(data?.threadId ?? '');
         const watermark = Number(data?.readWatermarkTimestampMs) || 0;
-        if (threadId && watermark && readerId && readerId !== this.getFacebookId()) {
-          recordPeerReceipt(this.getFacebookId(), threadId, { readTs: watermark });
+        if (threadId && watermark && readerId) {
+          if (readerId === this.getFacebookId()) this.handleOwnReadReceipt(threadId, watermark);
+          else recordPeerReceipt(this.getFacebookId(), threadId, { readTs: watermark });
         }
         break;
       }
@@ -2358,14 +2510,22 @@ export class FacebookService {
    * @throws Error nếu bridge không thể khởi động - caller nên kiểm tra isE2EEConnected()
    */
   public async retryE2EE(): Promise<void> {
+    FacebookConnectionSafety.assertAllowed(this.accountId);
+    if (this._e2eeRecoveryBlockedReason === 'retry_exhausted' ||
+        (this._e2eeOnDemandAttempts || 0) >= 5) {
+      this._e2eeRecoveryBlockedReason = 'retry_exhausted';
+      throw new Error('E2EE automatic retries exhausted; re-enable E2EE manually');
+    }
     // A stalled send can otherwise start several stop/spawn sequences at the
     // same time. Those sequences invalidate one another's bridge generation
     // and make every caller wait without a useful error.
     if (this.e2eeRetryPromise) return this.e2eeRetryPromise;
+    this._e2eeOnDemandAttempts = (this._e2eeOnDemandAttempts || 0) + 1;
 
     const retry = (async () => {
       Logger.log(`[FacebookService:${this.accountId}] Restarting E2EE bridge on demand`);
       await this.stopE2EEBridge();
+      this._startE2EERecoveryWatchdog();
       this.e2eeEnabled = true;
       this.e2eeStatus = 'disconnected';
 
@@ -2390,13 +2550,17 @@ export class FacebookService {
   public async setE2EEEnabled(enabled: boolean): Promise<void> {
     if (!enabled) {
       this.e2eeEnabled = false;
+      this._clearE2EERecoveryWatchdog();
       await this.stopE2EEBridge();
       this.setE2EEStatus('disconnected');
       return;
     }
 
-    // `retryE2EE` owns the serialized stop/start path and verifies that the
-    // bridge has completed its E2EE handshake before reporting success.
+    // Explicit local E2EE re-enable resets only its transport retry budget.
+    FacebookConnectionSafety.assertAllowed(this.accountId);
+    this._e2eeRecoveryBlockedReason = null;
+    this._e2eeReconnectAttempts = 0;
+    this._e2eeOnDemandAttempts = 0;
     await this.retryE2EE();
   }
 
@@ -3106,9 +3270,17 @@ export class FacebookService {
   }
 
   public async getThreadList(): Promise<FBThread[]> {
+    FacebookConnectionSafety.assertAllowed(this.accountId);
     const session = this.requireSession();
-    const result = await getThreadList(session, undefined, this.httpsAgent);
-    return parseThreadNodes(result.dataGet, this.accountId, session.FacebookID);
+    try {
+      const result = await getThreadList(session, undefined, this.httpsAgent);
+      return parseThreadNodes(result.dataGet, this.accountId, session.FacebookID);
+    } catch (err) {
+      if (FacebookConnectionSafety.stopForError(this.accountId, err)) {
+        await this.disconnect().catch(() => {});
+      }
+      throw err;
+    }
   }
 
   /**
@@ -3117,14 +3289,22 @@ export class FacebookService {
    * Fetch one bounded page, and retain folder metadata for subsequent UI.
    */
   public async getLatestPendingThreads(): Promise<FBThread[]> {
+    FacebookConnectionSafety.assertAllowed(this.accountId);
     const session = this.requireSession();
-    const page = await getThreadListPage(session, this.accountId, null, 50, this.httpsAgent, ['PENDING']);
-    if (page.error) throw new Error(page.error);
-    return page.threads.map(({ lastActivityMs, ...thread }) => ({
-      ...thread,
-      last_message_at: lastActivityMs || thread.last_message_at,
-      metadata: { ...thread.metadata, mailbox_folder: 'PENDING' },
-    }));
+    try {
+      const page = await getThreadListPage(session, this.accountId, null, 50, this.httpsAgent, ['PENDING']);
+      if (page.error) throw new Error(page.error);
+      return page.threads.map(({ lastActivityMs, ...thread }) => ({
+        ...thread,
+        last_message_at: lastActivityMs || thread.last_message_at,
+        metadata: { ...thread.metadata, mailbox_folder: 'PENDING' },
+      }));
+    } catch (err) {
+      if (FacebookConnectionSafety.stopForError(this.accountId, err)) {
+        await this.disconnect().catch(() => {});
+      }
+      throw err;
+    }
   }
 
   /**
@@ -3490,6 +3670,32 @@ export class FacebookService {
   }
 
   /**
+   * Bounded recovery for own-device Messenger reads that were missed by
+   * MQTT/LightSpeed. Only the authenticated account's thread watermarks
+   * cross the bridge; never fetch/store customer messages or send read receipts.
+   */
+  public async syncBridgeReadState(): Promise<number> {
+    const bridge = this.e2eeBridge;
+    if (!bridge?.isAlive() || !bridge.supportsCapability('syncReadState')) return 0;
+    try {
+      const response = await bridge.syncReadState();
+      if (bridge !== this.e2eeBridge) return 0;
+      let reconciled = 0;
+      for (const state of (response?.threads || []).slice(0, 100)) {
+        const threadId = String(state?.threadId || '');
+        const watermarkMs = Number(state?.readWatermarkTimestampMs || 0);
+        if (!/^\d+$/.test(threadId) || watermarkMs <= 0) continue;
+        if (this.handleOwnReadReceipt(threadId, watermarkMs, false)) reconciled++;
+      }
+      return reconciled;
+    } catch (err: any) {
+      // LightSpeed can temporarily be offline while E2EE remains connected.
+      Logger.warn(`[FacebookService:${this.accountId}] Read-state recovery unavailable: ${err?.name || 'Error'}`);
+      return 0;
+    }
+  }
+
+  /**
    * Refresh avatar cho 1 contact Facebook (user 1-1).
    * Chiến lược 3 lớp, đảm bảo luôn lấy được avatar:
    *   1. Endpoint profile được khóa theo UID → URL CDN fresh
@@ -3812,6 +4018,7 @@ export class FacebookService {
    * Trả về true nếu sẵn sàng gửi, false nếu không thể gửi.
    */
   public async ensureConnected(): Promise<boolean> {
+    FacebookConnectionSafety.assertAllowed(this.accountId);
     // A live child process is not proof that Facebook is reachable: its
     // internal LightSpeed socket can be disconnected after the computer comes
     // back online.  Continue with the listener/session health checks below so
@@ -3823,8 +4030,8 @@ export class FacebookService {
     if (this._mqttOverflowCount > 2) {
       Logger.warn(`[FacebookService:${this.accountId}] MQTT overflow persistent (${this._mqttOverflowCount}x) - using REST only`);
       try {
-        this.dataFB = await initSession(this.cookie, this.httpsAgent);
-        Logger.log(`[FacebookService:${this.accountId}] Session refreshed for overflow fallback`);
+        this.dataFB = await this.sessionForConnection();
+        Logger.log(`[FacebookService:${this.accountId}] Reused existing session for overflow fallback`);
         if (this.status !== 'connected') this.setStatus('connected');
         return true;
       } catch (err: any) {
@@ -3835,6 +4042,8 @@ export class FacebookService {
 
     // Service says connected → verify listener thực sự alive
     if (this.status === 'connected' && this.isListenerActuallyConnected()) {
+      this._startE2EERecoveryWatchdog();
+      this._ensureE2EEAutoRecovery('MQTT ready but E2EE bridge absent');
       return true;
     }
 
@@ -3845,6 +4054,8 @@ export class FacebookService {
     if (this.isListenerActuallyConnected()) {
       Logger.warn(`[FacebookService:${this.accountId}] Listener alive but status=${this.status} - correcting to 'connected'`);
       this.setStatus('connected');
+      this._startE2EERecoveryWatchdog();
+      this._ensureE2EEAutoRecovery('MQTT recovered but E2EE bridge absent');
       return true;
     }
     // ──────────────────────────────────────────────────────────────────────────

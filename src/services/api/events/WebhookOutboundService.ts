@@ -21,6 +21,7 @@ import { apiDb, apiTablesExist } from '../dbSchema';
 import { ApiError, Principal } from '../types';
 import { EventHub, ApiEvent, canReceive } from './EventHub';
 import { getApiSettingBool } from '../settings';
+import { getAgentReplyPolicy } from '../agentReplyPolicy';
 import { guardedRequest } from '../http/netGuard';
 import { decryptSecret, encryptSecret } from '../auth/secretBox';
 
@@ -468,7 +469,30 @@ export class WebhookOutboundService {
 
     /** Gửi một lần; trả true khi cần ngừng gửi tiếp tới URL trong lượt này. */
     private async deliver(d: DueRow): Promise<boolean> {
-        const r = await this.post(d.url, decryptSecret(d.secret), d.id, d.event_type, d.payload_json, this.allowPrivate(d.allow_private));
+        let payload = d.payload_json;
+        if (d.event_type === 'message.received') {
+            // Re-evaluate policy when delivering, not merely when the event was
+            // recorded. Queued/retried webhooks must respect a recent OFF toggle.
+            const event = JSON.parse(payload);
+            const accountId = String(event?.account_id ?? '');
+            const threadId = String(event?.data?.conversation?.thread_id || event?.data?.message?.thread_id || '');
+            let enabled = false;
+            try {
+                if (accountId && threadId) {
+                    const policy = getAgentReplyPolicy(accountId, threadId);
+                    const createdAt = Number(event.ts);
+                    const messageAt = Number(event.data?.message?.timestamp);
+                    // Both the original capture and the current owner decision
+                    // must permit work. Re-enabling cannot replay OFF-era events.
+                    enabled = event.data?.agent_auto_reply_enabled === true && policy.enabled &&
+                        Number.isFinite(createdAt) && createdAt >= policy.enabledSinceMs &&
+                        (!Number.isFinite(messageAt) || messageAt <= 0 || messageAt >= policy.enabledSinceMs);
+                }
+            } catch { /* no Agent work when policy is unavailable */ }
+            event.data = { ...(event.data && typeof event.data === 'object' ? event.data : {}), agent_auto_reply_enabled: enabled };
+            payload = JSON.stringify(event);
+        }
+        const r = await this.post(d.url, decryptSecret(d.secret), d.id, d.event_type, payload, this.allowPrivate(d.allow_private));
         const db = apiDb();
         const attempt = Number(d.attempt) + 1;
         const now = Date.now();

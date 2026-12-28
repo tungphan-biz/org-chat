@@ -21,6 +21,8 @@ import { isZalo } from '@/lib/channels/channelHelper';
 import ZaloPrivacySettings from './ZaloPrivacySettings';
 import ZaloHiddenPinSection from './ZaloHiddenPinSection';
 import AccountProxyLine, { type ProxyOption } from './AccountProxyLine';
+import AccountReconnectButton from '@/components/common/accounts/AccountReconnectButton';
+import { accountConnectionStatus } from '../../../../shared/accounts/accountConnectionIssue';
 import { supportsAccountProxy } from '../../../../shared/accounts/accountProxy';
 import { InAppNotifyAccountLine, MiniAccountAvatar } from '../notifications/InAppNotifySettings';
 import { SettingLine, SettingsPage } from '../settingsUi';
@@ -46,6 +48,8 @@ function AccountCard({ acc, proxies, onDelete }: {
   const showNotification = useAppStore((s) => s.showNotification);
   const baseId = useId();
   const zalo = isZalo(acc.channel);
+  const status = accountConnectionStatus(acc);
+  const statusColor = status.tone === 'online' ? 'text-success' : status.tone === 'danger' ? 'text-red-400' : status.tone === 'warning' ? 'text-yellow-500' : 'text-muted-foreground';
   const [open, setOpen] = useState<ReadonlySet<SettingId>>(() => new Set());
 
   // Tự động xoá media — saved = cấu hình đang lưu (null khi chưa đọc xong / đọc lỗi), draft = đang chỉnh
@@ -138,10 +142,11 @@ function AccountCard({ acc, proxies, onDelete }: {
             {acc.phone && <> · SĐT {acc.phone}</>}
           </p>
         </div>
-        <span className={`flex flex-shrink-0 items-center gap-1.5 text-xs ${acc.isOnline ? 'text-success' : 'text-muted-foreground'}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${acc.isOnline ? 'bg-success' : 'bg-border-strong'}`} />
-          {acc.isOnline ? 'Online' : 'Offline'}
+        <span title={status.hint} className={`flex flex-shrink-0 max-w-[11rem] items-center gap-1.5 text-xs ${statusColor}`}>
+          <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-current" />
+          {status.label}
         </span>
+        <AccountReconnectButton account={acc} />
         <Button variant="ghost" size="icon" onClick={onDelete} aria-label="Xoá tài khoản" title="Xoá tài khoản"
           className="h-8 w-8 flex-shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
           <TrashIcon className="h-4 w-4" />

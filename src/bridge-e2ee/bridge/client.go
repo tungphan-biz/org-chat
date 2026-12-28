@@ -314,6 +314,38 @@ func (c *Client) collectInitialData(initialTable *table.LSTable) *InitialData {
 	return data
 }
 
+// readStatesFromTable extracts server read positions only. No message bodies are exposed.
+func readStatesFromTable(tbl *table.LSTable) []*ThreadReadState {
+	if tbl == nil {
+		return nil
+	}
+	states := make([]*ThreadReadState, 0, len(tbl.LSDeleteThenInsertThread))
+	for _, thread := range tbl.LSDeleteThenInsertThread {
+		if thread == nil || thread.ThreadKey == 0 || thread.LastReadWatermarkTimestampMs <= 0 {
+			continue
+		}
+		states = append(states, &ThreadReadState{
+			ThreadID:                 thread.ThreadKey,
+			ReadWatermarkTimestampMs: thread.LastReadWatermarkTimestampMs,
+		})
+	}
+	return states
+}
+
+// SyncReadState obtains the latest read watermarks without decoding,
+// persisting or emitting any historic messages. Called only by bounded
+// Messenger mailbox reconciliation, not for every incoming message.
+func (c *Client) SyncReadState() ([]*ThreadReadState, error) {
+	if err := c.lifecycleError(); err != nil {
+		return nil, err
+	}
+	_, initialTable, err := c.Messagix.LoadMessagesPage(c.ctx)
+	if err != nil {
+		return nil, err
+	}
+	return readStatesFromTable(initialTable), nil
+}
+
 // ConnectE2EE sets up and connects the E2EE client
 func (c *Client) ConnectE2EE() error {
 	// A disconnect in progress wins over any configuration error.
@@ -1497,11 +1529,12 @@ func (c *Client) RegisterPushNotifications(ctx context.Context, opts *RegisterPu
 // Helper to convert thread
 func convertThread(t *table.LSDeleteThenInsertThread) *Thread {
 	return &Thread{
-		ID:                      t.ThreadKey,
-		Type:                    int(t.ThreadType),
-		Name:                    t.ThreadName,
-		LastActivityTimestampMs: t.LastActivityTimestampMs,
-		Snippet:                 t.Snippet,
+		ID:                           t.ThreadKey,
+		Type:                         int(t.ThreadType),
+		Name:                         t.ThreadName,
+		LastActivityTimestampMs:      t.LastActivityTimestampMs,
+		LastReadWatermarkTimestampMs: t.LastReadWatermarkTimestampMs,
+		Snippet:                      t.Snippet,
 	}
 }
 

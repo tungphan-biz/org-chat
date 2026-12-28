@@ -1,5 +1,6 @@
 import { Check as LucideCheck, ChevronLeft as LucideChevronLeft, CircleHelp as LucideCircleHelp, RefreshCw as LucideRefreshCw, Shield as LucideShield, X as LucideX } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import ipc, { type NativeLoginIpcField, type NativeLoginIpcResult, type NativeLoginIpcStep } from '@/lib/ipc';
 import { useAccountStore } from '@/store/accounts/accountStore';
 import { useAppStore } from '@/store/app/appStore';
@@ -66,20 +67,32 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
   const [selectedProxyId, setSelectedProxyId] = useState<number | null>(addAccountInitialProxyId);
   const [proxies, setProxies] = useState<any[]>([]);
   const [proxyLoading, setProxyLoading] = useState(false);
+  const [proxyLoadError, setProxyLoadError] = useState('');
 
-  // Load proxies khi bước proxy được hiển thị
+  // The reconnect dialog must remain usable if proxy IPC is unavailable or
+  // a proxy-list read rejects; never strand the user at a spinner/blank popup.
   useEffect(() => {
-    if (step === 'proxy') {
-      setProxyLoading(true);
-      ipc.proxy?.list().then((res) => {
-        const list = res?.proxies || [];
-        setProxies(list);
-        // Proxy chọn sẵn khi đăng nhập lại có thể đã bị xoá
-        if (Array.isArray(res?.proxies)) {
-          setSelectedProxyId((id) => (id != null && !list.some((p: any) => p.id === id) ? null : id));
-        }
-      }).finally(() => setProxyLoading(false));
-    }
+    if (step !== 'proxy') return;
+    let active = true;
+    setProxyLoading(true);
+    setProxyLoadError('');
+    Promise.resolve().then(() => ipc.proxy?.list()).then((res) => {
+      if (!active) return;
+      if (!res?.success) {
+        setProxyLoadError(res?.error || 'Không tải được danh sách proxy. Có thể tiếp tục kết nối trực tiếp.');
+        setProxies([]);
+        return;
+      }
+      const list = Array.isArray(res.proxies) ? res.proxies : [];
+      setProxies(list);
+      setSelectedProxyId((id) => (id != null && !list.some((p: any) => p.id === id) ? null : id));
+    }).catch((err: any) => {
+      if (active) {
+        setProxyLoadError(err?.message || 'Không tải được danh sách proxy. Có thể tiếp tục kết nối trực tiếp.');
+        setProxies([]);
+      }
+    }).finally(() => { if (active) setProxyLoading(false); });
+    return () => { active = false; };
   }, [step]);
 
   const handleSelectChannel = (ch: Channel) => {
@@ -107,9 +120,10 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
     : channel === CHANNEL.ZALO ? `Đăng nhập ${getChannelLabel('zalo')} cá nhân`
     : `Đăng nhập ${getChannelLabel('facebook')} cá nhân`;
 
-  return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-card rounded-2xl w-full max-w-md shadow-2xl border border-border">
+  return createPortal(
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[10000] p-3">
+      <div role="dialog" aria-modal="true" aria-label={headerTitle}
+        className="bg-card rounded-2xl w-full max-w-md max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain shadow-2xl border border-border">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
@@ -208,6 +222,7 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
           <ProxySelectStep
             proxies={proxies}
             loading={proxyLoading}
+            loadError={proxyLoadError}
             selectedProxyId={selectedProxyId}
             onSelect={setSelectedProxyId}
             onContinue={() => setStep('detail')}
@@ -317,7 +332,8 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
           />
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -325,12 +341,14 @@ export default function AddAccountModal({ onClose }: AddAccountModalProps) {
 function ProxySelectStep({
   proxies,
   loading,
+  loadError,
   selectedProxyId,
   onSelect,
   onContinue,
 }: {
   proxies: any[];
   loading: boolean;
+  loadError: string;
   selectedProxyId: number | null;
   onSelect: (id: number | null) => void;
   onContinue: () => void;
@@ -368,6 +386,7 @@ function ProxySelectStep({
         Nếu bỏ qua, tài khoản sẽ kết nối trực tiếp.
       </p>
 
+      {loadError && <p role="alert" className="text-xs rounded-lg bg-warning/10 border border-warning/40 text-warning p-2">{loadError}</p>}
       {loading ? (
         <div className="flex justify-center py-6">
           <Spinner size={6} />

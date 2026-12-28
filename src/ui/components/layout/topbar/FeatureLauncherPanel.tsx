@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ActivityIcon,
   BarChartIcon,
@@ -233,7 +234,7 @@ export default function FeatureLauncherPanel({ onClose }: FeatureLauncherPanelPr
     'Ứng dụng, API & Webhook': 'plugins',
     'Cài đặt': 'settings',
   };
-  return (
+  return createPortal(
     <div className="fixed inset-0 top-10 z-[9990]" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties} onMouseDown={onClose}>
       <div className="absolute inset-0 bg-black/20" />
       <aside
@@ -310,6 +311,7 @@ export default function FeatureLauncherPanel({ onClose }: FeatureLauncherPanelPr
           ))}
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

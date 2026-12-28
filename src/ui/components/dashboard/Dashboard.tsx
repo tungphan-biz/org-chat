@@ -1,6 +1,7 @@
 import { Check as LucideCheck, Move as LucideMove, Search as LucideSearch, SquarePlus as LucideSquarePlus, UserRoundPlus as LucideUserRoundPlus, Users as LucideUsers, X as LucideX } from 'lucide-react';
 import React, { useRef, useState, useEffect } from 'react';
 import { useAccountStore } from '@/store/accounts/accountStore';
+import { accountConnectionStatus, connectionIssueFromError } from '../../../shared/accounts/accountConnectionIssue';
 import { useAppStore } from '@/store/app/appStore';
 import { useEmployeeStore } from '@/store/employee/employeeStore';
 import { useWorkspaceStore } from '@/store/app/workspaceStore';
@@ -17,8 +18,8 @@ import { BugIcon, HomeIcon, RefreshIcon, SunIcon, TargetIcon, UserIcon, UsersIco
 import { showOrgChatSupportNotice } from '@/lib/app/orgChatSupport';
 
 export default function Dashboard() {
-  const { updateAccountStatus, reorderAccounts } = useAccountStore();
-  const { showNotification, mergedInboxMode, exitMergedInbox } = useAppStore();
+  const { updateAccountStatus, updateListenerActive, reorderAccounts } = useAccountStore();
+  const { showNotification, mergedInboxMode } = useAppStore();
   const previewEmployeeId = useEmployeeStore(s => s.previewEmployeeId);
   const empMode = useEmployeeStore(s => s.mode);
   const isSimulating = empMode !== 'employee' && !!previewEmployeeId;
@@ -56,12 +57,21 @@ export default function Dashboard() {
         : await ipc.login?.connectAccount(auth);
       if (res?.success) {
         updateAccountStatus(acc.zalo_id, true, true);
+        updateListenerActive(acc.zalo_id, true);
         showNotification('Kết nối thành công!', 'success');
       } else {
-        showNotification(res?.error || 'Kết nối thất bại', 'error');
+        updateListenerActive(acc.zalo_id, false);
+        const issue = connectionIssueFromError(res?.error);
+        useAccountStore.getState().updateAccount(acc.zalo_id, { connectionIssue: issue });
+        const status = accountConnectionStatus({ connectionIssue: issue });
+        showNotification(`${status.label}. ${status.hint}`, 'error');
       }
     } catch (err: any) {
-      showNotification(err.message, 'error');
+      updateListenerActive(acc.zalo_id, false);
+      const issue = connectionIssueFromError(err);
+      useAccountStore.getState().updateAccount(acc.zalo_id, { connectionIssue: issue });
+      const status = accountConnectionStatus({ connectionIssue: issue });
+      showNotification(`${status.label}. ${status.hint}`, 'error');
     }
   };
 
@@ -191,23 +201,21 @@ export default function Dashboard() {
             Thêm tài khoản
           </button>
 
-          {/* Gộp tài khoản button - available for both boss and employee (uses visible/assigned accounts) */}
-          {accounts.length > 1 && (
+          {/* Same monitoring selector as the main inbox, restricted to visible accounts. */}
+          {accounts.length > 0 && (
             mergedInboxMode ? (
               <div className="relative group">
                 <button
-                    onClick={() => { exitMergedInbox(); }}
+                    onClick={() => setMergedModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white transition-colors"
                 >
                   <LucideUsers width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
-                  Đang Gộp tài khoản
-                  <LucideX width="10" height="10" fill="none" strokeWidth="2.5" aria-hidden="true" />
+                  Tài khoản theo dõi
                 </button>
                 <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-input/60 rounded-xl shadow-2xl p-3 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none">
-                  <p className="text-xs font-semibold text-foreground flex items-center gap-1.5"><TargetIcon className="w-4 h-4 inline" /> Chế độ gộp đang bật</p>
+                  <p className="text-xs font-semibold text-foreground flex items-center gap-1.5"><TargetIcon className="w-4 h-4 inline" /> Hộp thư tổng hợp đang bật</p>
                   <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
-                    Đang xem <span className="text-blue-400 font-medium">tất cả hội thoại</span> từ {accounts.length} tài khoản trong cùng một danh sách.
-                    Nhấn nút này hoặc chọn lại tài khoản cụ thể để <span className="text-foreground/80">thoát chế độ gộp</span>.
+                    Chọn tài khoản muốn theo dõi trong Hộp thư tổng hợp. Việc bỏ chọn chỉ ẩn khỏi danh sách, không thay đổi kết nối hoặc Agent.
                   </p>
                   <div className="absolute -top-1.5 right-4 w-3 h-3 bg-card border-l border-t border-input/60 rotate-45" />
                 </div>
@@ -219,7 +227,7 @@ export default function Dashboard() {
                     className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-muted hover:bg-accent text-foreground border border-input transition-colors"
                 >
                   <LucideUsers width="12" height="12" fill="none" strokeWidth="2" aria-hidden="true" />
-                  Gộp tài khoản
+                  Tài khoản theo dõi
                 </button>
                 <div className="absolute top-full right-0 mt-2 w-72 bg-card border border-input/60 rounded-xl shadow-2xl p-3 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 pointer-events-none">
                   <p className="text-xs font-semibold text-foreground flex items-center gap-1.5"><UsersIcon className="w-4 h-4 inline" /> Gộp hội thoại đa tài khoản</p>

@@ -186,7 +186,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
             FOCUS_RING,
             'disabled:cursor-not-allowed',
             SWITCH_TRACK[size],
-            checked ? 'bg-primary' : 'bg-accent',
+            checked ? 'bg-success' : 'bg-accent',
           )}
           {...props}
         >

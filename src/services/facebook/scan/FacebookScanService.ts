@@ -33,6 +33,8 @@ import { fbHeaders } from '../FacebookSession';
 import DatabaseService from '../../database/DatabaseService';
 import { secureGet } from '../../secure/SecureSettingsService';
 import Logger from '../../../utils/Logger';
+import { FacebookConnectionSafety } from '../FacebookConnectionSafety';
+import FacebookConnectionManager from '../../../utils/connection/FacebookConnectionManager';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
@@ -313,6 +315,7 @@ export class FacebookScanService {
    * Lấy cookie từ secure storage
    */
   private getCookie(accountId: string): string | null {
+    FacebookConnectionSafety.assertAllowed(accountId);
     return secureGet(fbCookieKey(accountId));
   }
 
@@ -321,6 +324,7 @@ export class FacebookScanService {
    */
   async initContext(accountId: string, cookie?: string): Promise<{ success: boolean; error?: string }> {
     try {
+      FacebookConnectionSafety.assertAllowed(accountId);
       const ck = cookie || this.getCookie(accountId);
       if (!ck) return { success: false, error: 'Cookie not found' };
 
@@ -361,6 +365,9 @@ export class FacebookScanService {
       this.contextCache.set(accountId, ctx);
       return { success: true };
     } catch (err: any) {
+      if (FacebookConnectionSafety.stopForError(accountId, err)) {
+        void FacebookConnectionManager.disconnect(accountId).catch(() => {});
+      }
       logError('initContext error:', err.message);
       return { success: false, error: err.message };
     }
@@ -569,6 +576,8 @@ export class FacebookScanService {
    * Lấy context từ cache, nếu không có thì khởi tạo
    */
   async ensureContext(accountId: string): Promise<{ ctx?: ScanContext; error?: string }> {
+    const stopped = FacebookConnectionSafety.reason(accountId);
+    if (stopped) return { error: `Facebook connection paused: ${stopped}` };
     let ctx = this.contextCache.get(accountId);
     if (!ctx || !ctx.userId) {
       const result = await this.initContext(accountId);
@@ -1012,6 +1021,19 @@ export class FacebookScanService {
 
   // ─── GraphQL Request ──────────────────────────────────────────────
 
+  private scanAccountFromParams(params: ScanParams): string | null {
+    const fbId = String(params.__user || params.av || '');
+    if (!/^\d+$/.test(fbId)) return null;
+    return DatabaseService.getInstance().getFBAccountByFacebookId(fbId)?.id || null;
+  }
+
+  private stopScanOnSecurityError(params: ScanParams, error: unknown): void {
+    const accountId = this.scanAccountFromParams(params);
+    if (!accountId || !FacebookConnectionSafety.stopForError(accountId, error)) return;
+    // A scanning GraphQL rate-limit/checkpoint also stops realtime transports.
+    void FacebookConnectionManager.disconnect(accountId).catch(() => {});
+  }
+
   /**
    * Delay ngẫu nhiên 300-800ms giữa các request để tránh rate limit
    */
@@ -1031,8 +1053,11 @@ export class FacebookScanService {
     variables: any,
     lsdForHeader?: string
   ): Promise<{ data?: any; error?: string; replay?: number; _requestPayload?: string; _responsePreview?: string; _requestHeaders?: string; _responseHeaders?: string }> {
+    const accountId = this.scanAccountFromParams(params);
+    if (accountId) FacebookConnectionSafety.assertAllowed(accountId);
     // Rate limit delay - giống original có delay 500ms giữa requests
     await this.rateLimitDelay();
+    if (accountId) FacebookConnectionSafety.assertAllowed(accountId);
 
     const allParams: ScanParams = {
       ...params,
@@ -1111,14 +1136,19 @@ export class FacebookScanService {
       const responsePreview = responseText.slice(0, 2000);
 
       if (response.status !== 200) {
+        this.stopScanOnSecurityError(params, `HTTP ${response.status}`);
         logError(`[GraphQL] ${friendlyName} → HTTP ${response.status}`);
         return { error: 'Request failed with status: ' + response.status, _requestPayload: requestPayload, _responsePreview: responsePreview, _requestHeaders: requestHeadersStr, _responseHeaders: responseHeadersStr };
       }
 
       const parsed = parseGraphQLResponse(responseText, friendlyName);
 
-      if (parsed.replay) return { replay: 1, error: parsed.error, _requestPayload: requestPayload, _responsePreview: responsePreview, _requestHeaders: requestHeadersStr, _responseHeaders: responseHeadersStr };
+      if (parsed.replay) {
+        this.stopScanOnSecurityError(params, parsed.error);
+        return { replay: 1, error: parsed.error, _requestPayload: requestPayload, _responsePreview: responsePreview, _requestHeaders: requestHeadersStr, _responseHeaders: responseHeadersStr };
+      }
       if (parsed.error) {
+        this.stopScanOnSecurityError(params, parsed.error);
         logError(`[GraphQL] ${friendlyName} → error: ${parsed.error}`);
         return { error: parsed.error, _requestPayload: requestPayload, _responsePreview: responsePreview, _requestHeaders: requestHeadersStr, _responseHeaders: responseHeadersStr };
       }
@@ -1126,6 +1156,7 @@ export class FacebookScanService {
       log(`[GraphQL] ${friendlyName} → OK`);
       return { data: parsed.data, _requestPayload: requestPayload, _responsePreview: responsePreview, _requestHeaders: requestHeadersStr, _responseHeaders: responseHeadersStr };
     } catch (err: any) {
+      this.stopScanOnSecurityError(params, err);
       logError(`[GraphQL] ${friendlyName} → exception: ${err.message}`);
       return { error: err.message, _requestPayload: '', _responsePreview: '', _requestHeaders: '', _responseHeaders: '' };
     }

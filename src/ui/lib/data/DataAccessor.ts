@@ -766,6 +766,30 @@ export class DataAccessor {
   }
 
   // ═════════════════════════════════════════════════════════════════
+  // AGENT AUTO-REPLY POLICY — shared owner DB, never AI suggestion settings
+  // ═════════════════════════════════════════════════════════════════
+
+  static async getAgentReplyPolicy(params: { zaloId: string; threadId: string }): Promise<{ success: boolean; enabled?: boolean; error?: string }> {
+    if (isEmployee()) {
+      const res = await rest().get('/api/query/conversations/agent-reply', params);
+      if (!res.success || typeof res.data?.enabled !== 'boolean') {
+        return { success: false, error: res.error || 'Không đọc được chế độ Agent từ Boss' };
+      }
+      return { success: true, enabled: res.data.enabled };
+    }
+    return window.electronAPI.db.getAgentReplyPolicy(params);
+  }
+
+  static async setAgentReplyPolicy(params: { zaloId: string; threadId: string; enabled: boolean }): Promise<{ success: boolean; enabled?: boolean; error?: string }> {
+    if (isEmployee()) {
+      const res = await rest().put('/api/command/conversations/agent-reply', params);
+      if (!res.success) return { success: false, error: res.error || 'Không lưu được chế độ Agent trên Boss' };
+      return { success: true, enabled: typeof res.data?.enabled === 'boolean' ? res.data.enabled : params.enabled };
+    }
+    return window.electronAPI.db.setAgentReplyPolicy(params);
+  }
+
+  // ═════════════════════════════════════════════════════════════════
   // SETTINGS
   // ═════════════════════════════════════════════════════════════════
 

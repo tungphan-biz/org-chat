@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   DESIGN TOKENS (palette v3 — derived from a Zalo-like model, every value shifted
-   a few percent; no vendor colour is used verbatim).
+   SEMANTIC DESIGN TOKENS (legacy baseline, overridden by Cupertino palette below).
+   Feature components should reference semantic tokens, not vendor colour values.
    Values are RGB channels so Tailwind alpha modifiers work (bg-card/50).
    Dark values live on :root + html[data-theme="dark"], light values on
    html[data-theme="light"]. Components use the Tailwind colour names
@@ -125,6 +125,143 @@ html[data-theme="light"] {
   --sidebar-active-foreground: 255 255 255;
   --color-sidebar: rgb(var(--sidebar));
   --color-sidebar-hover: rgb(var(--sidebar-hover));
+}
+
+/* Cupertino appearance layer — visual-only tokens shared by every feature.
+   Preserve the semantic Tailwind variable contract and both theme modes. */
+:root,
+html[data-theme="dark"] {
+  --background: 28 28 30;
+  --card: 38 38 41;
+  --popover: 46 46 49;
+  --muted: 53 53 57;
+  --accent: 65 65 69;
+  --border: 65 65 70;
+  --input: 75 75 80;
+  --border-strong: 99 99 105;
+  --foreground: 245 245 247;
+  --muted-foreground: 174 174 181;
+  --subtle-foreground: 143 143 152;
+  --primary: 10 132 255;
+  --primary-hover: 55 155 255;
+  --destructive: 255 69 58;
+  --success: 48 209 88;
+  --warning: 255 159 10;
+  --info: 100 185 255;
+  --ring: 10 132 255;
+  --selected: 39 68 101;
+  --bubble-in: 48 48 52;
+  --bubble-in-border: 68 68 74;
+  --bubble-out: 27 77 127;
+  --bubble-out-border: 39 99 157;
+  --sidebar: 36 36 39;
+  --sidebar-hover: 53 53 57;
+  --sidebar-active: 10 132 255;
+  --sidebar-foreground: 238 238 241;
+  --color-sidebar: rgb(var(--sidebar));
+  --color-sidebar-hover: rgb(var(--sidebar-hover));
+  --cupertino-shadow: 0 10px 35px rgb(0 0 0 / 0.26);
+}
+
+html[data-theme="light"] {
+  --background: 245 245 247;
+  --card: 255 255 255;
+  --popover: 252 252 254;
+  --muted: 239 239 243;
+  --accent: 224 224 230;
+  --border: 215 215 221;
+  --input: 201 201 209;
+  --border-strong: 177 177 187;
+  --foreground: 28 28 32;
+  --muted-foreground: 101 101 109;
+  --subtle-foreground: 135 135 144;
+  --primary: 0 122 255;
+  --primary-hover: 0 103 220;
+  --destructive: 255 59 48;
+  --success: 52 199 89;
+  --warning: 255 149 0;
+  --info: 0 122 255;
+  --ring: 0 122 255;
+  --selected: 221 235 251;
+  --bubble-in: 255 255 255;
+  --bubble-in-border: 219 219 225;
+  --bubble-out: 218 235 253;
+  --bubble-out-border: 191 215 245;
+  --sidebar: 235 235 240;
+  --sidebar-hover: 224 224 231;
+  --sidebar-active: 0 122 255;
+  --sidebar-foreground: 49 49 55;
+  --color-sidebar: rgb(var(--sidebar));
+  --color-sidebar-hover: rgb(var(--sidebar-hover));
+  --cupertino-shadow: 0 10px 35px rgb(26 30 39 / 0.12);
+}
+
+/* App shell: understated macOS chrome. Only the narrow titlebar is blurred;
+   long scrolling conversation panels stay solid for better performance. */
+.cupertino-app {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  letter-spacing: -0.008em;
+}
+.cupertino-titlebar {
+  background-color: rgb(var(--sidebar));
+  border-bottom: 1px solid rgb(var(--border) / 0.65);
+  /* A backdrop-filter creates a containing block for fixed descendants,
+     clipping TopBar popups in Electron. Keep titlebar opaque instead. */
+}
+.cupertino-sidebar {
+  background-color: rgb(var(--sidebar));
+  border-right: 1px solid rgb(var(--border) / 0.7);
+}
+.cupertino-account-pane {
+  background-color: rgb(var(--sidebar));
+  border-right: 1px solid rgb(var(--border) / 0.7);
+}
+.cupertino-conversations {
+  background-color: rgb(var(--card));
+  border-right: 1px solid rgb(var(--border) / 0.65);
+}
+.cupertino-chat-panel {
+  background-color: rgb(var(--background));
+}
+.cupertino-chat-header {
+  background-color: rgb(var(--card));
+  box-shadow: 0 1px 0 rgb(var(--border) / 0.25);
+}
+.cupertino-composer {
+  background-color: rgb(var(--card));
+  box-shadow: 0 -1px 0 rgb(var(--border) / 0.25);
+}
+.cupertino-app :where(input[type="search"], input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select):not(.rounded-full):not(.bg-transparent) {
+  border-radius: 10px;
+}
+.cupertino-app :where([role="menu"], [role="dialog"]) {
+  border-radius: 16px;
+}
+.cupertino-panel {
+  border-color: rgb(var(--border) / 0.75);
+  box-shadow: var(--cupertino-shadow);
+}
+.cupertino-app :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid rgb(var(--ring) / 0.65);
+  outline-offset: 2px;
+}
+.cupertino-app ::selection {
+  background-color: rgb(var(--primary) / 0.24);
+}
+.cupertino-app :is(.btn-primary, .btn-secondary, .input-field) {
+  border-radius: 12px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cupertino-titlebar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(var(--sidebar));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cupertino-app :is(button, a) {
+    transition-duration: 0ms;
+  }
 }
 
 @layer base {
@@ -385,7 +522,7 @@ html[data-theme="light"] input[type="datetime-local"] {
 @keyframes popupIn {
   0% {
     opacity: 0;
-    transform: scale(0.9) translateY(-0.625rem);
+    transform: scale(0.97) translateY(-0.375rem);
   }
   100% {
     opacity: 1;

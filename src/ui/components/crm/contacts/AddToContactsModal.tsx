@@ -1,5 +1,6 @@
 import { LoaderCircle as LucideLoaderCircle, UserRoundPlus as LucideUserRoundPlus, X as LucideX } from 'lucide-react';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import DataAccessor, { isReadFailure } from '@/lib/data/DataAccessor';
 import ipc, { buildZaloAuth } from '@/lib/ipc';
 import { useAccountStore } from '@/store/accounts/accountStore';
@@ -301,9 +302,9 @@ export default function AddToContactsModal({ contacts, zaloId: overrideZaloId, o
 
   const phoneCount = parsePhones().length;
 
-  return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-card border border-input rounded-2xl w-[520px] max-h-[85vh] flex flex-col shadow-2xl"
+  return createPortal(
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9000] p-3" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Thêm vào Liên hệ CRM" className="bg-card border border-input rounded-2xl w-[520px] max-w-full max-h-[calc(100dvh-24px)] flex flex-col shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}>
 
         {/* ── Header ─────────────────────────────────────────────────────────── */}
@@ -578,6 +579,7 @@ export default function AddToContactsModal({ contacts, zaloId: overrideZaloId, o
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

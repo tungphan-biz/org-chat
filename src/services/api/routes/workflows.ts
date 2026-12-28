@@ -4,8 +4,9 @@
  * workflow:runManual, workflow:simulate, workflow:triggerApi, workflow:getLogs, workflow:getWebhookUrl,
  * workflow:getNodeTypes, workflow:regenerateWebhookToken, workflow:deleteLogs, workflow:cloneAll.
  *
- * Key bị giới hạn tài khoản: chỉ thấy workflow áp dụng cho tài khoản của mình (hoặc workflow chung,
- * chỉ đọc); chỉ sửa/chạy workflow mà mọi tài khoản áp dụng đều nằm trong phạm vi key.
+ * Key bị giới hạn tài khoản: thấy metadata workflow liên quan hoặc workflow chung;
+ * cấu hình/nhật ký/token chỉ đọc được khi TẤT CẢ tài khoản workflow đều được cấp.
+ * Workflow chung chỉ cho key không giới hạn tài khoản truy cập chi tiết.
  */
 import { s } from '../schema';
 import { ApiContext, ApiError, Principal, route, RouteDef } from '../types';
@@ -42,12 +43,29 @@ function canModify(p: Principal, wf: { pageIds?: string[] }): boolean {
     return ids.length > 0 && ids.every(id => accountAllowed(p, id));
 }
 
+/** Preserve list discoverability without exposing nodes, edges or foreign account IDs. */
+function mapVisibleWorkflow(p: Principal, wf: any): any {
+    const mapped = mapWorkflow(wf);
+    if (canModify(p, wf)) return mapped;
+    return {
+        ...mapped,
+        // Description is user-authored and can also contain account-specific data.
+        description: '',
+        account_ids: mapped.account_ids.filter((id: string) => accountAllowed(p, id)),
+        nodes: [],
+        edges: [],
+    };
+}
+
 async function loadWorkflow(ctx: ApiContext, id: string, forWrite: boolean): Promise<any> {
     const res = await ctx.call('workflow:get', { id }, { errorMap: { 'Not found': [404, 'NOT_FOUND'] } });
     const wf = res?.workflow;
     if (!wf || !canSee(ctx.principal, wf)) notFound(`workflow ${id}`);
-    if (forWrite && !canModify(ctx.principal, wf)) {
-        throw new ApiError(403, 'FORBIDDEN_ACCOUNT', 'Workflow áp dụng cho tài khoản ngoài phạm vi key (hoặc là workflow chung)');
+    if (!canModify(ctx.principal, wf)) {
+        throw new ApiError(403, 'FORBIDDEN_ACCOUNT',
+            forWrite
+                ? 'Không được sửa/chạy workflow có tài khoản ngoài phạm vi key (hoặc workflow chung)'
+                : 'Không được đọc chi tiết workflow có tài khoản ngoài phạm vi key (hoặc workflow chung)');
     }
     return wf;
 }
@@ -70,10 +88,11 @@ export function workflowRoutes(): RouteDef[] {
             summary: 'Danh sách workflow',
             query: s.object({ account_id: s.id().optional().describe('Chỉ workflow áp dụng cho tài khoản này') }),
             handler: async ctx => {
+                if (ctx.query.account_id) await ctx.account(ctx.query.account_id);
                 const res = await ctx.call('workflow:list');
                 let list: any[] = (res?.workflows || []).filter((wf: any) => canSee(ctx.principal, wf));
                 if (ctx.query.account_id) list = list.filter(wf => !wf.pageIds?.length || wf.pageIds.includes(ctx.query.account_id));
-                return list.map(mapWorkflow);
+                return list.map((wf: any) => mapVisibleWorkflow(ctx.principal, wf));
             },
         }),
         route({
@@ -221,11 +240,11 @@ export function workflowRoutes(): RouteDef[] {
             },
         }),
         route({
-            method: 'GET', path: '/workflows/:workflowId/webhook-url', scope: 'workflow:read', tags, operationId: 'getWorkflowWebhookUrl',
+            method: 'GET', path: '/workflows/:workflowId/webhook-url', scope: 'workflow:write', tags, operationId: 'getWorkflowWebhookUrl',
             summary: 'URL webhook công khai của node "Webhook bên ngoài"',
             params: wfParams,
             handler: async ctx => {
-                await loadWorkflow(ctx, ctx.params.workflowId, false);
+                await loadWorkflow(ctx, ctx.params.workflowId, true);
                 const res = await ctx.call('workflow:getWebhookUrl', { id: ctx.params.workflowId });
                 return { url: res?.webhookUrl ?? null, token: res?.token ?? null, tunnel_active: !!res?.tunnelActive };
             },
@@ -257,6 +276,13 @@ export function workflowRoutes(): RouteDef[] {
             params: s.object({ accountId: s.id() }),
             body: s.object({ to_account_id: s.id() }),
             handler: async ctx => {
+                // cloneAll copies EVERY workflow containing the source account,
+                // including shared A+B workflows. A scoped key cannot safely
+                // use it without also copying another account's private nodes.
+                if (ctx.principal.accountIds !== null) {
+                    throw new ApiError(403, 'FORBIDDEN_ACCOUNT',
+                        'Sao chép hàng loạt workflow có thể chứa workflow dùng chung; cần key không giới hạn tài khoản');
+                }
                 const from = await ctx.account(ctx.params.accountId);
                 const to = await ctx.account(ctx.body.to_account_id);
                 if (from.id === to.id) throw new ApiError(400, 'VALIDATION_ERROR', 'Hai tài khoản phải khác nhau');

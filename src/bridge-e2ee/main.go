@@ -164,7 +164,7 @@ func handle(req *request) {
 				"sendE2EEMessage", "sendE2EEReaction", "sendE2EESticker", "sendE2EEImage",
 				"sendE2EEVideo", "sendE2EEAudio", "sendE2EEDocument", "downloadE2EEAttachment",
 				"mediaLocalPath", "sendTypingIndicator", "sendE2EETyping", "markRead",
-				"editMessage", "unsendMessage", "editE2EEMessage", "unsendE2EEMessage", "syncHistory", "fetchMessages", "getUserInfo",
+				"editMessage", "unsendMessage", "editE2EEMessage", "unsendE2EEMessage", "syncHistory", "syncReadState", "fetchMessages", "getUserInfo",
 				"createGroup",
 			},
 			"maxDecodedMediaBytes": maxDecodedMediaBytes,
@@ -245,6 +245,28 @@ func handle(req *request) {
 			return
 		}
 		ok(req.ID, initialData)
+
+	case "syncReadState":
+		if client == nil {
+			fail(req.ID, fmt.Errorf("client not initialised"))
+			return
+		}
+		// A Messenger page refresh can wait on network. Do not block the
+		// bridge RPC scanner (and therefore message sends) during recovery.
+		current, reqID := client, req.ID
+		go func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					fail(reqID, fmt.Errorf("read state recovery failed"))
+				}
+			}()
+			states, err := current.SyncReadState()
+			if err != nil {
+				fail(reqID, err)
+				return
+			}
+			ok(reqID, map[string]interface{}{"threads": states})
+		}()
 
 	case "fetchMessages":
 		// DEPLAO_ADAPTER: one page of a thread's history (bridge/history.go).

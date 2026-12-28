@@ -6,6 +6,7 @@
  * dừng). Một tin chỉ thông báo một lần (sự kiện cập nhật lại cùng tin không bật thẻ mới).
  */
 import { create } from 'zustand';
+import { noticeCoveredByRead, type ReadNoticeCutoff } from '../../lib/notifications/readNotice';
 import { useAccountStore } from '../accounts/accountStore';
 import {
   IN_APP_TOAST_LEAVE_MS, IN_APP_TOAST_RESUME_MS, inAppToastKey, isInAppNotifyEnabled, mergeInAppToasts,
@@ -48,6 +49,8 @@ interface InAppNotifyState {
   dismiss: (key: string) => void;
   /** Hội thoại vừa được mở: bỏ thẻ của nó ngay. */
   dismissConversation: (accountId: string, threadId: string) => void;
+  /** Read elsewhere: remove only notices covered by the verified read marker. */
+  dismissRead: (accountId: string, threadId: string, cutoff: ReadNoticeCutoff) => void;
   setHovering: (hovering: boolean) => void;
   setSuspended: (suspended: boolean) => void;
 }
@@ -115,6 +118,17 @@ export const useInAppNotifyStore = create<InAppNotifyState>((set, get) => ({
     pending = pending.filter((input) => inAppToastKey(input.accountId, input.threadId) !== key);
     set((state) => (state.toasts.some((toast) => toast.key === key)
       ? { toasts: state.toasts.filter((toast) => toast.key !== key) }
+      : state));
+    scheduleTick();
+  },
+
+  dismissRead: (accountId, threadId, cutoff) => {
+    const key = inAppToastKey(accountId, threadId);
+    const isRead = (item: InAppToastInput) => inAppToastKey(item.accountId, item.threadId) === key
+      && noticeCoveredByRead({ msgId: item.msgId, timestamp: item.timestamp }, cutoff);
+    pending = pending.filter(item => !isRead(item));
+    set(state => (state.toasts.some(isRead)
+      ? { toasts: state.toasts.filter(item => !isRead(item)) }
       : state));
     scheduleTick();
   },

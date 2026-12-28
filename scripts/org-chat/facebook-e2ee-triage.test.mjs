@@ -29,6 +29,10 @@ runInNewContext(js, {
   exports,
   require(id) {
     if (id.includes('Logger')) return { __esModule: true, default: logger };
+    if (id.includes('FacebookConnectionSafety')) return { FacebookConnectionSafety: {
+      reason: () => null, assertAllowed() {}, stopForError: () => false,
+      isCurrent: () => true, resetRetry() {}, takeRetry: () => true,
+    } };
     if (id.includes('EventBroadcaster'))
       return { __esModule: true, default: { emit(type, data) { broadcasts.push({ type, data }); } } };
     if (id.includes('DatabaseService'))

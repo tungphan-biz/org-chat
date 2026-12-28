@@ -16,6 +16,7 @@ import { useChatStore, type MessageItem } from '@/store/chat/chatStore';
 import { FB_TEMPLATE_MSG_TYPE, fbTemplateText } from '../../../shared/facebook/facebookTemplate';
 import { replyStateForIncoming } from '../../../shared/chat/replyState';
 import { useAccountStore } from '@/store/accounts/accountStore';
+import { normalizeConnectionIssue } from '../../../shared/accounts/accountConnectionIssue';
 import { useAppStore } from '@/store/app/appStore';
 import { useEmployeeStore } from '@/store/employee/employeeStore';
 import { reloadAccountContacts } from '@/lib/chat/conversations/accountContacts';
@@ -415,6 +416,7 @@ export function useChatEvents(): void {
               threadId,
               threadType: isGroupThread ? 1 : 0,
               msgId: String(normalized.msg_id || ''),
+              timestamp: Number(normalized.timestamp) || undefined,
               conversation: contactName,
               sender: isGroupThread ? String(message.senderName || '') : '',
               text: lastMsgPreview,
@@ -428,7 +430,8 @@ export function useChatEvents(): void {
               notifTitle,
               lastMsgPreview,
               contactAvatar,
-              { zaloId: fbAccountId, threadId, threadType: 0 }
+              { zaloId: fbAccountId, threadId, threadType: 0,
+                messageId: String(normalized.msg_id || ''), messageTimestampMs: Number(normalized.timestamp) || undefined }
             );
           }
         }
@@ -456,9 +459,17 @@ export function useChatEvents(): void {
     const unsubStatus = ipc.on?.('fb:onConnectionStatus', (data: {
       fbAccountId: string;
       status: string;
+      reason?: string;
     }) => {
       if (!data?.fbAccountId) return;
-      const { updateAccountStatus, updateListenerActive } = useAccountStore.getState();
+      const { updateAccountStatus, updateListenerActive, updateAccount } = useAccountStore.getState();
+      const issue = normalizeConnectionIssue(data.reason) || normalizeConnectionIssue(data.status);
+      if (issue) {
+        const previous = useAccountStore.getState().accounts.find(a => a.zalo_id === data.fbAccountId)?.connectionIssue;
+        if (issue !== 'transport_disconnected' || !previous || previous === 'transport_disconnected') {
+          updateAccount(data.fbAccountId, { connectionIssue: issue });
+        }
+      }
 
       switch (data.status) {
         case 'connected':
@@ -699,12 +710,16 @@ export function useChatEvents(): void {
       if (document.visibilityState === 'visible') void refreshFacebookMailboxes();
     };
     document.addEventListener('visibilitychange', onMailboxVisible);
+    // macOS keeps an Electron webview "visible" behind other applications.
+    // Returning from Messenger should also reconcile a missed self-read event.
+    window.addEventListener('focus', onMailboxVisible);
 
     return () => {
       mailboxRefreshDisposed = true;
       window.clearTimeout(initialMailboxTimer);
       window.clearInterval(mailboxInterval);
       document.removeEventListener('visibilitychange', onMailboxVisible);
+      window.removeEventListener('focus', onMailboxVisible);
       unsubscribers.forEach((fn) => fn());
     };
   // All callbacks read the current active thread from useChatStore.getState().

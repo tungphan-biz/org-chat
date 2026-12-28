@@ -1,5 +1,6 @@
 import { ChevronDown as LucideChevronDown } from 'lucide-react';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import AnchoredPopup from '@/components/ui/AnchoredPopup';
 import { useWorkspaceStore, WorkspaceInfo } from '@/store/app/workspaceStore';
 import ipc from '@/lib/ipc';
 import { useAppStore } from '@/store/app/appStore';
@@ -31,7 +32,7 @@ export default function WorkspaceSwitcher() {
     })));
     const [open, setOpen] = useState(false);
     const [showCreateForm, setShowCreateForm] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const dropdownButtonRef = useRef<HTMLButtonElement>(null);
 
     // ─── Load workspaces on mount ────────────────────────────────────
     const loadWorkspaces = useCallback(async () => {
@@ -58,18 +59,6 @@ export default function WorkspaceSwitcher() {
         });
         return () => { unsub?.(); };
     }, [setActiveWorkspaceId, loadWorkspaces, setIsSwitching]);
-
-    // ─── Click outside to close ──────────────────────────────────────
-    useEffect(() => {
-        const handler = (e: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-                setOpen(false);
-                setShowCreateForm(false);
-            }
-        };
-        if (open) document.addEventListener('mousedown', handler);
-        return () => document.removeEventListener('mousedown', handler);
-    }, [open]);
 
     // ─── Switch workspace ────────────────────────────────────────────
     const handleSwitch = async (id: string) => {
@@ -98,9 +87,10 @@ export default function WorkspaceSwitcher() {
     const activeWs = workspaces.find(w => w.id === activeWorkspaceId);
 
     return (
-        <div ref={dropdownRef} className="relative">
+        <div className="relative">
             {/* Trigger button */}
             <button
+                ref={dropdownButtonRef}
                 onClick={() => setOpen(!open)}
                 disabled={isSwitching}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all
@@ -132,8 +122,9 @@ export default function WorkspaceSwitcher() {
             </button>
 
             {/* Dropdown */}
-            {open && (
-                <div className="absolute top-full left-0 mt-1.5 w-64 bg-card border border-input/60 rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+            <AnchoredPopup anchorRef={dropdownButtonRef} open={open}
+                onClose={() => { setOpen(false); setShowCreateForm(false); }}
+                width={256} align="start" ariaLabel="Chuyển workspace">
                     {/* Workspace list */}
                     <div className="py-1.5 max-h-64 overflow-y-auto">
                         {workspaces.map(ws => (
@@ -178,8 +169,7 @@ export default function WorkspaceSwitcher() {
                             </>
                         )}
                     </div>
-                </div>
-            )}
+            </AnchoredPopup>
         </div>
     );
 }

@@ -15,6 +15,7 @@ import * as actions from '../channels/ChannelActions';
 import { CHANNELS, ThreadType, extractSentId, messageText } from '../channels/ChannelActions';
 import { UploadStore, kindFromName } from '../UploadStore';
 import { getApiSettingNumber } from '../settings';
+import { getAgentAutoReplyEnabled, getAgentReplyPolicy } from '../agentReplyPolicy';
 import {
     accountParams, mapConversation, mapMessage, messageParams, notFound, offsetPage, pageShape, threadParams,
     threadTypeSchema, allowPrivateTargets,
@@ -197,6 +198,23 @@ export function chatRoutes(deps: ChatRouteDeps): RouteDef[] {
             },
         }),
 
+        // Source of truth for OrgVN CSKH automation: account-scoped and read-only.
+        // Only chat:read principals with access to the requested account may query.
+        route({
+            method: 'GET', path: '/accounts/:accountId/conversations/:threadId/agent-reply', scope: 'chat:read', tags, operationId: 'getConversationAgentReply',
+            summary: 'Kiểm tra Org-Chat cho phép Agent tự động xử lý hội thoại hay không',
+            params: threadParams,
+            handler: async ctx => {
+                const acc = await ctx.account(ctx.params.accountId);
+                try {
+                    const policy = getAgentReplyPolicy(acc.id, ctx.params.threadId);
+                    return { enabled: policy.enabled, enabled_since_ms: policy.enabledSinceMs };
+                } catch {
+                    throw new ApiError(503, 'AGENT_REPLY_POLICY_UNAVAILABLE', 'Không kiểm tra được chế độ Agent');
+                }
+            },
+        }),
+
         // ── Tin nhắn ──────────────────────────────────────────────────────
         route({
             method: 'GET', path: '/accounts/:accountId/conversations/:threadId/messages', scope: 'chat:read', tags, operationId: 'listMessages',
@@ -310,6 +328,19 @@ export function chatRoutes(deps: ChatRouteDeps): RouteDef[] {
                 }
                 actions.requireOnline(acc);
                 const threadId = ctx.params.threadId;
+                // OrgVN/MCP sends through the API. Renderer/manual sends use IPC and
+                // remain available even when automatic replies are disabled.
+                const ensureAgentCanSend = () => {
+                    try {
+                        if (!getAgentAutoReplyEnabled(acc.id, threadId)) {
+                            throw new ApiError(403, 'AGENT_REPLY_DISABLED', 'Agent đã bị tắt tự động trả lời trong hội thoại này');
+                        }
+                    } catch (error) {
+                        if (error instanceof ApiError) throw error;
+                        throw new ApiError(503, 'AGENT_REPLY_POLICY_UNAVAILABLE', 'Không kiểm tra được chế độ Agent, không gửi tự động');
+                    }
+                };
+                ensureAgentCanSend();
                 const threadType = await threadTypeOf(ctx, acc.id, threadId, b.thread_type);
                 const quoteRow = b.quote_msg_id ? await loadMessage(ctx, acc.id, threadId, b.quote_msg_id) : undefined;
                 const files = [];
@@ -317,18 +348,22 @@ export function chatRoutes(deps: ChatRouteDeps): RouteDef[] {
 
                 const sent: any[] = [];
                 for (const f of files) {
+                    ensureAgentCanSend();
                     const res = await actions.sendFile(ctx, acc, { threadId, threadType, filePath: f.path, kind: f.kind, caption: f.caption, quoteRow });
                     sent.push({ type: f.kind, ...extractSentId(res) });
                 }
                 if (b.sticker_id !== undefined) {
+                    ensureAgentCanSend();
                     const res = await actions.sendSticker(ctx, acc, threadId, threadType, b.sticker_id);
                     sent.push({ type: 'sticker', ...extractSentId(res) });
                 }
                 if (b.link) {
+                    ensureAgentCanSend();
                     const res = await actions.sendLink(ctx, acc, threadId, threadType, b.link.url, b.link.text);
                     sent.push({ type: 'link', ...extractSentId(res) });
                 }
                 if (b.text) {
+                    ensureAgentCanSend();
                     const res = await actions.sendText(ctx, acc, {
                         threadId, threadType, text: b.text, quoteRow: files.length ? undefined : quoteRow, mentions: b.mentions,
                     });

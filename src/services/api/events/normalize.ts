@@ -7,6 +7,7 @@
  */
 import { mapConversation, mapMessage } from '../routes/common';
 import { threadTypeName } from '../channels/ChannelActions';
+import { getAgentAutoReplyEnabled } from '../agentReplyPolicy';
 
 export interface PartialEvent {
     type: string;
@@ -50,6 +51,10 @@ async function messageEvent(accountId: string, channel: string, msgId: string, t
     if (!message) return [];
     if (message.timestamp && h.now() - message.timestamp > HISTORY_CUTOFF_MS) return [];
     const contact = await h.loadContact(accountId, message.thread_id || threadId).catch(() => null);
+    // This state is an instruction from Org-Chat, not a decision made by OrgVN.
+    // If the policy cannot be read, fail closed for automated Agent work.
+    let agentAutoReplyEnabled = false;
+    try { agentAutoReplyEnabled = getAgentAutoReplyEnabled(accountId, message.thread_id || threadId); } catch { /* fail closed */ }
     return [{
         type: message.is_self ? 'message.sent' : 'message.received',
         account_id: accountId,
@@ -57,6 +62,7 @@ async function messageEvent(accountId: string, channel: string, msgId: string, t
         data: {
             message,
             conversation: contact ? mapConversation(contact) : { thread_id: message.thread_id || threadId, type: message.thread_type },
+            agent_auto_reply_enabled: agentAutoReplyEnabled,
         },
     }];
 }

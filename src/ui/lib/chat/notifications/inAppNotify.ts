@@ -116,6 +116,8 @@ export interface InAppToastInput {
   threadId: string;
   threadType: number;
   msgId?: string;
+  /** Timestamp of this message (ms), for read-at-watermark dismissal. */
+  timestamp?: number;
   /** Tên hội thoại. */
   conversation: string;
   /** Người gửi (tin nhóm). */

@@ -10,6 +10,7 @@ import { AccountInfo, ApiContext, ApiError, route, RouteDef } from '../types';
 import { unwrapIpcResult } from '../IpcInvoker';
 import { CHANNELS, requireOnline, unsupported, zaloAuth } from '../channels/ChannelActions';
 import { threadTypeOf } from './chat';
+import { requireLocalLabelWriteAccess } from './labels';
 import { accountParams, notFound, scrub } from './common';
 
 const labelIdParams = s.object({ labelId: s.int().min(1) });
@@ -108,8 +109,13 @@ export function labelExtraRoutes(): RouteDef[] {
             summary: 'Sắp xếp thứ tự nhãn (theo mảng id)',
             body: s.object({ label_ids: s.array(s.int().min(1)).min(1).max(300) }),
             handler: async ctx => {
-                const known = new Set((await localLabels(ctx)).map(l => Number(l.id)));
-                for (const id of ctx.body.label_ids) if (!known.has(id)) notFound(`nhãn ${id}`);
+                const byId = new Map<number, any>((await localLabels(ctx)).map(l => [Number(l.id), l]));
+                // Validate ALL labels before any writes, avoiding partial reorder.
+                for (const id of ctx.body.label_ids) {
+                    const label = byId.get(id);
+                    if (!label) notFound(`nhãn ${id}`);
+                    requireLocalLabelWriteAccess(ctx.principal, label);
+                }
                 for (const [i, id] of ctx.body.label_ids.entries()) await ctx.call('db:setLocalLabelOrder', { id, order: i });
                 return { ordered: ctx.body.label_ids.length };
             },
@@ -120,7 +126,9 @@ export function labelExtraRoutes(): RouteDef[] {
             params: labelIdParams,
             body: s.object({ active: s.boolean() }),
             handler: async ctx => {
-                if (!(await localLabels(ctx)).some(l => Number(l.id) === ctx.params.labelId)) notFound(`nhãn ${ctx.params.labelId}`);
+                const label = (await localLabels(ctx)).find(l => Number(l.id) === ctx.params.labelId);
+                if (!label) notFound(`nhãn ${ctx.params.labelId}`);
+                requireLocalLabelWriteAccess(ctx.principal, label);
                 await ctx.call('db:setLocalLabelActive', { id: ctx.params.labelId, isActive: ctx.body.active ? 1 : 0 });
                 return { active: ctx.body.active };
             },

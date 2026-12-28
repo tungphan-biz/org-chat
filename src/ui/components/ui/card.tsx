@@ -3,9 +3,9 @@ import { cn } from '@/lib/cn';
 
 export type CardProps = React.HTMLAttributes<HTMLDivElement>;
 
-/** Panel surface: `bg-card`, 1px `border-border`, `rounded-xl`. No padding of its own. */
+/** Cupertino panel surface: subtle border, 16px corners, soft shadow. No padding of its own. */
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('rounded-xl border border-border bg-card text-foreground', className)} {...props} />
+  <div ref={ref} className={cn('rounded-2xl border border-border/75 bg-card text-foreground shadow-sm', className)} {...props} />
 ));
 Card.displayName = 'Card';
 

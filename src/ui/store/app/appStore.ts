@@ -103,7 +103,6 @@ interface AppStore {
   showConversationInfo: boolean;
   showGroupBoard: boolean;
   showIntegrationQuickPanel: boolean;
-  showAIQuickPanel: boolean;
   openReminderPanel: boolean;
   searchOpen: boolean;
   // AI Suggestions
@@ -172,7 +171,6 @@ interface AppStore {
   toggleConversationInfo: () => void;
   setShowGroupBoard: (open: boolean) => void;
   toggleIntegrationQuickPanel: () => void;
-  toggleAIQuickPanel: () => void;
   setAiSuggestionsEnabled: (enabled: boolean) => void;
   setAiSuggestKind: (kind: AiSuggestKind, enabled: boolean) => void;
   setAiSuggestCount: (count: number) => void;
@@ -449,7 +447,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setPluginHubSection: (section) => set({ pluginHubSection: section }),
   activePluginPanel: null,
   setActivePluginPanel: (panel) => set(panel
-    ? { activePluginPanel: panel, showConversationInfo: false, showGroupBoard: false, showIntegrationQuickPanel: false, showAIQuickPanel: false }
+    ? { activePluginPanel: panel, showConversationInfo: false, showGroupBoard: false, showIntegrationQuickPanel: false }
     : { activePluginPanel: null }),
   isLoading: false,
   notification: null,
@@ -460,7 +458,6 @@ export const useAppStore = create<AppStore>((set, get) => ({
   showConversationInfo: false,
   showGroupBoard: false,
   showIntegrationQuickPanel: false,
-  showAIQuickPanel: false,
   openReminderPanel: false,
   searchOpen: false,
   searchHighlightQuery: '',
@@ -488,7 +485,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   othersConversations: {},
   hiddenConversations: {},
   hiddenUnlocked: {},
-  mergedInboxMode: false,
+  mergedInboxMode: true,
   mergedInboxAccounts: [],
   mergedInboxFilterAccount: null,
   pinnedIntegrationShortcuts: loadPinnedShortcuts(),
@@ -537,29 +534,19 @@ export const useAppStore = create<AppStore>((set, get) => ({
     showConversationInfo: !s.showConversationInfo,
     showGroupBoard: !s.showConversationInfo ? false : s.showGroupBoard,
     showIntegrationQuickPanel: !s.showConversationInfo ? false : s.showIntegrationQuickPanel,
-    showAIQuickPanel: !s.showConversationInfo ? false : s.showAIQuickPanel,
   })),
   setShowGroupBoard: (open) => set((s) => ({
     showGroupBoard: open,
     showConversationInfo: open ? false : s.showConversationInfo,
     showIntegrationQuickPanel: open ? false : s.showIntegrationQuickPanel,
-    showAIQuickPanel: open ? false : s.showAIQuickPanel,
   })),
   toggleIntegrationQuickPanel: () => set((s) => ({
     showIntegrationQuickPanel: !s.showIntegrationQuickPanel,
     showConversationInfo: !s.showIntegrationQuickPanel ? false : s.showConversationInfo,
     showGroupBoard: !s.showIntegrationQuickPanel ? false : s.showGroupBoard,
-    showAIQuickPanel: !s.showIntegrationQuickPanel ? false : s.showAIQuickPanel,
-  })),
-  toggleAIQuickPanel: () => set((s) => ({
-    showAIQuickPanel: !s.showAIQuickPanel,
-    showConversationInfo: !s.showAIQuickPanel ? false : s.showConversationInfo,
-    showGroupBoard: !s.showAIQuickPanel ? false : s.showGroupBoard,
-    showIntegrationQuickPanel: !s.showAIQuickPanel ? false : s.showIntegrationQuickPanel,
   })),
   setAiSuggestionsEnabled: (enabled) => {
     try { localStorage.setItem('ai_suggestions_enabled', String(enabled)); } catch {}
-    // Gợi ý đang hiện của ô soạn tin: hooks/chat/useAiReplySuggestions tự bỏ khi tắt
     set({ aiSuggestionsEnabled: enabled });
   },
   setAiSuggestKind: (kind, enabled) => set((s) => {
@@ -752,7 +739,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const activeId = useAccountStore.getState().activeAccountId;
     const ids = (zaloIds && zaloIds.length > 0)
       ? zaloIds
-      : (s.mergedInboxMode && s.mergedInboxAccounts.length > 0 ? s.mergedInboxAccounts : (activeId ? [activeId] : []));
+      : (s.mergedInboxMode ? s.mergedInboxAccounts : (activeId ? [activeId] : []));
     const unique = [...new Set(ids.filter(Boolean))];
     if (unique.length === 0) return;
     const accounts = useAccountStore.getState().accounts;
@@ -951,7 +938,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
 
   // ─── Merged inbox ────────────────────────────────────────────────────
-  enterMergedInbox: (accountIds) => set({ mergedInboxMode: true, mergedInboxAccounts: accountIds, mergedInboxFilterAccount: null, view: 'chat' }),
+  enterMergedInbox: (accountIds) => set((s) => ({
+    mergedInboxMode: true, mergedInboxAccounts: [...new Set(accountIds)],
+    mergedInboxFilterAccount: s.mergedInboxFilterAccount && accountIds.includes(s.mergedInboxFilterAccount)
+      ? s.mergedInboxFilterAccount : null,
+    view: 'chat',
+  })),
   exitMergedInbox: () => set({ mergedInboxMode: false, mergedInboxAccounts: [], mergedInboxFilterAccount: null }),
   setMergedInboxFilter: (zaloId) => set({ mergedInboxFilterAccount: zaloId }),
 

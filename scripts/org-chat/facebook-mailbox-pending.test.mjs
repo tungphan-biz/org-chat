@@ -7,6 +7,14 @@ import ts from 'typescript';
 
 const path = fileURLToPath(new URL('../../src/services/facebook/FacebookThreadManager.ts', import.meta.url));
 const source = readFileSync(path, 'utf8');
+// Load the real pure unread-count policy; an empty module mock was turning
+// valid PENDING GraphQL results into a false test failure.
+const policyPath = fileURLToPath(new URL('../../src/services/facebook/facebookUnreadPolicy.ts', import.meta.url));
+const policyCompiled = ts.transpileModule(readFileSync(policyPath, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const policyExports = {};
+runInNewContext(policyCompiled, { exports: policyExports }, { filename: policyPath, timeout: 3000 });
 let lastForm = null;
 const fakeNode = {
   thread_key: { other_user_id: '24680' },
@@ -36,6 +44,7 @@ const mockRequire = (id) => {
   };
   if (id.includes('facebookTemplate')) return { templateFromStoryAttachment: () => null };
   if (id.includes('FacebookGraphQLResult')) return { assertFacebookMutationSuccess: () => {}, parseFacebookResponse: () => ({}) };
+  if (id.includes('facebookUnreadPolicy')) return policyExports;
   if (id.includes('Logger')) return { __esModule: true, default: { log() {}, warn() {}, error() {} } };
   return {};
 };

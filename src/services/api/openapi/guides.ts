@@ -148,7 +148,7 @@ Mỗi response có header \`X-Request-Id\` — gửi kèm khi báo lỗi.
 - ID tài khoản = \`accounts.zalo_id\` (Facebook: Facebook ID; Telegram: ID tài khoản Telegram).
 
 ### Idempotency
-Với POST, gửi header \`Idempotency-Key: <chuỗi duy nhất>\`. Gọi lại cùng key trong 24 giờ trả nguyên kết quả cũ (header \`Idempotent-Replayed: true\`) thay vì gửi tin lần hai. Lỗi tạm thời (409, 429, 5xx) không được lưu để bạn retry.
+Với POST, gửi header \`Idempotency-Key: <chuỗi duy nhất>\`. Trong cùng phiên app, gửi lại cùng key và cùng đường dẫn/nội dung trong 24 giờ trả kết quả cũ (\`Idempotent-Replayed: true\`). Dùng key với nội dung/hội thoại khác trả \`409 IDEMPOTENCY_CONFLICT\` (với upload raw, chỉ kiểm tra đường dẫn/query, không đối chiếu nội dung file). Lỗi tạm thời thông thường không được lưu. **Riêng gửi tin qua API bị timeout (504), kết quả chưa xác định** (\`X-Outcome-Unknown: true\`), vì nền tảng vẫn có thể gửi thành công; gửi lại cùng key trả \`409 OUTCOME_UNKNOWN\` thay vì gửi thêm. Phải kiểm tra hội thoại trước khi quyết định gửi tin mới. Cache này chỉ nằm trong RAM, không bảo vệ qua lần khởi động lại app.
 
 ### Giới hạn
 - Body JSON tối đa 10 MB, file upload tối đa 100 MB (đổi trong Cài đặt).

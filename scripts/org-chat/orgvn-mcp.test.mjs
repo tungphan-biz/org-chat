@@ -137,6 +137,35 @@ test('write actions are disabled until exact owner opt-in and carry idempotency 
   assert.equal(requests.length, 2);
 });
 
+test('send via OrgVN warns against blind resend when HTTP is aborted or outcome unknown', async () => {
+  const env = { ...baseEnv,
+    ORG_CHAT_ALLOWED_TOOLS: 'orgchat_send_text',
+    ORG_CHAT_ENABLE_WRITES: '1',
+    ORG_CHAT_ENABLE_SEND: '1',
+  };
+  const args = {
+    account_id: '1', thread_id: '3', text: 'Xin chào',
+    idempotency_key: 'mock-job-111111111',
+  };
+  await assert.rejects(
+    requestOrgChat('orgchat_send_text', args, env, async () => { throw Error('connection reset'); }),
+    /KHÔNG gửi lại bằng khóa mới/,
+  );
+  for (const status of [504, 409]) {
+    await assert.rejects(
+      requestOrgChat('orgchat_send_text', args, env, async () => new Response(
+        JSON.stringify({ success: false, error: { code: 'OUTCOME_UNKNOWN' } }),
+        { status, headers: { 'X-Outcome-Unknown': 'true' } },
+      )),
+      /KHÔNG gửi lại bằng khóa mới/,
+    );
+  }
+  await assert.rejects(
+    requestOrgChat('orgchat_send_text', args, env, async () => new Response('x'.repeat(513000))),
+    /KHÔNG gửi lại bằng khóa mới/,
+  );
+});
+
 test('owner may enable draft-only review for one scoped account without any send permission', async () => {
   const requests = [];
   const env = { ...baseEnv, ORG_CHAT_ALLOWED_TOOLS: 'orgchat_save_draft', ORG_CHAT_ENABLE_WRITES: '1' };

@@ -12,6 +12,7 @@ import AppModeManager from '../../../src/utils/app/AppModeManager';
 import WorkspaceManager from '../../../src/utils/app/WorkspaceManager';
 import { clampMediaPageLimit, normalizeMediaCursor } from '../../../src/services/database/mediaMessagesQuery';
 import { contactAliasChanged, contactProfileChanged } from '../../../src/services/database/contactProfileChange';
+import { getAgentAutoReplyEnabled, setAgentAutoReplyEnabled } from '../../../src/services/api/agentReplyPolicy';
 
 function isEmployeeMode(): boolean {
     try {
@@ -82,6 +83,25 @@ async function countFiles(dir: string): Promise<number> {
 }
 
 export function registerDatabaseIpc() {
+    // Per-conversation Agent switch: owner DB is the source of truth, never renderer localStorage.
+    ipcMain.handle('db:getAgentReplyPolicy', async (_event, params: { zaloId: string; threadId: string }) => {
+        try {
+            if (isEmployeeMode()) return { success: false, error: 'Dùng kết nối Boss để đọc chế độ Agent' };
+            return { success: true, enabled: getAgentAutoReplyEnabled(params?.zaloId, params?.threadId) };
+        } catch (error: any) {
+            return { success: false, error: error?.message || 'Không đọc được chế độ Agent' };
+        }
+    });
+    ipcMain.handle('db:setAgentReplyPolicy', async (_event, params: { zaloId: string; threadId: string; enabled: boolean }) => {
+        try {
+            if (isEmployeeMode()) return { success: false, error: 'Dùng kết nối Boss để chỉnh chế độ Agent' };
+            const enabled = setAgentAutoReplyEnabled(params?.zaloId, params?.threadId, params?.enabled);
+            EventBroadcaster.emit('db:agentReplyPolicyChanged', { zaloId: params.zaloId, threadId: params.threadId, enabled });
+            return { success: true, enabled };
+        } catch (error: any) {
+            return { success: false, error: error?.message || 'Không lưu được chế độ Agent' };
+        }
+    });
     ipcMain.handle('db:getMessages', async (_event, { zaloId, threadId, limit = 50, offset = 0, before = 0, topicId }: { zaloId: string; threadId: string; limit?: number; offset?: number; before?: number; topicId?: string }) => {
         try {
             const _isEmp = isEmployeeMode();

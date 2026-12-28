@@ -21,13 +21,14 @@ import { fetchContactInfo } from '@/hooks/chat/useZaloEvents';
 import { extractUserProfile } from '../../../../utils/zalo/profileUtils';
 import { fetchAllAliases } from '@/lib/zalo/zaloAliasUtils';
 import { Spinner } from '@/components/common/PageLoading';
-import { BotIcon, ClockIcon, CloudIcon, RefreshIcon, TagIcon } from '@/components/common/icons';
+import { ClockIcon, CloudIcon, RefreshIcon, TagIcon } from '@/components/common/icons';
 import { zaloAutoDeleteLabel } from '../../../../shared/zalo/zaloAutoDelete';
 import { isMyDocumentsThread, isSavedMessagesAccount, myDocumentsTitle, showsMyDocumentsIcon } from '@/lib/chat/zalo/myDocuments';
 import { PluginPanelToggle } from '@/components/plugins/contributions/PluginChatPanel';
 import { CHANNEL, isZalo, isFacebook, isTelegram, isTelegramUser, resolveChannel } from '@/lib/channels/channelHelper';
 import PeerInitials from '@/components/common/avatars/PeerInitials';
 import { ZaloHeaderPresence } from '../zalo/presence/ZaloOnlinePresence';
+import AgentReplyToggle from './AgentReplyToggle';
 
 interface HeaderLocalLabel {
   id: number;
@@ -48,13 +49,13 @@ export default function ChatHeader() {
   const { activeAccountId, getActiveAccount } = useAccountStore(useShallow(s => ({
     activeAccountId: s.activeAccountId, getActiveAccount: s.getActiveAccount, accounts: s.accounts,
   })));
-  const { showConversationInfo, toggleConversationInfo, searchOpen, toggleSearch, setSearchOpen, setSearchHighlightQuery, showNotification, labels: allLabels, setLabels, groupInfoCache, showGroupBoard, setShowGroupBoard, showIntegrationQuickPanel, toggleIntegrationQuickPanel, showAIQuickPanel, toggleAIQuickPanel, mergedInboxMode, setMobileShowChat } = useAppStore(useShallow(s => ({
+  const { showConversationInfo, toggleConversationInfo, searchOpen, toggleSearch, setSearchOpen, setSearchHighlightQuery, showNotification, labels: allLabels, setLabels, groupInfoCache, showGroupBoard, setShowGroupBoard, showIntegrationQuickPanel, toggleIntegrationQuickPanel, mergedInboxMode, setMobileShowChat } = useAppStore(useShallow(s => ({
     showConversationInfo: s.showConversationInfo, toggleConversationInfo: s.toggleConversationInfo, searchOpen: s.searchOpen,
     toggleSearch: s.toggleSearch, setSearchOpen: s.setSearchOpen, setSearchHighlightQuery: s.setSearchHighlightQuery,
     showNotification: s.showNotification, labels: s.labels, setLabels: s.setLabels, groupInfoCache: s.groupInfoCache,
     showGroupBoard: s.showGroupBoard, setShowGroupBoard: s.setShowGroupBoard, showIntegrationQuickPanel: s.showIntegrationQuickPanel,
-    toggleIntegrationQuickPanel: s.toggleIntegrationQuickPanel, showAIQuickPanel: s.showAIQuickPanel,
-    toggleAIQuickPanel: s.toggleAIQuickPanel, mergedInboxMode: s.mergedInboxMode, setMobileShowChat: s.setMobileShowChat,
+    toggleIntegrationQuickPanel: s.toggleIntegrationQuickPanel,
+    mergedInboxMode: s.mergedInboxMode, setMobileShowChat: s.setMobileShowChat,
   })));
   const isMobile = useIsMobile();
 
@@ -768,7 +769,7 @@ export default function ChatHeader() {
   };
 
   return (
-    <div className="flex flex-col border-b border-border bg-card flex-shrink-0">
+    <div className="cupertino-chat-header flex flex-col border-b border-border/70 bg-card flex-shrink-0">
       {/* Main header row */}
       <div className="flex items-center gap-3 px-4 py-2.5">
         {/* Mobile back button - return to conversation list */}
@@ -981,11 +982,8 @@ export default function ChatHeader() {
               <LucidePanelsTopLeft width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true" />
             </button>
           )}
-          <button
-            title={showAIQuickPanel ? 'Đóng trợ lý AI' : 'Trợ lý AI'}
-            onClick={toggleAIQuickPanel}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${showAIQuickPanel ? 'bg-purple-600 text-white' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}
-          ><BotIcon className="w-5 h-5 inline" /> </button>
+          {/* OrgVN Agent auto-reply policy remains available per conversation. */}
+          <AgentReplyToggle accountId={activeAccountId} threadId={activeThreadId} />
           <button
             title={showIntegrationQuickPanel ? 'Đóng tích hợp' : 'Tích hợp nhanh'}
             onClick={toggleIntegrationQuickPanel}

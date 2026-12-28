@@ -6,6 +6,7 @@ import { RefreshCcw as LucideRefreshCcw } from 'lucide-react';
  * (chỉ lấy danh sách 50 hội thoại + tin cuối của vài hội thoại gần đây).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import ipc from '@/lib/ipc';
 import { DataAccessor } from '@/lib/data/DataAccessor';
@@ -198,12 +199,12 @@ export default function FacebookSyncButton() {
         {runningAccount && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-400 animate-pulse" />}
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[10000]"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[10000] p-3"
           onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}
         >
-          <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md mx-4">
+          <div role="dialog" aria-modal="true" aria-label="Đồng bộ tin nhắn Facebook" className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md max-h-[calc(100dvh-24px)] flex flex-col overflow-hidden">
             <div className="px-6 pt-6 pb-4 flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-blue-500/15 flex items-center justify-center flex-shrink-0 text-blue-400">
                 <MessengerGlyph className="w-6 h-6" />
@@ -224,7 +225,7 @@ export default function FacebookSyncButton() {
               </div>
             </div>
 
-            <div className="px-6 pb-5 space-y-4">
+            <div className="px-6 pb-5 space-y-4 min-h-0 overflow-y-auto">
               {!status || status.stage === 'idle' ? (
                 <div className="text-sm text-foreground/80 space-y-2 leading-relaxed">
                   <p>Tải tin nhắn Messenger trong khoảng thời gian bạn chọn cho mọi hội thoại có hoạt động trong khoảng đó — tải lần lượt từng trang tới hết khoảng, không giới hạn số tin.</p>
@@ -352,7 +353,8 @@ export default function FacebookSyncButton() {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

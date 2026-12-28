@@ -104,7 +104,7 @@ export const TabsList = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
         aria-orientation="horizontal"
         className={cn(
           variant === 'pills'
-            ? 'inline-flex items-center gap-1 rounded-lg bg-muted p-1'
+            ? 'inline-flex items-center gap-1 rounded-xl border border-border/50 bg-muted p-1'
             : 'flex items-center gap-1 border-b border-border',
           className,
         )}
@@ -147,7 +147,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(funct
       className={cn(
         'inline-flex shrink-0 items-center whitespace-nowrap text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
         variant === 'pills'
-          ? cn('h-7 rounded-md px-3 text-muted-foreground hover:text-foreground', active && 'bg-card text-foreground shadow-sm')
+          ? cn('h-7 rounded-lg px-3 text-muted-foreground hover:text-foreground', active && 'bg-card text-foreground shadow-sm')
           : cn('relative h-9 px-3 font-medium text-muted-foreground hover:text-foreground', active && 'text-foreground'),
         className,
       )}
